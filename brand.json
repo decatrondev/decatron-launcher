@@ -1,0 +1,9 @@
+{
+  "name": "Decatron Launcher",
+  "slug": "decatron-launcher",
+  "domain": "launcher.decatron.net",
+  "repo": "https://github.com/decatrondev/decatron-launcher",
+  "contact": "support@decatron.net",
+  "org": "Decatron",
+  "orgUrl": "https://decatron.net"
+}

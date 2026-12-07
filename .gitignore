@@ -1,0 +1,24 @@
+# Planes internos e instrucciones locales (no van al repo)
+/.dev/
+CLAUDE.md
+
+# Node
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+
+# Rust
+/target
+**/target
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "description": "Launcher para Minecraft: Java Edition con instancias, mods y series de streamers. En desarrollo."
+  },
+  "nav": {
+    "theme": "Cambiar tema",
+    "themeDark": "Oscuro",
+    "themeLight": "Claro",
+    "lang": "Idioma"
+  },
+  "soon": {
+    "badge": "En desarrollo",
+    "title": "Juega las series de tu streamer con un clic",
+    "lead": "{{brand}} es un launcher para Minecraft: Java Edition con instancias, mods y modpacks, varias cuentas Microsoft y series conectadas con Decatron. Estamos construyéndolo.",
+    "platforms": "Windows y Linux · Código abierto (AGPL-3.0)"
+  },
+  "footer": {
+    "contact": "Contacto",
+    "source": "Código fuente",
+    "disclaimer": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos."
+  }
+}

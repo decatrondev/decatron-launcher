@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "description": "Launcher for Minecraft: Java Edition with instances, mods and streamer series. In development."
+  },
+  "nav": {
+    "theme": "Change theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "lang": "Language"
+  },
+  "soon": {
+    "badge": "In development",
+    "title": "Play your streamer's series in one click",
+    "lead": "{{brand}} is a launcher for Minecraft: Java Edition with instances, mods and modpacks, multiple Microsoft accounts and series connected to Decatron. We are building it.",
+    "platforms": "Windows and Linux · Open source (AGPL-3.0)"
+  },
+  "footer": {
+    "contact": "Contact",
+    "source": "Source code",
+    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
+  }
+}

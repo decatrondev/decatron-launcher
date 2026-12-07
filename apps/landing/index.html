@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>%BRAND_NAME%</title>
+    <meta name="description" content="Launcher para Minecraft: Java Edition con instancias, mods y series de streamers. En desarrollo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="%BRAND_NAME%" />
+    <meta property="og:url" content="https://%BRAND_DOMAIN%/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Tema guardado antes del primer pintado. Oscuro por defecto.
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

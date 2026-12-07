@@ -1,0 +1,46 @@
+/* Tokens del sistema de diseño, compartidos por la web y (más adelante) el launcher.
+   Grafito con un solo acento violeta (propuesta D). Oscuro por defecto; el claro se activa
+   con data-theme="light" en <html>. Verde, rojo y ámbar solo para estados. */
+:root {
+  color-scheme: dark;
+  --bg: #111214;
+  --panel: #17191c;
+  --panel-2: #141518;
+  --chip: #24262b;
+  --fg: #ececec;
+  --strong: #ffffff;
+  --muted: #a3a6ab;
+  --line: #2a2d31;
+  --accent: #7c3aed;
+  --on-accent: #ffffff;
+  --accent-text: #c4b5fd;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --shadow: 0 40px 100px rgba(0, 0, 0, .5);
+
+  --sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --head: "Space Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+
+  --radius: 16px;
+  --radius-control: 12px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --panel: #ffffff;
+  --panel-2: #f0f1f2;
+  --chip: #ebe7f7;
+  --fg: #2a2d31;
+  --strong: #16181b;
+  --muted: #565a60;
+  --line: #dcdee1;
+  --accent: #7c3aed;
+  --on-accent: #ffffff;
+  --accent-text: #5b21b6;
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --shadow: 0 30px 80px rgba(0, 0, 0, .12);
+}
