@@ -1,5 +1,6 @@
 # Comprueba que la app de escritorio compila en Windows y Linux. Solo corre si cambian archivos
 # de la app o de lo que usa, no arma instaladores y guarda lo compilado entre corridas para ir rápido.
+# Al correrlo a mano (Actions → app → Run workflow) solo arma el .exe de Windows para probar, sin instalador.
 name: app
 
 on:
@@ -33,6 +34,7 @@ concurrency:
 jobs:
   check:
     name: ${{ matrix.os }}
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
@@ -71,3 +73,37 @@ jobs:
 
       - name: Pruebas
         run: cargo test -p launcher-app --locked
+
+  exe:
+    name: exe de Windows para probar
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Más rápido que el perfil de publicación (LTO); el .exe es solo para probar.
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: app-exe
+
+      - name: Armar el .exe (interfaz incluida, sin instalador)
+        run: npm run tauri -w @launcher/app -- build --no-bundle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-windows-prueba
+          path: target/release/launcher-app.exe
+          retention-days: 7
