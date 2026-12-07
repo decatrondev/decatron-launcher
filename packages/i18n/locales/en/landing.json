@@ -88,6 +88,7 @@
     "legal": "Links",
     "contact": "Contact",
     "source": "Source code",
-    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
+    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+    "responsible": "Made and maintained by {{org}}. {{org}}, not Mojang or Microsoft, is responsible for {{brand}}."
   }
 }

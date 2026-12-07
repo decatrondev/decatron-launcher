@@ -12,7 +12,10 @@ export function Footer() {
           <a href={`mailto:${brand.contact}`}>{t('footer.contact')}: {brand.contact}</a>
           <a href={brand.repo}>{t('footer.source')}</a>
         </nav>
-        <p>{t('footer.disclaimer')}</p>
+        <div className="foot-text">
+          <p>{t('footer.disclaimer')}</p>
+          <p>{t('footer.responsible', { org: brand.org })}</p>
+        </div>
       </div>
     </footer>
   )

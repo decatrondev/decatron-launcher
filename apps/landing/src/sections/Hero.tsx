@@ -15,6 +15,8 @@ export function Hero() {
         </div>
         <p id="download-note" className="note">{t('hero.downloadNote')}</p>
         <p className="note">{t('hero.platforms')}</p>
+        {/* Las reglas de uso de Minecraft piden el aviso de forma destacada: también aquí, no solo en el pie. */}
+        <p className="note disclaimer">{t('footer.disclaimer')}</p>
       </div>
     </section>
   )

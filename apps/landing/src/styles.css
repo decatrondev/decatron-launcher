@@ -32,6 +32,7 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 .btn.ghost { border-color: var(--line); color: var(--fg); }
 .btn.ghost:hover { border-color: var(--muted); }
 .note { margin: 0; font-size: .875rem; color: var(--muted); }
+.note.disclaimer { max-width: 40rem; padding-top: 14px; border-top: 1px solid var(--line); }
 
 .section { padding-block: clamp(64px, 9vh, 120px); }
 .section h2 { margin: 0 0 12px; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; }
@@ -56,6 +57,7 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 .foot-in { padding-block: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; font-size: .875rem; color: var(--muted); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .foot p { margin: 0; max-width: 36rem; }
+.foot-text { display: flex; flex-direction: column; gap: 6px; }
 
 .legal { padding-block: clamp(40px, 7vh, 96px); max-width: 52rem; display: flex; flex-direction: column; gap: 12px; }
 .legal h1 { margin: 12px 0 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }

@@ -35,7 +35,7 @@
       },
       "contact": {
         "title": "Contacto",
-        "text": "Si tienes una pregunta o quieres que borremos algo, escríbenos a {{email}}."
+        "text": "{{org}} es responsable de los datos que se describen aquí. Si tienes una pregunta o quieres que borremos algo, escríbenos a {{email}}."
       }
     }
   },
@@ -46,6 +46,10 @@
       "status": {
         "title": "Estado del proyecto",
         "text": "{{brand}} está en desarrollo. Puede cambiar, tener errores o dejar de funcionar sin aviso."
+      },
+      "responsible": {
+        "title": "Quién es responsable",
+        "text": "{{brand}} y esta web los hace y los mantiene {{org}}. {{org}} es el responsable del launcher y de la web, no Mojang ni Microsoft. Para cualquier consulta sobre el launcher, escribe a {{email}}."
       },
       "game": {
         "title": "Necesitas el juego",

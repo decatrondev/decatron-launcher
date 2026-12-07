@@ -10,7 +10,7 @@ export type LegalKind = 'privacy' | 'terms'
 export function Legal({ kind }: { kind: LegalKind }) {
   const { t } = useTranslation('legal')
   const sections = legal.es[kind].sections as Record<string, { items?: Record<string, string>; text?: string; note?: string }>
-  const vars = { email: brand.contact }
+  const vars = { email: brand.contact, org: brand.org }
 
   useEffect(() => {
     document.title = `${t(`${kind}.title`)} · ${brand.name}`
