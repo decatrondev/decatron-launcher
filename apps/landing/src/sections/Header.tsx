@@ -29,9 +29,9 @@ export function Header() {
         {brand.name}
       </a>
       <nav className="nav" aria-label={t('nav.main')}>
-        <a href="#funciones">{t('nav.features')}</a>
-        <a href="#streamers">{t('nav.streamers')}</a>
-        <a href="#cuenta">{t('nav.account')}</a>
+        <a href="/#funciones">{t('nav.features')}</a>
+        <a href="/#streamers">{t('nav.streamers')}</a>
+        <a href="/#cuenta">{t('nav.account')}</a>
       </nav>
       <div className="tools">
         <label className="sr-only" htmlFor="lang">{t('nav.lang')}</label>

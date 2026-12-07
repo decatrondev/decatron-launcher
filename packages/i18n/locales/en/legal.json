@@ -1,0 +1,80 @@
+{
+  "updated": "Last updated: December 7, 2026",
+  "back": "Back to home",
+  "privacy": {
+    "title": "Privacy",
+    "intro": "This page explains what data {{brand}} handles. We wrote it in plain language and it only says what we really do.",
+    "sections": {
+      "web": {
+        "title": "This website",
+        "items": {
+          "cookies": "It uses no cookies and no analytics or advertising tools.",
+          "prefs": "It saves your language and theme (light or dark) only in your browser. We never receive them.",
+          "logs": "Our server logs each visit (IP address, page requested, date and browser) for security and to fix errors. Those logs are deleted within 30 days at most.",
+          "cdn": "Traffic goes through Cloudflare, which protects and speeds up the website."
+        }
+      },
+      "app": {
+        "title": "The launcher",
+        "note": "The launcher is still in development. This is what it will do; if anything changes, we will update this page before releasing it.",
+        "items": {
+          "login": "You sign in with your Microsoft account on Microsoft's official page. We never see your password.",
+          "session": "Your session data is stored on your computer. We don't send it to our servers.",
+          "crash": "If the launcher fails, it will be able to send us an error report so we can fix it. It will be optional, can be turned off in settings and will not include personal data.",
+          "stats": "It does not collect usage statistics.",
+          "decatron": "If you link the launcher to your Decatron account to join series, what is needed to give you access will be shared. We will explain the details here before that feature exists."
+        }
+      },
+      "third": {
+        "title": "Third-party services",
+        "items": {
+          "microsoft": "Microsoft and Mojang: sign-in and game download, under their own privacy policies.",
+          "mods": "Modrinth and CurseForge: mods and modpacks are downloaded directly from them.",
+          "cloudflare": "Cloudflare: the network this website's traffic goes through."
+        }
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "If you have a question or want us to delete something, write to {{email}}."
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "These are the conditions for using {{brand}} and this website.",
+    "sections": {
+      "status": {
+        "title": "Project status",
+        "text": "{{brand}} is in development. It may change, have bugs or stop working without notice."
+      },
+      "game": {
+        "title": "You need the game",
+        "text": "To play you need a Microsoft account that owns Minecraft: Java Edition. By playing you also accept Minecraft's terms and EULA. The launcher does not let you play without owning the game."
+      },
+      "license": {
+        "title": "License",
+        "text": "The code is open source and released under the AGPL-3.0 license. You can use, study and modify it under that license."
+      },
+      "mods": {
+        "title": "Mods and modpacks",
+        "text": "Mods and modpacks belong to their authors and have their own licenses. Respect them. We are not responsible for their content."
+      },
+      "warranty": {
+        "title": "No warranty",
+        "text": "The launcher is provided as is, without warranty of any kind, as stated in the AGPL-3.0 license."
+      },
+      "affiliation": {
+        "title": "No affiliation",
+        "text": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang."
+      },
+      "changes": {
+        "title": "Changes",
+        "text": "If we change these terms, we will update the date above."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "Write to us at {{email}}."
+      }
+    }
+  }
+}

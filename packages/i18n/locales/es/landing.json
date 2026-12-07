@@ -81,6 +81,10 @@
     }
   },
   "footer": {
+    "privacy": "Privacidad",
+    "privacyHref": "/privacidad",
+    "terms": "Términos",
+    "termsHref": "/terminos",
     "legal": "Enlaces",
     "contact": "Contacto",
     "source": "Código fuente",

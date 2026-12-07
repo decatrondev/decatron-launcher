@@ -56,3 +56,10 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 .foot-in { padding-block: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; font-size: .875rem; color: var(--muted); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .foot p { margin: 0; max-width: 36rem; }
+
+.legal { padding-block: clamp(40px, 7vh, 96px); max-width: 52rem; display: flex; flex-direction: column; gap: 12px; }
+.legal h1 { margin: 12px 0 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+.legal h2 { margin: 28px 0 4px; font-size: 1.35rem; }
+.legal p, .legal li { color: var(--fg); }
+.legal ul { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+.callout { margin: 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted) !important; }

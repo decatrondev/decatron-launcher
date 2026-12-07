@@ -1,6 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { LANGS, landing, type Lang } from '@launcher/i18n'
+import { LANGS, landing, legal, type Lang } from '@launcher/i18n'
 import brand from '@brand'
 
 function initial(): Lang {
@@ -13,8 +13,8 @@ function initial(): Lang {
 
 i18n.use(initReactI18next).init({
   resources: {
-    es: { translation: landing.es },
-    en: { translation: landing.en },
+    es: { translation: landing.es, legal: legal.es },
+    en: { translation: landing.en, legal: legal.en },
   },
   lng: initial(),
   fallbackLng: 'es',

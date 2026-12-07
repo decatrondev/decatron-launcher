@@ -1,0 +1,80 @@
+{
+  "updated": "Última actualización: 7 de diciembre de 2026",
+  "back": "Volver al inicio",
+  "privacy": {
+    "title": "Privacidad",
+    "intro": "Esta página explica qué datos maneja {{brand}}. La escribimos en lenguaje simple y solo dice lo que hacemos de verdad.",
+    "sections": {
+      "web": {
+        "title": "Esta web",
+        "items": {
+          "cookies": "No usa cookies ni herramientas de analítica o publicidad.",
+          "prefs": "Guarda tu idioma y tu tema (claro u oscuro) solo en tu navegador. No nos llegan.",
+          "logs": "Nuestro servidor registra cada visita (dirección IP, página pedida, fecha y navegador) para seguridad y para arreglar errores. Esos registros se borran en un plazo máximo de 30 días.",
+          "cdn": "El tráfico pasa por Cloudflare, que protege y acelera la web."
+        }
+      },
+      "app": {
+        "title": "El launcher",
+        "note": "El launcher todavía está en desarrollo. Esto es lo que hará; si cambia algo, actualizaremos esta página antes de publicarlo.",
+        "items": {
+          "login": "Inicias sesión con tu cuenta Microsoft en la página oficial de Microsoft. Nunca vemos tu contraseña.",
+          "session": "Los datos de tu sesión se guardan en tu equipo. No los enviamos a nuestros servidores.",
+          "crash": "Si el launcher falla, podrá enviarnos un informe de error para arreglarlo. Será opcional, se podrá desactivar en los ajustes y no incluirá datos personales.",
+          "stats": "No recopila estadísticas de uso.",
+          "decatron": "Si vinculas el launcher con tu cuenta de Decatron para entrar a series, se compartirá lo necesario para darte acceso. Explicaremos el detalle aquí antes de que esa función exista."
+        }
+      },
+      "third": {
+        "title": "Servicios de terceros",
+        "items": {
+          "microsoft": "Microsoft y Mojang: inicio de sesión y descarga del juego, con sus propias políticas de privacidad.",
+          "mods": "Modrinth y CurseForge: los mods y modpacks se descargan directo desde ellos.",
+          "cloudflare": "Cloudflare: red por la que pasa el tráfico de esta web."
+        }
+      },
+      "contact": {
+        "title": "Contacto",
+        "text": "Si tienes una pregunta o quieres que borremos algo, escríbenos a {{email}}."
+      }
+    }
+  },
+  "terms": {
+    "title": "Términos de uso",
+    "intro": "Estas son las condiciones para usar {{brand}} y esta web.",
+    "sections": {
+      "status": {
+        "title": "Estado del proyecto",
+        "text": "{{brand}} está en desarrollo. Puede cambiar, tener errores o dejar de funcionar sin aviso."
+      },
+      "game": {
+        "title": "Necesitas el juego",
+        "text": "Para jugar necesitas una cuenta Microsoft con Minecraft: Java Edition comprado. Al jugar aceptas también los términos y el EULA de Minecraft. El launcher no permite jugar sin haber comprado el juego."
+      },
+      "license": {
+        "title": "Licencia",
+        "text": "El código es abierto y se publica con la licencia AGPL-3.0. Puedes usarlo, estudiarlo y modificarlo según esa licencia."
+      },
+      "mods": {
+        "title": "Mods y modpacks",
+        "text": "Los mods y modpacks son de sus autores y tienen sus propias licencias. Respétalas. No somos responsables de su contenido."
+      },
+      "warranty": {
+        "title": "Sin garantía",
+        "text": "El launcher se entrega tal como está, sin garantía de ningún tipo, como indica la licencia AGPL-3.0."
+      },
+      "affiliation": {
+        "title": "Sin afiliación",
+        "text": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos. Minecraft es una marca de Mojang."
+      },
+      "changes": {
+        "title": "Cambios",
+        "text": "Si cambiamos estos términos, actualizaremos la fecha de arriba."
+      },
+      "contact": {
+        "title": "Contacto",
+        "text": "Escríbenos a {{email}}."
+      }
+    }
+  }
+}
