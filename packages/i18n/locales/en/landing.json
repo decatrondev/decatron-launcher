@@ -3,18 +3,85 @@
     "description": "Launcher for Minecraft: Java Edition with instances, mods and streamer series. In development."
   },
   "nav": {
+    "main": "Main",
+    "features": "Features",
+    "streamers": "For streamers",
+    "account": "Your account",
     "theme": "Change theme",
     "themeDark": "Dark",
     "themeLight": "Light",
     "lang": "Language"
   },
-  "soon": {
+  "hero": {
     "badge": "In development",
     "title": "Play your streamer's series in one click",
-    "lead": "{{brand}} is a launcher for Minecraft: Java Edition with instances, mods and modpacks, multiple Microsoft accounts and series connected to Decatron. We are building it.",
+    "lead": "{{brand}} is a launcher for Minecraft: Java Edition with instances, mods and modpacks, multiple Microsoft accounts and series connected to Decatron.",
+    "download": "Download · coming soon",
+    "downloadNote": "There is no version to download yet. We are building it.",
+    "more": "See what it does",
     "platforms": "Windows and Linux · Open source (AGPL-3.0)"
   },
+  "features": {
+    "title": "Everything you need to play with mods",
+    "lead": "Complete from the first version, with no manual steps.",
+    "items": {
+      "instances": {
+        "title": "Separate instances",
+        "text": "Each instance has its own version, mods and settings, without mixing with the others."
+      },
+      "loaders": {
+        "title": "Every loader",
+        "text": "Vanilla, Fabric, Quilt, Forge and NeoForge, installed by the launcher."
+      },
+      "sources": {
+        "title": "Modrinth and CurseForge",
+        "text": "Search and install mods and modpacks from the launcher, or import the ones you already have."
+      },
+      "accounts": {
+        "title": "Multiple accounts",
+        "text": "Add several Microsoft accounts and switch between them whenever you want."
+      },
+      "series": {
+        "title": "Streamer series",
+        "text": "Join your streamer's series with the modpack and server already set up."
+      },
+      "updates": {
+        "title": "Updates itself",
+        "text": "New launcher versions install without you having to do anything."
+      }
+    }
+  },
+  "streamers": {
+    "badge": "Coming soon",
+    "title": "For Twitch and Kick streamers",
+    "lead": "Create your series from the Decatron dashboard, publish the modpack and server, and your community joins in one click. You decide who plays: followers, subscribers or VIPs.",
+    "link": "Learn about Decatron",
+    "steps": {
+      "link": "Link the launcher to your Decatron account.",
+      "choose": "Choose the series' modpack and server.",
+      "join": "Your viewers see it in the launcher and join."
+    }
+  },
+  "account": {
+    "title": "Your Microsoft account, safe",
+    "lead": "You need to own Minecraft: Java Edition. Sign-in happens on Microsoft's official page.",
+    "items": {
+      "password": {
+        "title": "We never see your password",
+        "text": "You type it only on Microsoft's page."
+      },
+      "local": {
+        "title": "Your session stays on your computer",
+        "text": "We don't send it to our servers."
+      },
+      "open": {
+        "title": "Open source",
+        "text": "Anyone can check how it works."
+      }
+    }
+  },
   "footer": {
+    "legal": "Links",
     "contact": "Contact",
     "source": "Source code",
     "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."

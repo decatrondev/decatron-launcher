@@ -3,18 +3,85 @@
     "description": "Launcher para Minecraft: Java Edition con instancias, mods y series de streamers. En desarrollo."
   },
   "nav": {
+    "main": "Principal",
+    "features": "Funciones",
+    "streamers": "Para streamers",
+    "account": "Tu cuenta",
     "theme": "Cambiar tema",
     "themeDark": "Oscuro",
     "themeLight": "Claro",
     "lang": "Idioma"
   },
-  "soon": {
+  "hero": {
     "badge": "En desarrollo",
     "title": "Juega las series de tu streamer con un clic",
-    "lead": "{{brand}} es un launcher para Minecraft: Java Edition con instancias, mods y modpacks, varias cuentas Microsoft y series conectadas con Decatron. Estamos construyéndolo.",
+    "lead": "{{brand}} es un launcher para Minecraft: Java Edition con instancias, mods y modpacks, varias cuentas Microsoft y series conectadas con Decatron.",
+    "download": "Descargar · próximamente",
+    "downloadNote": "Todavía no hay una versión para descargar. Estamos construyéndola.",
+    "more": "Ver qué hace",
     "platforms": "Windows y Linux · Código abierto (AGPL-3.0)"
   },
+  "features": {
+    "title": "Todo lo que necesitas para jugar con mods",
+    "lead": "Completo desde la primera versión, sin pasos manuales.",
+    "items": {
+      "instances": {
+        "title": "Instancias separadas",
+        "text": "Cada instancia tiene su versión, sus mods y sus ajustes, sin mezclarse con las demás."
+      },
+      "loaders": {
+        "title": "Todos los loaders",
+        "text": "Vanilla, Fabric, Quilt, Forge y NeoForge, instalados por el launcher."
+      },
+      "sources": {
+        "title": "Modrinth y CurseForge",
+        "text": "Busca e instala mods y modpacks desde el launcher, o importa los que ya tienes."
+      },
+      "accounts": {
+        "title": "Varias cuentas",
+        "text": "Agrega varias cuentas Microsoft y cambia entre ellas cuando quieras."
+      },
+      "series": {
+        "title": "Series de streamers",
+        "text": "Únete a la serie de tu streamer con el modpack y el servidor ya preparados."
+      },
+      "updates": {
+        "title": "Se actualiza solo",
+        "text": "Las versiones nuevas del launcher se instalan sin que tengas que hacer nada."
+      }
+    }
+  },
+  "streamers": {
+    "badge": "Próximamente",
+    "title": "Para streamers de Twitch y Kick",
+    "lead": "Crea tu serie desde el panel de Decatron, publica el modpack y el servidor, y tu comunidad entra con un clic. Tú decides quién juega: seguidores, suscriptores o VIP.",
+    "link": "Conocer Decatron",
+    "steps": {
+      "link": "Vincula el launcher con tu cuenta de Decatron.",
+      "choose": "Elige el modpack y el servidor de la serie.",
+      "join": "Tus espectadores la ven en el launcher y entran."
+    }
+  },
+  "account": {
+    "title": "Tu cuenta Microsoft, segura",
+    "lead": "Necesitas haber comprado Minecraft: Java Edition. El inicio de sesión ocurre en la página oficial de Microsoft.",
+    "items": {
+      "password": {
+        "title": "Nunca vemos tu contraseña",
+        "text": "La escribes solo en la página de Microsoft."
+      },
+      "local": {
+        "title": "Tu sesión queda en tu equipo",
+        "text": "No la enviamos a nuestros servidores."
+      },
+      "open": {
+        "title": "Código abierto",
+        "text": "Cualquiera puede revisar cómo funciona."
+      }
+    }
+  },
   "footer": {
+    "legal": "Enlaces",
     "contact": "Contacto",
     "source": "Código fuente",
     "disclaimer": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos."
