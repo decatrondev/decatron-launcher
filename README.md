@@ -28,6 +28,18 @@ cargo build -p launcher-web
 ```
 The API needs `services/web/.env` (see `.env.example`).
 
+### `/admin` panel
+Internal panel with its own sign-in (argon2 + 12-hour sessions), `VIEWER`, `ADMIN` and `SUPERADMIN` roles,
+and Markdown documents read from `DOCS_ROOT`. Each folder may have a `_meta.json` with `title`,
+`role` (minimum role), `order` and `files` (file order). Users are created from the panel (`SUPERADMIN` only)
+or from the console; the temporary password is printed to standard output and must be changed at first sign-in:
+```sh
+launcher-web create-user <email> <VIEWER|ADMIN|SUPERADMIN>
+launcher-web reset-password <email>
+```
+Tests: `cargo test` (rules) and `cargo test -- --ignored` (end to end against the test database in
+`TEST_DATABASE_URL`, which must end in `_test`).
+
 ## License
 [AGPL-3.0](LICENSE).
 

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Header } from './sections/Header'
 import { Hero } from './sections/Hero'
 import { Features } from './sections/Features'
@@ -5,6 +6,9 @@ import { Streamers } from './sections/Streamers'
 import { Account } from './sections/Account'
 import { Footer } from './sections/Footer'
 import { Legal, type LegalKind } from './sections/Legal'
+
+// El panel /admin se carga aparte: la portada no descarga su código.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 // Rutas: nginx devuelve index.html para cualquier ruta y aquí se elige la página.
 const ROUTES: Record<string, LegalKind> = {
@@ -15,6 +19,9 @@ const ROUTES: Record<string, LegalKind> = {
 }
 
 export function App() {
+  if (/^\/admin(\/|$)/.test(window.location.pathname)) {
+    return <Suspense fallback={null}><AdminApp /></Suspense>
+  }
   const legal = ROUTES[window.location.pathname.replace(/\/+$/, '')]
   return (
     <div className="page">

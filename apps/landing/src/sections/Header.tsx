@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Lang } from '@launcher/i18n'
 import brand from '@brand'
 import { setLang } from '../i18n'
-
-type Theme = 'dark' | 'light'
-
-function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
-}
+import { applyTheme, currentTheme, type Theme } from '../theme'
 
 export function Header() {
   const { t, i18n } = useTranslation()
@@ -16,9 +11,7 @@ export function Header() {
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    if (next === 'light') document.documentElement.dataset.theme = 'light'
-    else delete document.documentElement.dataset.theme
-    try { localStorage.setItem('theme', next) } catch { /* ignorar */ }
+    applyTheme(next)
     setTheme(next)
   }
 
