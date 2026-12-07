@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "label": "Menú",
+    "home": "Inicio",
+    "instances": "Instancias",
+    "explore": "Explorar",
+    "accounts": "Cuentas",
+    "settings": "Ajustes"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Cerrar"
+  },
+  "home": {
+    "emptyTitle": "Aún no tienes instancias",
+    "emptyBody": "Una instancia es una copia de Minecraft con su propia versión, sus mods y sus mundos. Crear instancias todavía está en construcción en esta versión de prueba.",
+    "goInstances": "Ver instancias"
+  },
+  "instances": {
+    "title": "Instancias",
+    "emptyTitle": "No hay instancias",
+    "emptyBody": "Aquí verás todas tus instancias para elegir con cuál jugar. Crearlas e importarlas desde otros launchers llega pronto."
+  },
+  "explore": {
+    "title": "Explorar",
+    "emptyTitle": "Buscar mods y modpacks",
+    "emptyBody": "Desde aquí podrás buscar mods, modpacks y shaders en Modrinth e instalarlos en una instancia. Esta parte aún está en construcción."
+  },
+  "accounts": {
+    "title": "Cuentas",
+    "microsoft": "Microsoft · para jugar",
+    "microsoftWaitTitle": "Mojang aún no aprueba el inicio de sesión",
+    "microsoftWaitBody": "Pedimos permiso a Mojang para que el launcher pueda entrar con tu cuenta de Microsoft. Mientras responden no se puede jugar. No es un error y no tienes que hacer nada.",
+    "decatron": "Decatron · para las series del bot",
+    "decatronWaitTitle": "Conectar con Decatron aún está en construcción",
+    "decatronWaitBody": "Servirá para unirte a las series de tus streamers favoritos.",
+    "privacy": "Los dos inicios de sesión se harán en su página oficial, en tu navegador. Nunca vemos tus contraseñas."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "languageDesc": "El idioma de todo el launcher.",
+    "theme": "Tema",
+    "themeDesc": "«Sistema» sigue el modo claro u oscuro de tu equipo.",
+    "themeSystem": "Sistema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "saved": "Los cambios se guardan solos en este equipo."
+  },
+  "panel": {
+    "label": "Instancia elegida",
+    "noAccount": "Sin cuenta",
+    "goAccounts": "Agregar",
+    "instance": "Instancia",
+    "noInstance": "Ninguna elegida",
+    "play": "JUGAR",
+    "playBlocked": "Para jugar falta elegir una instancia y entrar con tu cuenta de Microsoft.",
+    "downloads": "Descargas",
+    "noDownloads": "No hay descargas en curso.",
+    "goAccountsLabel": "Agregar una cuenta"
+  }
+}

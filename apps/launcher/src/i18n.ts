@@ -1,0 +1,35 @@
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import { LANGS, app, type Lang } from '@launcher/i18n'
+import brand from '@brand'
+
+function initial(): Lang {
+  try {
+    const saved = localStorage.getItem('lang')
+    if (saved && saved in LANGS) return saved as Lang
+  } catch { /* el almacenamiento puede no estar disponible */ }
+  return navigator.language.startsWith('en') ? 'en' : 'es'
+}
+
+i18n.use(initReactI18next).init({
+  resources: {
+    es: { translation: app.es },
+    en: { translation: app.en },
+  },
+  lng: initial(),
+  fallbackLng: 'es',
+  interpolation: {
+    escapeValue: false,
+    defaultVariables: { brand: brand.name },
+  },
+})
+
+i18n.on('languageChanged', l => { document.documentElement.lang = l })
+document.documentElement.lang = i18n.language
+
+export function setLang(l: Lang) {
+  i18n.changeLanguage(l)
+  try { localStorage.setItem('lang', l) } catch { /* ignorar */ }
+}
+
+export default i18n

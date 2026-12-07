@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "label": "Menu",
+    "home": "Home",
+    "instances": "Instances",
+    "explore": "Explore",
+    "accounts": "Accounts",
+    "settings": "Settings"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
+  "home": {
+    "emptyTitle": "You have no instances yet",
+    "emptyBody": "An instance is a copy of Minecraft with its own version, mods and worlds. Creating instances is still under construction in this preview version.",
+    "goInstances": "See instances"
+  },
+  "instances": {
+    "title": "Instances",
+    "emptyTitle": "No instances",
+    "emptyBody": "Here you will see all your instances and choose which one to play. Creating them and importing them from other launchers is coming soon."
+  },
+  "explore": {
+    "title": "Explore",
+    "emptyTitle": "Find mods and modpacks",
+    "emptyBody": "From here you will be able to search Modrinth for mods, modpacks and shaders and install them into an instance. This part is still under construction."
+  },
+  "accounts": {
+    "title": "Accounts",
+    "microsoft": "Microsoft · to play",
+    "microsoftWaitTitle": "Mojang has not approved sign-in yet",
+    "microsoftWaitBody": "We asked Mojang for permission so the launcher can sign in with your Microsoft account. Until they answer, playing is not possible. This is not an error and you don't need to do anything.",
+    "decatron": "Decatron · for the bot's series",
+    "decatronWaitTitle": "Connecting to Decatron is still under construction",
+    "decatronWaitBody": "It will let you join your favorite streamers' series.",
+    "privacy": "Both sign-ins will happen on their official page, in your browser. We never see your passwords."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageDesc": "The language of the whole launcher.",
+    "theme": "Theme",
+    "themeDesc": "“System” follows your computer's light or dark mode.",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "saved": "Changes are saved automatically on this computer."
+  },
+  "panel": {
+    "label": "Selected instance",
+    "noAccount": "No account",
+    "goAccounts": "Add",
+    "instance": "Instance",
+    "noInstance": "None selected",
+    "play": "PLAY",
+    "playBlocked": "To play, choose an instance and sign in with your Microsoft account.",
+    "downloads": "Downloads",
+    "noDownloads": "No downloads in progress.",
+    "goAccountsLabel": "Add an account"
+  }
+}

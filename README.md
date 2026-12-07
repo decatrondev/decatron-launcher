@@ -6,7 +6,8 @@ An open-source launcher for Minecraft: Java Edition, for Windows and Linux, buil
 It is designed for playing in community: instances, mod loaders, mods and modpacks, multiple Microsoft
 accounts, and series that streamers create from Decatron.
 
-**Status:** in development. Only the website exists so far (https://launcher.decatron.net).
+**Status:** in development. The website (https://launcher.decatron.net) and the app skeleton exist: window,
+navigation, language and theme. It does not install or launch the game yet.
 
 [Español](README.es.md)
 
@@ -14,7 +15,8 @@ accounts, and series that streamers create from Decatron.
 | Path | What it is |
 |------|------------|
 | `apps/landing` | Website (React + Vite) |
-| `packages/ui` | Design tokens shared by the website and the launcher |
+| `apps/launcher` | Desktop app: React UI in `src/`, Tauri + Rust program in `src-tauri/` |
+| `packages/ui` | Design tokens and React components shared by the website and the launcher |
 | `packages/i18n` | Spanish and English texts |
 | `services/web` | Website API (Rust + Axum + PostgreSQL) |
 | `brand.json` | Name, domain and contact: the only place they are written |
@@ -27,6 +29,16 @@ npm run check      # translations, brand, types and build
 cargo build -p launcher-web
 ```
 The API needs `services/web/.env` (see `.env.example`).
+
+### Desktop app
+```sh
+npm run dev:app    # opens the app; the UI is served on http://localhost:5195
+npm run check:app  # translations, brand, types and UI build
+cargo test -p launcher-app
+```
+On Linux, Tauri's system libraries are required (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, among others).
+The window does not use the system frame: the title bar and its buttons are part of the UI.
+Every change to the app is compiled on Windows and Linux in GitHub Actions (`.github/workflows/app.yml`).
 
 ### `/admin` panel
 Internal panel with its own sign-in (argon2 + 12-hour sessions), `VIEWER`, `ADMIN` and `SUPERADMIN` roles,

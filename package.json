@@ -9,8 +9,12 @@
     "dev": "npm run dev -w @launcher/landing",
     "build": "npm run build -w @launcher/landing",
     "typecheck": "npm run typecheck -w @launcher/landing",
+    "dev:app": "npm run tauri -w @launcher/app -- dev",
+    "build:app": "npm run build -w @launcher/app",
+    "typecheck:app": "npm run typecheck -w @launcher/app",
     "check:i18n": "node packages/i18n/scripts/check.mjs",
     "check:brand": "node scripts/check-brand.mjs",
-    "check": "npm run check:i18n && npm run check:brand && npm run typecheck && npm run build"
+    "check": "npm run check:i18n && npm run check:brand && npm run typecheck && npm run build",
+    "check:app": "npm run check:i18n && npm run check:brand && npm run build:app"
   }
 }

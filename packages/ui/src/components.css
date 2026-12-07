@@ -1,0 +1,114 @@
+/* Componentes compartidos (por ahora los usa el launcher). Solo tokens de tokens.css,
+   ningún color suelto. Medidas en rem: crecen con la letra base de cada app. Clases con prefijo ui- para no chocar con las de cada app. */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-btn:hover:not(:disabled) { background: var(--chip); }
+.ui-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-btn:disabled { cursor: not-allowed; opacity: .5; }
+.ui-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ui-btn--primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+.ui-btn--soft { background: var(--chip); border-color: transparent; color: var(--accent-text); }
+.ui-btn--ghost { border-color: transparent; }
+.ui-btn--sm { height: 2rem; padding: 0 0.625rem; font-size: .8125rem; }
+.ui-btn--lg { height: 3.5rem; padding: 0 1.25rem; font-size: 1.0625rem; letter-spacing: .06em; }
+.ui-btn--block { width: 100%; }
+
+.ui-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ui-icon-btn:hover { background: var(--chip); color: var(--strong); }
+.ui-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ui-icon-btn--danger:hover { background: var(--danger); color: var(--on-accent); }
+
+.ui-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+}
+
+.ui-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.ui-notice svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.ui-notice--warn svg { color: var(--warn); }
+.ui-notice b { display: block; color: var(--strong); }
+.ui-notice p { margin: 2px 0 0; color: var(--muted); }
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.625rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.ui-empty svg { color: var(--accent-text); }
+.ui-empty b { color: var(--strong); font-family: var(--head); font-size: 1.125rem; }
+.ui-empty p { margin: 0; max-width: 46ch; line-height: 1.5; }
+
+.ui-segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--panel-2);
+}
+.ui-segmented button {
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.ui-segmented button[aria-checked="true"] { background: var(--chip); color: var(--strong); font-weight: 600; }
+.ui-segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.ui-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

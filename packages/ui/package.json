@@ -5,10 +5,15 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./src/tokens.css",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./components.css": "./src/components.css",
+    "./react": "./src/react/index.tsx"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource-variable/space-grotesk": "^5.2.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }
