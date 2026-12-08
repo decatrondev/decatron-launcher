@@ -19,3 +19,6 @@ export const MinIcon = () => <Svg size={16}><path d="M5 12h14" /></Svg>
 export const MaxIcon = () => <Svg size={14}><rect x="4" y="4" width="16" height="16" rx="1" /></Svg>
 export const RestoreIcon = () => <Svg size={14}><rect x="4" y="8" width="12" height="12" rx="1" /><path d="M8 8V4h12v12h-4" /></Svg>
 export const CloseIcon = () => <Svg size={16}><path d="M6 6l12 12M18 6L6 18" /></Svg>
+export const FolderIcon = () => <Svg size={16}><path d="M3 6h6l2 2h10v11H3z" /></Svg>
+export const CheckIcon = () => <Svg size={14}><path d="M5 12l5 5 9-10" /></Svg>
+export const BookIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3" /><path d="M20 4v14h-6" /></Svg>

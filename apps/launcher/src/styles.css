@@ -135,3 +135,55 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .side-instance { font-family: var(--head); font-size: 1.1875rem; color: var(--muted); margin-top: -.375rem; }
 .side-hint { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
 .side-downloads { border-top: 1px solid var(--line); padding-top: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+
+/* Guía */
+.guide { display: flex; flex-direction: column; gap: .875rem; max-width: 46rem; }
+.guide-lead { margin: 0; color: var(--fg); line-height: 1.6; }
+.guide .ui-card { display: flex; flex-direction: column; gap: .625rem; align-items: flex-start; }
+.guide h2 { margin: 0; }
+.guide-steps { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: .375rem; line-height: 1.55; }
+
+/* Versiones */
+.versions { display: flex; flex-direction: column; gap: .75rem; max-width: 64rem; }
+.versions-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem .875rem; }
+.versions-search { flex: 1 1 14rem; max-width: 22rem; }
+.version-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .375rem; }
+.version-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: .625rem .875rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+}
+.version-main { flex: 1 1 14rem; min-width: 0; display: flex; flex-direction: column; gap: .3125rem; }
+.version-main b { color: var(--strong); font-family: var(--head); font-size: 1rem; overflow-wrap: anywhere; }
+.version-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+.version-actions { display: flex; gap: .25rem; }
+.version-progress { flex: 1 1 14rem; max-width: 22rem; display: flex; align-items: center; gap: .625rem; }
+.version-progress .ui-progress { flex: 1; }
+
+/* Ajustes con varias líneas */
+.setting--stack { flex-direction: column; align-items: stretch; }
+.setting--stack > span { min-width: 0; }
+.setting-path {
+  display: block;
+  padding: .5rem .625rem;
+  border-radius: .5rem;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.setting-actions { display: flex; flex-wrap: wrap; gap: .375rem; }
+.setting--stack .ui-segmented { align-self: flex-start; }
+
+/* Descargas del panel derecho */
+.download { display: flex; flex-direction: column; gap: .375rem; padding: .625rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--panel); }
+.download-head { display: flex; align-items: center; gap: .5rem; min-height: 2.125rem; }
+.download-head b { flex: 1; min-width: 0; color: var(--strong); overflow-wrap: anywhere; }
+.download .ui-badge { align-self: flex-start; }

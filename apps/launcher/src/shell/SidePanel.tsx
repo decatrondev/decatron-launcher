@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@launcher/ui/react'
+import { Badge, Button, IconButton, Progress } from '@launcher/ui/react'
 import type { View } from '../App'
-import { PlayIcon, UserIcon } from './icons'
+import { api, type TaskEvent } from '../api'
+import { formatBytes, javaLabel, javaMajor, useTasks } from '../tasks'
+import { CloseIcon, PlayIcon, UserIcon } from './icons'
 
-/** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. En L0 todo está vacío. */
+/** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. */
 export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
+  const tasks = useTasks()
   return (
     <aside className="side" aria-label={t('panel.label')}>
       <div className="side-account">
@@ -22,10 +25,44 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
       </Button>
       <p id="play-blocked" className="side-hint">{t('panel.playBlocked')}</p>
 
-      <div className="side-downloads">
+      <section className="side-downloads" aria-live="polite">
         <span className="ui-label">{t('panel.downloads')}</span>
-        <p className="side-hint">{t('panel.noDownloads')}</p>
-      </div>
+        {tasks.list.length === 0 && <p className="side-hint">{t('panel.noDownloads')}</p>}
+        {tasks.list.map(task => <DownloadItem key={task.id} task={task} onDismiss={() => tasks.dismiss(task.id)} />)}
+      </section>
     </aside>
+  )
+}
+
+function DownloadItem({ task, onDismiss }: { task: TaskEvent; onDismiss: () => void }) {
+  const { t, i18n } = useTranslation()
+  const name = task.kind === 'version' ? t('tasks.version', { id: task.target }) : javaLabel(javaMajor(task.target))
+  const bytes = (n: number) => formatBytes(n, i18n.language)
+  const known = task.phase === 'files' && task.totalBytes > 0
+  return (
+    <div className="download">
+      <div className="download-head">
+        <b>{name}</b>
+        {task.state === 'running'
+          ? <IconButton label={t('tasks.cancelOf', { name })} onClick={() => api.cancelTask(task.id)}><CloseIcon /></IconButton>
+          : task.state === 'failed' && <IconButton label={t('tasks.dismiss')} onClick={onDismiss}><CloseIcon /></IconButton>}
+      </div>
+      {task.state === 'running' && (
+        <>
+          <Progress label={t('tasks.progressOf', { name })} value={known ? task.doneBytes / task.totalBytes : undefined} />
+          <span className="side-hint">
+            {known ? t('tasks.bytes', { done: bytes(task.doneBytes), total: bytes(task.totalBytes) }) : t(`tasks.phase.${task.phase}`)}
+          </span>
+        </>
+      )}
+      {task.state === 'done' && <Badge tone="ok">{t('tasks.done')}</Badge>}
+      {task.state === 'cancelled' && <Badge>{t('tasks.cancelled')}</Badge>}
+      {task.state === 'failed' && (
+        <>
+          <Badge tone="danger">{t('tasks.failed')}</Badge>
+          <span className="side-hint">{t(`errors.${task.error}`, { defaultValue: t('errors.internal') })}</span>
+        </>
+      )}
+    </div>
   )
 }

@@ -6,6 +6,7 @@ import { Streamers } from './sections/Streamers'
 import { Account } from './sections/Account'
 import { Footer } from './sections/Footer'
 import { Legal, type LegalKind } from './sections/Legal'
+import { Docs } from './sections/Docs'
 
 // El panel /admin se carga aparte: la portada no descarga su código.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -18,16 +19,19 @@ const ROUTES: Record<string, LegalKind> = {
   '/terms': 'terms',
 }
 
+const DOCS = new Set(['/documentacion', '/docs'])
+
 export function App() {
   if (/^\/admin(\/|$)/.test(window.location.pathname)) {
     return <Suspense fallback={null}><AdminApp /></Suspense>
   }
-  const legal = ROUTES[window.location.pathname.replace(/\/+$/, '')]
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const legal = ROUTES[path]
   return (
     <div className="page">
       <Header />
       <main>
-        {legal ? <Legal kind={legal} /> : (
+        {DOCS.has(path) ? <Docs /> : legal ? <Legal kind={legal} /> : (
           <>
             <Hero />
             <Features />

@@ -10,7 +10,8 @@
     "theme": "Change theme",
     "themeDark": "Dark",
     "themeLight": "Light",
-    "lang": "Language"
+    "lang": "Language",
+    "docs": "Docs"
   },
   "hero": {
     "badge": "In development",
@@ -89,6 +90,8 @@
     "contact": "Contact",
     "source": "Source code",
     "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
-    "responsible": "Made and maintained by {{org}}. {{org}}, not Mojang or Microsoft, is responsible for {{brand}}."
+    "responsible": "Made and maintained by {{org}}. {{org}}, not Mojang or Microsoft, is responsible for {{brand}}.",
+    "docs": "Documentation",
+    "docsHref": "/docs"
   }
 }

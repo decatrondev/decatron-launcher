@@ -1,9 +1,18 @@
-//! App de escritorio. Por ahora (L0) solo abre la ventana propia, sin marco del sistema;
-//! la barra de título y sus botones los dibuja la interfaz.
+//! App de escritorio. Ventana propia sin marco del sistema (la barra de título la dibuja la interfaz),
+//! versiones de Minecraft y Java con descarga verificada (L1) y presencia en Discord.
 
 mod brand;
+mod commands;
+mod discord;
+mod javaprobe;
+mod settings;
+mod state;
 
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use launcher_core::platform::Platform;
+use state::AppState;
+use std::sync::atomic::AtomicU64;
+use std::sync::Mutex;
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 /// Tamaño inicial y mínimo de la ventana principal (en píxeles lógicos).
 const SIZE: (f64, f64) = (1280.0, 800.0);
@@ -11,7 +20,36 @@ const MIN_SIZE: (f64, f64) = (960.0, 600.0);
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            let paths = app.path();
+            let settings_path = paths.app_config_dir()?.join("settings.json");
+            let default_data_dir = paths.app_data_dir()?;
+            let settings = settings::Settings::load(&settings_path);
+
+            let handle = app.handle().clone();
+            let presence = discord::Presence::start(
+                brand::discord_app_id(),
+                brand::website(),
+                brand::name(),
+                settings.discord,
+                move |st| {
+                    let _ = handle.emit("discord-status", st);
+                },
+            );
+            let version = app.package_info().version.to_string();
+            app.manage(AppState {
+                settings: Mutex::new(settings),
+                settings_path,
+                default_data_dir,
+                platform: Platform::current(os_info::get().version().to_string()),
+                client: launcher_meta::http_client(&brand::slug(), &version),
+                tasks: Mutex::new(Default::default()),
+                next_task: AtomicU64::new(0),
+                presence,
+            });
+
             // La ventana se crea aquí y no en tauri.conf.json para que el título salga de brand.json.
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(brand::name())
@@ -22,6 +60,22 @@ pub fn run() {
                 .build()?;
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            commands::settings_get,
+            commands::settings_set_data_dir,
+            commands::settings_set_java,
+            commands::settings_set_discord,
+            commands::java_probe,
+            commands::open_data_dir,
+            commands::discord_set_activity,
+            commands::versions_list,
+            commands::version_java,
+            commands::version_install,
+            commands::version_remove,
+            commands::java_install,
+            commands::task_cancel,
+            commands::platform_info,
+        ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");
 }

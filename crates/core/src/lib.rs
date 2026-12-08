@@ -1,0 +1,12 @@
+//! Reglas puras del launcher. Nada de aquí toca la red ni el disco: recibe datos y devuelve datos,
+//! para poder probarlo con los archivos reales de Mojang sin descargar nada.
+
+pub mod args;
+pub mod assets;
+pub mod java;
+pub mod layout;
+pub mod library;
+pub mod model;
+pub mod plan;
+pub mod platform;
+pub mod rules;

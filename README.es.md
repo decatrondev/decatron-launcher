@@ -6,8 +6,9 @@ Launcher de código abierto para Minecraft: Java Edition, para Windows y Linux, 
 Pensado para jugar en comunidad: instancias, mod loaders, mods y modpacks, varias cuentas Microsoft y
 series que los streamers crean desde Decatron.
 
-**Estado:** en desarrollo. Existe la web (https://launcher.decatron.net) y el esqueleto de la app: ventana,
-navegación, idioma y tema. Todavía no instala ni abre el juego.
+**Estado:** en desarrollo. Existe la web (https://launcher.decatron.net) y la app ya instala versiones de
+Minecraft y su Java desde Mojang, con la huella de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)).
+Todavía no abre el juego: falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.
 
 [English](README.md)
 
@@ -16,6 +17,8 @@ navegación, idioma y tema. Todavía no instala ni abre el juego.
 |------|--------|
 | `apps/landing` | Web (React + Vite) |
 | `apps/launcher` | App de escritorio: interfaz React en `src/`, programa Tauri + Rust en `src-tauri/` |
+| `crates/core` | Reglas puras: archivos de Mojang, reglas por sistema, bibliotecas, Java y argumentos de arranque (sin red ni disco) |
+| `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
 | `packages/ui` | Tokens de diseño y componentes React compartidos por la web y el launcher |
 | `packages/i18n` | Textos en español e inglés |
 | `services/web` | API de la web (Rust + Axum + PostgreSQL) |
@@ -34,8 +37,10 @@ La API necesita `services/web/.env` (ver `.env.example`).
 ```sh
 npm run dev:app    # abre la app; la interfaz se sirve en http://localhost:5195
 npm run check:app  # traducciones, marca, tipos y build de la interfaz
-cargo test -p launcher-app
+cargo test -p launcher-app -p launcher-core -p launcher-meta
 ```
+Una prueba aparte baja una versión y su Java reales desde Mojang (cientos de MB), solo si se pide:
+`LAUNCHER_REAL_DIR=/carpeta/temporal cargo test -p launcher-meta --test real_mojang -- --ignored`.
 En Linux hacen falta las librerías de sistema de Tauri (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, entre otras).
 La ventana no usa el marco del sistema: la barra de título y sus botones son parte de la interfaz.
 Cada cambio en la app se compila en Windows y Linux en GitHub Actions (`.github/workflows/app.yml`).

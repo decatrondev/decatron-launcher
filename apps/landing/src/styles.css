@@ -65,3 +65,12 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 .legal p, .legal li { color: var(--fg); }
 .legal ul { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 8px; }
 .callout { margin: 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted) !important; }
+
+/* Documentación pública */
+.docs ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+.docs section { scroll-margin-top: 24px; }
+.docs-toc { margin-top: 8px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.docs-toc b { display: block; margin-bottom: 8px; color: var(--strong); }
+.docs-toc ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }
+.docs-toc a { color: var(--accent-text); text-decoration: none; }
+.docs-toc a:hover { text-decoration: underline; }

@@ -1,0 +1,71 @@
+{
+  "title": "Documentation",
+  "intro": "How to use {{brand}}. This page only explains what the app really does today; it grows with every version.",
+  "back": "Back to home",
+  "contents": "On this page",
+  "sections": {
+    "status": {
+      "title": "Current status",
+      "note": "The launcher is in testing and can't be downloaded yet. It already installs Minecraft versions and their Java; playing needs Microsoft sign-in, which is pending Mojang's approval.",
+      "items": {
+        "done": "Done: install, repair and remove versions; automatic Java; Discord presence.",
+        "next": "Next: instances, mod loaders, mods and modpacks, accounts."
+      }
+    },
+    "versions": {
+      "title": "Installing a version",
+      "text": "A version is Minecraft as Mojang publishes it (for example 1.21.4 or 26.3). Installing it puts the game, its libraries, its sounds and languages on your computer.",
+      "steps": {
+        "s1": "Open Instances → Versions.",
+        "s2": "Pick the type: Official, Previews (Mojang's test versions, they may have bugs) or Old. Searching by number includes every type.",
+        "s3": "Press Install.",
+        "s4": "If the version needs a Java you don't have, the launcher asks first: «Install Java and the game» or «Game only».",
+        "s5": "Progress shows on the right, under Downloads. You can cancel at any time; what was already downloaded is kept."
+      }
+    },
+    "repair": {
+      "title": "Repair and remove",
+      "items": {
+        "repair": "Repair checks the fingerprint of every file of the version and downloads again only the missing or damaged ones.",
+        "remove": "Remove deletes that version's game. Libraries, sounds and Java stay, because other versions share them."
+      }
+    },
+    "java": {
+      "title": "Java",
+      "text": "Each version asks for a different Java: for example Java 8 for 1.16.5 and older, Java 21 for 1.21.4 and Java 25 for 26.3. It's chosen in Settings → Java.",
+      "items": {
+        "auto": "Automatic (default): the Java each version asks for is used. It's downloaded from Mojang's servers, the same one the official launcher uses, and you're asked before it's installed.",
+        "manual": "Choose one: you pick a Java on your computer. The launcher checks that it works and warns you if a version asks for another one.",
+        "arm": "On computers Mojang doesn't publish Java for (for example Linux on ARM) you have to pick one by hand; the app explains this."
+      }
+    },
+    "safety": {
+      "title": "Safety",
+      "items": {
+        "mojang": "The game and Java are always downloaded from Mojang's official servers. The launcher doesn't redistribute them.",
+        "hash": "Every file is checked against the fingerprint Mojang publishes. If it arrives different, it's rejected and requested again; if it's still wrong, the install stops and the version isn't marked as installed.",
+        "space": "Disk space is checked before starting."
+      }
+    },
+    "offline": {
+      "title": "Offline",
+      "text": "Without internet the last saved version list is shown (with a notice) or, if there is none, only the installed versions. Installing something new needs a connection."
+    },
+    "data": {
+      "title": "Data folder",
+      "text": "In Settings → Data folder you see where everything is stored and can change or open it. When you change it, what was already downloaded stays in the previous folder. Inside, the same folder layout as Minecraft is used: versions, libraries, assets and runtime (Java)."
+    },
+    "discord": {
+      "title": "Discord presence",
+      "text": "With Discord open on the same computer, your profile shows you're in the launcher, with a button to download it. Turn it off in Settings → Discord presence. If Discord isn't open, the launcher waits and tries again on its own."
+    },
+    "play": {
+      "title": "Playing",
+      "text": "Launching the game needs you to sign in with your Microsoft account, and Mojang hasn't approved the launcher's sign-in yet. Versions you install will be ready by then."
+    },
+    "more": {
+      "title": "More detail",
+      "text": "Technical documentation and the code are on GitHub, in Spanish and English. Questions: {{email}}."
+    }
+  }
+}

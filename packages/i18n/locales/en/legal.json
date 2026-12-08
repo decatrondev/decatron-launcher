@@ -22,7 +22,9 @@
           "session": "Your session data is stored on your computer. We don't send it to our servers.",
           "crash": "If the launcher fails, it will be able to send us an error report so we can fix it. It will be optional, can be turned off in settings and will not include personal data.",
           "stats": "It does not collect usage statistics.",
-          "decatron": "If you link the launcher to your Decatron account to join series, what is needed to give you access will be shared. We will explain the details here before that feature exists."
+          "decatron": "If you link the launcher to your Decatron account to join series, what is needed to give you access will be shared. We will explain the details here before that feature exists.",
+          "downloads": "The game and Java are downloaded straight from Mojang's servers; as with any download, Mojang sees your IP address. Those downloads don't go through our servers.",
+          "discord": "If Discord is open, the launcher tells it you're using it so it shows on your profile. It's a connection inside your computer and can be turned off in settings."
         }
       },
       "third": {

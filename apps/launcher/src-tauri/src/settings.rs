@@ -1,0 +1,67 @@
+//! Ajustes que se guardan en el equipo (carpeta de datos, Java, Discord). Idioma y tema los guarda la interfaz.
+
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum JavaMode {
+    /// El launcher baja y elige solo el Java que pide cada versión.
+    #[default]
+    Auto,
+    /// Un Java elegido por la persona para todas las versiones.
+    Manual,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Settings {
+    /// `None`: la carpeta por defecto del sistema.
+    pub data_dir: Option<PathBuf>,
+    pub java_mode: JavaMode,
+    pub java_path: Option<PathBuf>,
+    /// Presencia en Discord: encendida al instalar, se apaga aquí.
+    pub discord: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true }
+    }
+}
+
+impl Settings {
+    /// Un archivo dañado o de otra versión no impide abrir la app: se usan los valores por defecto.
+    pub fn load(path: &Path) -> Settings {
+        std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    }
+
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let tmp = path.with_extension("json.tmp");
+        std::fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
+        std::fs::rename(tmp, path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn roundtrip_and_broken_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("settings.json");
+        assert_eq!(Settings::load(&p), Settings::default());
+        let s = Settings { data_dir: Some("/x".into()), java_mode: JavaMode::Manual, java_path: Some("/j".into()), discord: false };
+        s.save(&p).unwrap();
+        assert_eq!(Settings::load(&p), s);
+        std::fs::write(&p, b"{roto").unwrap();
+        assert_eq!(Settings::load(&p), Settings::default());
+        // Campos que faltan toman su valor por defecto (archivos de versiones anteriores).
+        std::fs::write(&p, br#"{"javaMode":"manual"}"#).unwrap();
+        assert!(Settings::load(&p).discord);
+    }
+}

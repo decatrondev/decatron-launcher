@@ -2,6 +2,8 @@
 resolver = "2"
 members = [
     "services/web",
+    "crates/core",
+    "crates/meta",
     "apps/launcher/src-tauri",
 ]
 
@@ -35,3 +37,11 @@ http-body-util = "0.1"
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Menos información de depuración al compilar en desarrollo: la carpeta target ocupa mucho menos
+# y los errores siguen mostrando archivo y línea.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

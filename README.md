@@ -6,8 +6,9 @@ An open-source launcher for Minecraft: Java Edition, for Windows and Linux, buil
 It is designed for playing in community: instances, mod loaders, mods and modpacks, multiple Microsoft
 accounts, and series that streamers create from Decatron.
 
-**Status:** in development. The website (https://launcher.decatron.net) and the app skeleton exist: window,
-navigation, language and theme. It does not install or launch the game yet.
+**Status:** in development. The website (https://launcher.decatron.net) exists, and the app already installs
+Minecraft versions and their Java from Mojang, checking every file's fingerprint ([how it works](docs/app/versions.md)).
+It does not launch the game yet: Microsoft sign-in is still missing, pending Mojang's approval.
 
 [Español](README.es.md)
 
@@ -16,6 +17,8 @@ navigation, language and theme. It does not install or launch the game yet.
 |------|------------|
 | `apps/landing` | Website (React + Vite) |
 | `apps/launcher` | Desktop app: React UI in `src/`, Tauri + Rust program in `src-tauri/` |
+| `crates/core` | Pure rules: Mojang files, per-system rules, libraries, Java and launch arguments (no network or disk) |
+| `crates/meta` | Downloads from Mojang with fingerprint checks, retries and cancelling; install, repair and remove versions and Java |
 | `packages/ui` | Design tokens and React components shared by the website and the launcher |
 | `packages/i18n` | Spanish and English texts |
 | `services/web` | Website API (Rust + Axum + PostgreSQL) |
@@ -34,8 +37,10 @@ The API needs `services/web/.env` (see `.env.example`).
 ```sh
 npm run dev:app    # opens the app; the UI is served on http://localhost:5195
 npm run check:app  # translations, brand, types and UI build
-cargo test -p launcher-app
+cargo test -p launcher-app -p launcher-core -p launcher-meta
 ```
+A separate test downloads a real version and its Java from Mojang (hundreds of MB), only when asked:
+`LAUNCHER_REAL_DIR=/temp/folder cargo test -p launcher-meta --test real_mojang -- --ignored`.
 On Linux, Tauri's system libraries are required (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, among others).
 The window does not use the system frame: the title bar and its buttons are part of the UI.
 Every change to the app is compiled on Windows and Linux in GitHub Actions (`.github/workflows/app.yml`).

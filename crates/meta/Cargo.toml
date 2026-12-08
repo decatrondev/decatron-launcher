@@ -1,0 +1,25 @@
+[package]
+name = "launcher-meta"
+description = "Descargas del launcher: lista de versiones, juego, bibliotecas, recursos y Java de Mojang, con huella verificada."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+launcher-core = { path = "../core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = "0.7"
+futures = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "http2"] }
+sha1 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+fs2 = "0.4"
+
+[dev-dependencies]
+axum = { workspace = true }
+tempfile = "3"

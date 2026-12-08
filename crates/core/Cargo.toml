@@ -1,0 +1,13 @@
+[package]
+name = "launcher-core"
+description = "Reglas puras del launcher: modelos de Mojang, reglas por sistema, bibliotecas, argumentos de arranque y Java. Sin red ni disco."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = "1"

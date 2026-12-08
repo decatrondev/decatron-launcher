@@ -22,7 +22,9 @@
           "session": "Los datos de tu sesión se guardan en tu equipo. No los enviamos a nuestros servidores.",
           "crash": "Si el launcher falla, podrá enviarnos un informe de error para arreglarlo. Será opcional, se podrá desactivar en los ajustes y no incluirá datos personales.",
           "stats": "No recopila estadísticas de uso.",
-          "decatron": "Si vinculas el launcher con tu cuenta de Decatron para entrar a series, se compartirá lo necesario para darte acceso. Explicaremos el detalle aquí antes de que esa función exista."
+          "decatron": "Si vinculas el launcher con tu cuenta de Decatron para entrar a series, se compartirá lo necesario para darte acceso. Explicaremos el detalle aquí antes de que esa función exista.",
+          "downloads": "El juego y Java se descargan directo de los servidores de Mojang; como en cualquier descarga, Mojang ve tu dirección IP. Esas descargas no pasan por nuestros servidores.",
+          "discord": "Si tienes Discord abierto, el launcher le avisa que lo estás usando para mostrarlo en tu perfil. Es una conexión dentro de tu equipo y se apaga en los ajustes."
         }
       },
       "third": {

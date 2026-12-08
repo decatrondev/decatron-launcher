@@ -7,10 +7,35 @@ const BRAND_JSON: &str = include_str!("../../../../brand.json");
 #[derive(Deserialize)]
 struct Brand {
     name: String,
+    #[serde(default)]
+    slug: String,
+    #[serde(default)]
+    domain: String,
+    /// Número de la app de Discord para la presencia (no es secreto). Vacío: presencia sin configurar.
+    #[serde(default, rename = "discordAppId")]
+    discord_app_id: String,
 }
 
 fn parse(json: &str) -> Option<String> {
     serde_json::from_str::<Brand>(json).ok().map(|b| b.name).filter(|n| !n.trim().is_empty())
+}
+
+fn brand() -> Option<Brand> {
+    serde_json::from_str(BRAND_JSON).ok()
+}
+
+/// Dirección de la web (para el botón de la presencia en Discord).
+pub fn website() -> String {
+    brand().map(|b| format!("https://{}", b.domain)).unwrap_or_default()
+}
+
+/// Nombre corto, sin espacios, para identificar al programa ante los servidores (sin datos de la persona).
+pub fn slug() -> String {
+    brand().map(|b| b.slug).filter(|s| !s.is_empty()).unwrap_or_else(|| "launcher".into())
+}
+
+pub fn discord_app_id() -> String {
+    brand().map(|b| b.discord_app_id).unwrap_or_default()
 }
 
 /// Nombre para el título de la ventana. Si brand.json estuviera roto, un nombre neutro.

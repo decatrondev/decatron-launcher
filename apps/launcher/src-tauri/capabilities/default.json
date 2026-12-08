@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permisos de la ventana principal: solo lo que usa la barra de título propia.",
+  "description": "Permisos de la ventana principal: barra de título propia, elegir carpeta o archivo de Java y abrir enlaces de la guía.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -9,6 +9,11 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
     "core:window:allow-start-dragging",
-    "core:window:allow-is-maximized"
+    "core:window:allow-is-maximized",
+    "dialog:allow-open",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }]
+    }
   ]
 }

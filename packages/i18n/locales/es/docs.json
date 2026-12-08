@@ -1,0 +1,71 @@
+{
+  "title": "Documentación",
+  "intro": "Cómo usar {{brand}}. Esta página solo explica lo que la app ya hace de verdad; crece con cada versión.",
+  "back": "Volver al inicio",
+  "contents": "En esta página",
+  "sections": {
+    "status": {
+      "title": "Estado actual",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya instala versiones de Minecraft y su Java; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "items": {
+        "done": "Hecho: instalar, reparar y quitar versiones; Java automático; presencia en Discord.",
+        "next": "Lo próximo: instancias, mod loaders, mods y modpacks, cuentas."
+      }
+    },
+    "versions": {
+      "title": "Instalar una versión",
+      "text": "Una versión es Minecraft tal como lo publica Mojang (por ejemplo 1.21.4 o 26.3). Instalarla deja en tu equipo el juego, sus bibliotecas, sus sonidos e idiomas.",
+      "steps": {
+        "s1": "Abre Instancias → Versiones.",
+        "s2": "Elige el tipo: Oficiales, Previas (versiones de prueba de Mojang, pueden tener errores) o Antiguas. La búsqueda por número incluye todos los tipos.",
+        "s3": "Pulsa Instalar.",
+        "s4": "Si la versión necesita un Java que no tienes, el launcher te pregunta antes: «Instalar Java y el juego» o «Solo el juego».",
+        "s5": "El avance se ve a la derecha, en Descargas. Puedes cancelar cuando quieras; lo ya bajado se conserva."
+      }
+    },
+    "repair": {
+      "title": "Reparar y quitar",
+      "items": {
+        "repair": "Reparar revisa la huella de cada archivo de la versión y vuelve a bajar solo los que faltan o están dañados.",
+        "remove": "Quitar borra el juego de esa versión. Las bibliotecas, los sonidos y Java se quedan, porque los comparten otras versiones."
+      }
+    },
+    "java": {
+      "title": "Java",
+      "text": "Cada versión pide un Java distinto: por ejemplo, Java 8 para 1.16.5 y anteriores, Java 21 para 1.21.4 y Java 25 para 26.3. Se elige en Ajustes → Java.",
+      "items": {
+        "auto": "Automático (por defecto): se usa el Java que pide cada versión. Se baja de los servidores de Mojang, el mismo que usa el launcher oficial, y se pregunta antes de instalarlo.",
+        "manual": "Elegir uno: eliges un Java de tu equipo. El launcher comprueba que funciona y te avisa si una versión pide otro.",
+        "arm": "En equipos para los que Mojang no publica Java (por ejemplo, Linux en ARM) hay que elegir uno a mano; la app lo explica."
+      }
+    },
+    "safety": {
+      "title": "Seguridad",
+      "items": {
+        "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang. El launcher no los redistribuye.",
+        "hash": "Cada archivo se comprueba con la huella que publica Mojang. Si llega distinto, se rechaza y se vuelve a pedir; si sigue mal, la instalación se detiene y la versión no queda como instalada.",
+        "space": "Antes de empezar se comprueba que haya espacio en el disco."
+      }
+    },
+    "offline": {
+      "title": "Sin conexión",
+      "text": "Sin internet se muestra la última lista de versiones guardada (con un aviso) o, si no hay ninguna, solo las versiones instaladas. Para instalar algo nuevo hace falta conexión."
+    },
+    "data": {
+      "title": "Carpeta de datos",
+      "text": "En Ajustes → Carpeta de datos ves dónde se guarda todo y puedes cambiarla o abrirla. Al cambiarla, lo ya descargado se queda en la carpeta anterior. Dentro se usa el mismo orden de carpetas que Minecraft: versions, libraries, assets y runtime (Java)."
+    },
+    "discord": {
+      "title": "Presencia en Discord",
+      "text": "Con Discord abierto en el mismo equipo, tu perfil muestra que estás en el launcher, con un botón para descargarlo. Se apaga en Ajustes → Presencia en Discord. Si Discord no está abierto, el launcher espera y vuelve a intentarlo solo."
+    },
+    "play": {
+      "title": "Jugar",
+      "text": "Para abrir el juego falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión del launcher. Las versiones que instales quedan listas para entonces."
+    },
+    "more": {
+      "title": "Más detalle",
+      "text": "La documentación técnica y el código están en GitHub, en español e inglés. Dudas: {{email}}."
+    }
+  }
+}

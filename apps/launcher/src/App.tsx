@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api } from './api'
+import { TasksProvider } from './tasks'
 import { TitleBar } from './shell/TitleBar'
 import { NavRail } from './shell/NavRail'
 import { SidePanel } from './shell/SidePanel'
@@ -13,7 +16,15 @@ export type View = 'home' | 'instances' | 'explore' | 'accounts' | 'settings'
 /** Diseño F: barra de iconos, barra de título propia, vista al centro y panel fijo a la derecha. */
 export function App() {
   const [view, setView] = useState<View>('home')
+  const { t, i18n } = useTranslation()
+
+  // Presencia en Discord: textos en el idioma elegido. Al jugar (fase L7) dirá instancia, versión y tiempo.
+  useEffect(() => {
+    api.setActivity({ details: t('discord.inLauncher'), buttonLabel: t('discord.button') }).catch(() => {})
+  }, [t, i18n.language])
+
   return (
+    <TasksProvider>
     <div className="app">
       <NavRail view={view} onGo={setView} />
       <div className="app-body">
@@ -30,5 +41,6 @@ export function App() {
         </div>
       </div>
     </div>
+    </TasksProvider>
   )
 }

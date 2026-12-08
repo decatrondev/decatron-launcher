@@ -7,6 +7,7 @@ export function Footer() {
     <footer className="foot">
       <div className="wrap foot-in">
         <nav aria-label={t('footer.legal')}>
+          <a href={t('footer.docsHref')}>{t('footer.docs')}</a>
           <a href={t('footer.privacyHref')}>{t('footer.privacy')}</a>
           <a href={t('footer.termsHref')}>{t('footer.terms')}</a>
           <a href={`mailto:${brand.contact}`}>{t('footer.contact')}: {brand.contact}</a>

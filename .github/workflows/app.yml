@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "apps/launcher/**"
+      - "crates/**"
       - "packages/**"
       - "brand.json"
       - "Cargo.toml"
@@ -18,6 +19,7 @@ on:
   pull_request:
     paths:
       - "apps/launcher/**"
+      - "crates/**"
       - "packages/**"
       - "brand.json"
       - "Cargo.toml"
@@ -69,10 +71,10 @@ jobs:
           shared-key: app
 
       - name: Clippy
-        run: cargo clippy -p launcher-app --locked -- -D warnings
+        run: cargo clippy -p launcher-app -p launcher-core -p launcher-meta --all-targets --locked -- -D warnings
 
       - name: Pruebas
-        run: cargo test -p launcher-app --locked
+        run: cargo test -p launcher-app -p launcher-core -p launcher-meta --locked
 
   exe:
     name: exe de Windows para probar
