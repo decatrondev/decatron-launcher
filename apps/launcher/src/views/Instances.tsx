@@ -6,6 +6,8 @@ import { Guide } from './instances/Guide'
 import { InstanceList } from './instances/List'
 import { InstanceDetail } from './instances/Detail'
 import { Versions } from './instances/Versions'
+import { exploreFor } from './Explore'
+import type { View } from '../App'
 
 type Tab = 'guide' | 'instances' | 'versions'
 
@@ -20,7 +22,7 @@ export function showInstanceList() {
 }
 
 /** Instancias: «Guía» primero (regla de todo panel), las instancias y las versiones del juego. */
-export function Instances() {
+export function Instances({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
   const { instances, focus, setFocus } = useStore()
   const [tab, setTabState] = useState<Tab>(focus ? 'instances' : lastTab)
@@ -51,7 +53,7 @@ export function Instances() {
       <TabPanel value={tab}>
         {tab === 'guide' && <Guide onGo={setTab} />}
         {tab === 'instances' && (current
-          ? <InstanceDetail instance={current} onBack={() => setOpen(null)} />
+          ? <InstanceDetail instance={current} onBack={() => setOpen(null)} onExplore={() => { exploreFor(current.id); onGo('explore') }} />
           : <InstanceList onOpen={setOpen} />)}
         {tab === 'versions' && <Versions />}
       </TabPanel>

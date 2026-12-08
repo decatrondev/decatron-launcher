@@ -92,7 +92,8 @@ fn select(s: &AppState, id: Option<String>) -> R<()> {
 
 /// Mientras se copia una instancia no se puede borrar, renombrar ni copiar otra vez.
 fn guard(s: &AppState, id: &str) -> R<()> {
-    if s.busy(&format!("instance:{id}")) {
+    // También mientras se instalan mods en ella (L4).
+    if s.busy(&format!("instance:{id}")) || s.busy(&format!("mod:{id}")) {
         return Err(err("busy"));
     }
     Ok(())

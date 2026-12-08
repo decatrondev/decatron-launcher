@@ -7,6 +7,7 @@ mod discord;
 mod instances;
 mod javaprobe;
 mod loaders;
+mod mods;
 mod settings;
 mod state;
 
@@ -47,6 +48,7 @@ pub fn run() {
                 default_data_dir,
                 platform: Platform::current(os_info::get().version().to_string()),
                 client: launcher_meta::http_client(&brand::slug(), &version),
+                modrinth: launcher_mods::Modrinth::new(&launcher_mods::user_agent(&brand::repo(), &version, &brand::contact()), launcher_mods::API),
                 tasks: Mutex::new(Default::default()),
                 next_task: AtomicU64::new(0),
                 presence,
@@ -91,6 +93,15 @@ pub fn run() {
             loaders::loader_install,
             loaders::loaders_installed,
             loaders::loader_remove,
+            mods::mods_search,
+            mods::mod_versions,
+            mods::mod_plan,
+            mods::mod_install,
+            mods::mods_list,
+            mods::mods_updates,
+            mods::mod_set_enabled,
+            mods::mod_remove,
+            mods::mods_open_dir,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");

@@ -3,7 +3,7 @@
 [Español](../es/app/loaders.md)
 
 A **loader** is what lets Minecraft use mods. The launcher installs four: **Fabric**, **Quilt**, **Forge** and
-**NeoForge**. Mods made for one loader don't work on another: pick the one the mod or modpack asks for.
+**NeoForge**. Mods are installed from **Explore** ([mods](mods.md)). Mods made for one loader don't work on another: pick the one the mod or modpack asks for.
 **Vanilla** means Minecraft without a loader.
 
 | Loader | From Minecraft | How it's installed |

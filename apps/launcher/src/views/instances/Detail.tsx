@@ -7,11 +7,12 @@ import { useVersionInstall } from '../../install'
 import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
 import { MissingNotice } from './Missing'
+import { InstanceMods } from './Mods'
 
 type Ask = 'rename' | 'duplicate' | 'delete' | 'loader' | null
 
 /** Detalle de una instancia: acciones y ajustes propios (memoria, Java, argumentos y tamaño de ventana). */
-export function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () => void }) {
+export function InstanceDetail({ instance, onBack, onExplore }: { instance: Instance; onBack: () => void; onExplore: () => void }) {
   const { t, i18n } = useTranslation()
   const { reload } = useStore()
   const installer = useVersionInstall()
@@ -69,6 +70,8 @@ export function InstanceDetail({ instance, onBack }: { instance: Instance; onBac
         <code className="setting-path">{i.gameDir}</code>
         {i.gameDirEmpty && <small className="muted">{t('detail.folderEmpty')}</small>}
       </div>
+
+      <InstanceMods instance={i} onExplore={onExplore} />
 
       <OptionsForm key={i.id} instance={i} lang={i18n.language} />
 

@@ -3,7 +3,7 @@
 [English](../../app/loaders.md)
 
 Un **loader** es lo que permite que Minecraft use mods. El launcher instala cuatro: **Fabric**, **Quilt**,
-**Forge** y **NeoForge**. Los mods hechos para un loader no funcionan en otro: elige el que pida el mod o el
+**Forge** y **NeoForge**. Los mods se instalan desde **Explorar** ([mods](mods.md)). Los mods hechos para un loader no funcionan en otro: elige el que pida el mod o el
 modpack. **Vanilla** es Minecraft sin loader.
 
 | Loader | Desde Minecraft | Cómo se instala |

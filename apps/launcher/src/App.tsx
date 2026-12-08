@@ -30,8 +30,8 @@ export function App() {
         <div className="app-content">
           <main className="main">
             {view === 'home' && <Home onGo={setView} />}
-            {view === 'instances' && <Instances />}
-            {view === 'explore' && <Explore />}
+            {view === 'instances' && <Instances onGo={setView} />}
+            {view === 'explore' && <Explore onGo={setView} />}
             {view === 'accounts' && <Accounts />}
             {view === 'settings' && <Settings />}
           </main>

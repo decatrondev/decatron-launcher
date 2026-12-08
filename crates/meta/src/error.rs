@@ -24,6 +24,10 @@ pub enum Error {
     JavaNeeded,
     #[error("falló un paso del instalador del loader: {0}")]
     Processor(String),
+    #[error("el mod no tiene versión para esta instancia")]
+    ModUnavailable,
+    #[error("no se pudo mandar a la papelera: {0}")]
+    Trash(String),
 }
 
 impl Error {
@@ -40,6 +44,8 @@ impl Error {
             Error::LoaderUnavailable => "loader_unavailable",
             Error::JavaNeeded => "java_needed",
             Error::Processor(_) => "processor_failed",
+            Error::ModUnavailable => "mod_unavailable",
+            Error::Trash(_) => "trash_failed",
         }
     }
 }

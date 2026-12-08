@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Current status",
-      "note": "The launcher is in testing and can't be downloaded yet. It already creates instances, installs Minecraft versions and their Java, and the Fabric, Quilt, Forge and NeoForge loaders; playing needs Microsoft sign-in, which is pending Mojang's approval.",
+      "note": "The launcher is in testing and can't be downloaded yet. It already creates instances, installs Minecraft versions and their Java, the Fabric, Quilt, Forge and NeoForge loaders, and mods from Modrinth; playing needs Microsoft sign-in, which is pending Mojang's approval.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); Discord presence.",
-        "next": "Next: mods and modpacks, accounts."
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence.",
+        "next": "Next: CurseForge, modpack import, accounts."
       }
     },
     "instances": {
@@ -50,6 +50,16 @@
         "s4": "Installed loaders are at the top of Instances → Versions, where you can repair or remove them."
       }
     },
+    "mods": {
+      "title": "Mods (Modrinth)",
+      "text": "Mods are searched on Modrinth from Explore and installed into an instance with a loader. Only mods that work with its Minecraft version and loader are shown.",
+      "steps": {
+        "s1": "Open Explore → Mods. The instance they go into is at the top (the selected one); you can change it.",
+        "s2": "Search and press Install. Before anything downloads, you see the mod and the ones it needs to work, with notices if something is missing or clashes with a mod you already have.",
+        "s3": "In Instances, each instance has its Mods section: turn off without deleting, check for updates, update all, remove (to the trash) and open the folder.",
+        "s4": "Files you put in the folder by hand show up too, as «Added by hand»."
+      }
+    },
     "versions": {
       "title": "Installing a version",
       "text": "A version is Minecraft as Mojang publishes it (for example 1.21.4 or 26.3). Installing it puts the game, its libraries, its sounds and languages on your computer.",
@@ -82,7 +92,8 @@
       "items": {
         "mojang": "The game and Java are always downloaded from Mojang's official servers, and each loader from its own (Fabric, Quilt, Forge and NeoForge). The launcher doesn't redistribute them.",
         "hash": "Every file is checked against the fingerprint Mojang publishes. If it arrives different, it's rejected and requested again; if it's still wrong, the install stops and the version isn't marked as installed.",
-        "space": "Disk space is checked before starting."
+        "space": "Disk space is checked before starting.",
+        "mods": "Mods are only downloaded from Modrinth's servers and every file is checked against its hash."
       }
     },
     "offline": {

@@ -14,6 +14,11 @@ struct Brand {
     /// Número de la app de Discord para la presencia (no es secreto). Vacío: presencia sin configurar.
     #[serde(default, rename = "discordAppId")]
     discord_app_id: String,
+    #[serde(default)]
+    repo: String,
+    /// Correo de contacto del proyecto (para el `User-Agent` que pide Modrinth).
+    #[serde(default)]
+    contact: String,
 }
 
 fn parse(json: &str) -> Option<String> {
@@ -32,6 +37,14 @@ pub fn website() -> String {
 /// Nombre corto, sin espacios, para identificar al programa ante los servidores (sin datos de la persona).
 pub fn slug() -> String {
     brand().map(|b| b.slug).filter(|s| !s.is_empty()).unwrap_or_else(|| "launcher".into())
+}
+
+pub fn repo() -> String {
+    brand().map(|b| b.repo).unwrap_or_default()
+}
+
+pub fn contact() -> String {
+    brand().map(|b| b.contact).unwrap_or_default()
 }
 
 pub fn discord_app_id() -> String {

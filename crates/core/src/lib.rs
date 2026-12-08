@@ -9,6 +9,7 @@ pub mod java;
 pub mod layout;
 pub mod library;
 pub mod loader;
+pub mod modrinth;
 pub mod model;
 pub mod plan;
 pub mod platform;

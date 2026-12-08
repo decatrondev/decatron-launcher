@@ -23,6 +23,8 @@ pub struct AppState {
     pub default_data_dir: PathBuf,
     pub platform: Platform,
     pub client: reqwest::Client,
+    /// Cliente de Modrinth, con el `User-Agent` propio que pide su API.
+    pub modrinth: launcher_mods::Modrinth,
     pub tasks: Mutex<HashMap<u64, Task>>,
     pub next_task: AtomicU64,
     pub presence: Presence,

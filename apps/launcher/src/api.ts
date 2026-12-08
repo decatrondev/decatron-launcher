@@ -34,6 +34,26 @@ export type InstanceOptions = {
 export type LoaderKind = 'fabric' | 'quilt' | 'forge' | 'neoforge'
 /** El loader de una instancia. En Forge, `version` es la completa de su repositorio («1.21.4-54.1.22»). */
 export type LoaderRef = { kind: LoaderKind; version: string }
+
+// Mods (L4)
+export type ModSort = 'relevance' | 'downloads' | 'updated' | 'newest'
+export type ModHit = {
+  project_id: string; slug: string; title: string; description: string; author: string
+  downloads: number; icon_url: string | null; display_categories: string[]; date_modified: string
+}
+export type ModSearch = { hits: ModHit[]; total_hits: number; offset: number }
+export type ModVersionRow = { id: string; versionNumber: string; versionType: 'release' | 'beta' | 'alpha'; date: string }
+export type PlanItem = {
+  projectId: string; title: string; iconUrl: string | null; versionId: string; versionNumber: string
+  versionType: string; size: number; dependency: boolean
+}
+export type InstallPlan = { items: PlanItem[]; missing: string[]; conflicts: string[] }
+export type ModRow = {
+  file: string; enabled: boolean; size: number; source: 'modrinth' | 'manual' | 'unknown'
+  projectId: string | null; slug: string | null; title: string | null; iconUrl: string | null
+  versionId: string | null; versionNumber: string | null; versionType: string | null; fits: boolean | null
+}
+export type ModUpdate = { file: string; versionId: string; versionNumber: string }
 /** `name`: la versión que se muestra (en Forge, sin la de Minecraft). */
 export type LoaderView = LoaderRef & { name: string }
 export type LoaderVersion = { id: string; name: string; stable: boolean; recommended: boolean }
@@ -78,7 +98,7 @@ export type JavaNeed = {
 
 export type TaskEvent = {
   id: number
-  kind: 'version' | 'java' | 'loader'
+  kind: 'version' | 'java' | 'loader' | 'mod'
   target: string
   state: 'running' | 'done' | 'failed' | 'cancelled'
   phase: 'metadata' | 'files' | 'processing' | 'finishing'
@@ -122,6 +142,15 @@ export const api = {
   installLoader: (mc: string, loader: LoaderRef) => call<number>('loader_install', { mc, loader }),
   installedLoaders: () => call<LoaderRow[]>('loaders_installed'),
   removeLoader: (id: string) => call<void>('loader_remove', { id }),
+  searchMods: (folder: string, query: string, sort: ModSort, offset: number) => call<ModSearch>('mods_search', { folder, query, sort, offset }),
+  modVersions: (folder: string, project: string) => call<ModVersionRow[]>('mod_versions', { folder, project }),
+  planMod: (folder: string, project: string) => call<InstallPlan>('mod_plan', { folder, project }),
+  installMods: (folder: string, versions: string[]) => call<number>('mod_install', { folder, versions }),
+  listMods: (folder: string) => call<ModRow[]>('mods_list', { folder }),
+  modUpdates: (folder: string) => call<ModUpdate[]>('mods_updates', { folder }),
+  setModEnabled: (folder: string, file: string, enabled: boolean) => call<void>('mod_set_enabled', { folder, file, enabled }),
+  removeMod: (folder: string, file: string) => call<void>('mod_remove', { folder, file }),
+  openModsDir: (folder: string) => call<void>('mods_open_dir', { folder }),
   selectInstance: (id: string | null) => call<void>('instance_select', { id }),
   renameInstance: (id: string, name: string) => call<Instance>('instance_rename', { id, name }),
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),

@@ -26,6 +26,8 @@ launcher-core = { path = "../../../crates/core" }
 launcher-meta = { path = "../../../crates/meta" }
 launcher-instances = { path = "../../../crates/instances" }
 launcher-loaders = { path = "../../../crates/loaders" }
+launcher-mods = { path = "../../../crates/mods" }
+trash = "5"
 os_info = { version = "3", default-features = false }
 reqwest = { version = "0.12", default-features = false }
 

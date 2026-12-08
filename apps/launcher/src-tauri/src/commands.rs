@@ -326,7 +326,7 @@ pub async fn version_remove(s: State<'_, AppState>, id: String) -> R<()> {
 #[serde(rename_all = "camelCase")]
 pub struct TaskEvent {
     id: u64,
-    /// «version», «java» o «loader».
+    /// «version», «java», «loader» o «mod» (el destino de «mod» es la carpeta de la instancia).
     kind: &'static str,
     target: String,
     /// running · done · failed · cancelled

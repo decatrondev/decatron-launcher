@@ -2349,6 +2349,7 @@ dependencies = [
  "launcher-instances",
  "launcher-loaders",
  "launcher-meta",
+ "launcher-mods",
  "os_info",
  "reqwest 0.12.28",
  "serde",
@@ -2360,6 +2361,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-util",
+ "trash",
 ]
 
 [[package]]
@@ -2417,6 +2419,22 @@ dependencies = [
  "tokio",
  "tokio-util",
  "zip",
+]
+
+[[package]]
+name = "launcher-mods"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "launcher-core",
+ "launcher-meta",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha1",
+ "tempfile",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]

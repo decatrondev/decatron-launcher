@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, y los loaders Fabric, Quilt, Forge y NeoForge; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, los loaders Fabric, Quilt, Forge y NeoForge, y mods de Modrinth; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); presencia en Discord.",
-        "next": "Lo próximo: mods y modpacks, cuentas."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord.",
+        "next": "Lo próximo: CurseForge, importar modpacks, cuentas."
       }
     },
     "instances": {
@@ -50,6 +50,16 @@
         "s4": "Los loaders instalados están arriba de Instancias → Versiones, para repararlos o quitarlos."
       }
     },
+    "mods": {
+      "title": "Mods (Modrinth)",
+      "text": "Los mods se buscan en Modrinth desde Explorar y se instalan en una instancia con loader. Solo se muestran los que sirven para su versión de Minecraft y su loader.",
+      "steps": {
+        "s1": "Abre Explorar → Mods. Arriba está la instancia donde se instalan (la elegida); se puede cambiar.",
+        "s2": "Busca y pulsa Instalar. Antes de bajar nada se muestra el mod y los que necesita para funcionar, con avisos si falta algo o si choca con un mod que ya tienes.",
+        "s3": "En Instancias, cada instancia tiene su sección Mods: apagar sin borrar, buscar actualizaciones, actualizar todo, quitar (a la papelera) y abrir la carpeta.",
+        "s4": "Los archivos que pongas a mano en la carpeta también aparecen, como «Agregado a mano»."
+      }
+    },
     "versions": {
       "title": "Instalar una versión",
       "text": "Una versión es Minecraft tal como lo publica Mojang (por ejemplo 1.21.4 o 26.3). Instalarla deja en tu equipo el juego, sus bibliotecas, sus sonidos e idiomas.",
@@ -82,7 +92,8 @@
       "items": {
         "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang, y cada loader de los suyos (Fabric, Quilt, Forge y NeoForge). El launcher no los redistribuye.",
         "hash": "Cada archivo se comprueba con la huella que publica Mojang. Si llega distinto, se rechaza y se vuelve a pedir; si sigue mal, la instalación se detiene y la versión no queda como instalada.",
-        "space": "Antes de empezar se comprueba que haya espacio en el disco."
+        "space": "Antes de empezar se comprueba que haya espacio en el disco.",
+        "mods": "Los mods se bajan solo de los servidores de Modrinth y cada archivo se comprueba con su huella."
       }
     },
     "offline": {

@@ -1,7 +1,7 @@
 // Datos de muestra SOLO para ver la interfaz en el navegador (capturas). La app real nunca los usa.
 // ?demo=offline muestra el aviso sin conexión; ?demo=downloads, descargas en curso; ?demo=empty, sin instancias;
 // ?demo=fresh, la instancia elegida con la carpeta del juego vacía.
-import type { Instance, LoaderKind, LoaderRow, LoaderVersions, SettingsView, VersionList } from './api'
+import type { Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -85,6 +85,28 @@ const versions = (): VersionList => {
   return { source: 'online', latestRelease: '26.3', latestSnapshot: '26.4-rc-2', versions: rows }
 }
 
+// Mods de ejemplo (nombres inventados; sin íconos para no pedir nada a internet en las capturas).
+const hit = (id: string, title: string, author: string, downloads: number, description: string, cats: string[]): ModHit => ({
+  project_id: id, slug: id, title, author, downloads, description, icon_url: null, display_categories: cats, date_modified: '2026-11-20T10:00:00Z',
+})
+const hits: ModHit[] = [
+  hit('rendimiento', 'Rendimiento Plus', 'equipo-luz', 48_200_000, 'Hace que el juego vaya más fluido en equipos modestos sin cambiar cómo se ve.', ['optimization']),
+  hit('minimapa', 'Minimapa simple', 'cartografa', 9_400_000, 'Un mapa pequeño en una esquina con puntos de referencia que puedes nombrar.', ['utility', 'adventure']),
+  hit('biblioteca', 'Biblioteca común', 'herramientas-mc', 61_000_000, 'Piezas compartidas que necesitan muchos otros mods. Sola no cambia nada del juego.', ['library']),
+  hit('muebles', 'Muebles y decoración', 'carpinteria', 2_150_000, 'Sillas, mesas, lámparas y estantes para decorar tus casas, con recetas sencillas.', ['decoration']),
+  hit('cielo', 'Cielo nítido', 'nubes-altas', 830_000, 'Nubes y estrellas más bonitas, con opciones para elegir cuánto cambian.', ['decoration']),
+  hit('inventario', 'Inventario ordenado', 'orden-total', 5_600_000, 'Ordena cofres e inventario con un botón y muestra cuánto queda de cada cosa.', ['storage', 'utility']),
+]
+const instanceMods: Record<string, ModRow[]> = {
+  'serie-de-invierno': [
+    { file: 'biblioteca-0.112.0.jar', enabled: true, size: 2_100_000, source: 'modrinth', projectId: 'biblioteca', slug: 'biblioteca', title: 'Biblioteca común', iconUrl: null, versionId: 'b1', versionNumber: '0.112.0', versionType: 'release', fits: true },
+    { file: 'mi-mod-casero.jar', enabled: true, size: 45_000, source: 'manual', projectId: null, slug: null, title: null, iconUrl: null, versionId: null, versionNumber: null, versionType: null, fits: null },
+    { file: 'minimapa-3.2.jar', enabled: false, size: 820_000, source: 'modrinth', projectId: 'minimapa', slug: 'minimapa', title: 'Minimapa simple', iconUrl: null, versionId: 'm1', versionNumber: '3.2', versionType: 'release', fits: true },
+    { file: 'rendimiento-0.6.13.jar', enabled: true, size: 1_200_000, source: 'modrinth', projectId: 'rendimiento', slug: 'rendimiento', title: 'Rendimiento Plus', iconUrl: null, versionId: 'r1', versionNumber: '0.6.13', versionType: 'release', fits: true },
+    { file: 'viejo-forge-1.0.jar', enabled: true, size: 300_000, source: 'modrinth', projectId: 'viejo', slug: 'viejo', title: 'Herramientas antiguas', iconUrl: null, versionId: 'v1', versionNumber: '1.0', versionType: 'release', fits: false },
+  ],
+}
+
 export async function mock<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const r = (v: unknown) => v as T
   switch (cmd) {
@@ -98,6 +120,41 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     case 'instance_select': instances = instances.map(i => ({ ...i, selected: i.id === args?.id })); return r(undefined)
     case 'loader_versions': return r({ source: 'online', versions: loaderLists[args?.kind as LoaderKind](String(args?.mc)) })
     case 'loaders_installed': return r(installedLoaders)
+    case 'mods_search': {
+      const q = String(args?.query ?? '').toLowerCase()
+      const list = hits.filter(h => !q || h.title.toLowerCase().includes(q))
+      return r({ hits: list, total_hits: list.length, offset: 0 })
+    }
+    case 'mod_versions': return r([
+      { id: 'v3', versionNumber: '3.3-beta.1', versionType: 'beta', date: '2026-11-28T00:00:00Z' },
+      { id: 'v2', versionNumber: '3.2', versionType: 'release', date: '2026-11-02T00:00:00Z' },
+      { id: 'v1', versionNumber: '3.1', versionType: 'release', date: '2026-09-15T00:00:00Z' },
+    ])
+    case 'mod_plan': {
+      const h = hits.find(x => x.project_id === args?.project)!
+      const plan: InstallPlan = {
+        items: [
+          { projectId: h.project_id, title: h.title, iconUrl: null, versionId: 'x1', versionNumber: '2.4.0', versionType: 'release', size: 1_400_000, dependency: false },
+          { projectId: 'soporte', title: 'Soporte de configuración', iconUrl: null, versionId: 'x2', versionNumber: '15.0.1', versionType: 'release', size: 350_000, dependency: true },
+        ],
+        missing: [],
+        conflicts: h.project_id === 'cielo' ? ['Rendimiento Plus'] : [],
+      }
+      return r(plan)
+    }
+    case 'mod_install': return r(1)
+    case 'mods_list': return r(instanceMods[String(args?.folder)] ?? [])
+    case 'mods_updates': return r([{ file: 'rendimiento-0.6.13.jar', versionId: 'r2', versionNumber: '0.6.14' }])
+    case 'mod_set_enabled': {
+      const rows = instanceMods[String(args?.folder)] ?? []
+      instanceMods[String(args?.folder)] = rows.map(m => m.file === args?.file ? { ...m, enabled: Boolean(args?.enabled) } : m)
+      return r(undefined)
+    }
+    case 'mod_remove': {
+      instanceMods[String(args?.folder)] = (instanceMods[String(args?.folder)] ?? []).filter(m => m.file !== args?.file)
+      return r(undefined)
+    }
+    case 'mods_open_dir': return r(undefined)
     case 'instance_set_loader': {
       const l = args?.loader as { kind: LoaderKind; version: string } | null
       instances = instances.map(i => i.id === args?.id ? { ...i, loader: l && { ...l, name: l.version }, loaderInstalled: !l } : i)
