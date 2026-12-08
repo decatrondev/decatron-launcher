@@ -4,6 +4,7 @@ use crate::discord::{ActivityText, Status};
 use crate::javaprobe::{probe, Probe};
 use crate::settings::JavaMode;
 use crate::state::{AppState, Task};
+use launcher_core::instance::{validate_memory, Memory};
 use launcher_core::java::{self as jrules, JavaFit};
 use launcher_core::layout::valid_id;
 use launcher_core::model::VersionJson;
@@ -23,6 +24,13 @@ pub struct CmdError {
     pub code: &'static str,
 }
 
+impl From<launcher_instances::Error> for CmdError {
+    fn from(e: launcher_instances::Error) -> Self {
+        eprintln!("error: {e}");
+        CmdError { code: e.code() }
+    }
+}
+
 impl From<Error> for CmdError {
     fn from(e: Error) -> Self {
         eprintln!("error: {e}");
@@ -30,11 +38,11 @@ impl From<Error> for CmdError {
     }
 }
 
-fn err(code: &'static str) -> CmdError {
+pub(crate) fn err(code: &'static str) -> CmdError {
     CmdError { code }
 }
 
-type R<T> = Result<T, CmdError>;
+pub(crate) type R<T> = Result<T, CmdError>;
 
 // ---------- Ajustes ----------
 
@@ -50,6 +58,7 @@ pub struct SettingsView {
     java_auto_available: bool,
     discord: bool,
     discord_status: Status,
+    memory: Memory,
     tasks_running: bool,
 }
 
@@ -64,11 +73,12 @@ fn view(s: &AppState) -> SettingsView {
         java_auto_available: s.platform.java_platform().is_some(),
         discord: set.discord,
         discord_status: s.presence.status(),
+        memory: set.memory,
         tasks_running: s.any_task(),
     }
 }
 
-fn save(s: &AppState) -> R<()> {
+pub(crate) fn save(s: &AppState) -> R<()> {
     let set = s.settings.lock().unwrap().clone();
     set.save(&s.settings_path).map_err(|e| {
         eprintln!("no se pudieron guardar los ajustes: {e}");
@@ -125,6 +135,15 @@ pub fn settings_set_discord(s: State<AppState>, on: bool) -> R<SettingsView> {
     Ok(view(&s))
 }
 
+/// Memoria por defecto para las instancias con memoria «Automática».
+#[tauri::command]
+pub fn settings_set_memory(s: State<AppState>, memory: Memory) -> R<SettingsView> {
+    validate_memory(memory).map_err(|e| err(e.code()))?;
+    s.settings.lock().unwrap().memory = memory;
+    save(&s)?;
+    Ok(view(&s))
+}
+
 #[tauri::command]
 pub async fn java_probe(path: String) -> R<Probe> {
     probe(&PathBuf::from(path)).await.ok_or(err("not_java"))
@@ -154,6 +173,8 @@ pub struct VersionRow {
     kind: &'static str,
     release_time: String,
     installed: bool,
+    /// Cuántas instancias usan esta versión (se avisa antes de quitarla).
+    used_by: usize,
 }
 
 #[derive(Serialize)]
@@ -170,6 +191,11 @@ pub struct VersionList {
 pub async fn versions_list(s: State<'_, AppState>) -> R<VersionList> {
     let ctx = s.ctx();
     let installed = install::installed_versions(&ctx.layout);
+    let mut used: std::collections::HashMap<String, usize> = Default::default();
+    for i in launcher_instances::list(&ctx.layout) {
+        *used.entry(i.config.version).or_default() += 1;
+    }
+    let used_by = |id: &str| used.get(id).copied().unwrap_or(0);
     match mojang::manifest(&ctx).await {
         Ok(r) => Ok(VersionList {
             source: if r.from_cache { "cached" } else { "online" },
@@ -180,7 +206,13 @@ pub async fn versions_list(s: State<'_, AppState>) -> R<VersionList> {
                 .versions
                 .into_iter()
                 .filter(|v| valid_id(&v.id))
-                .map(|v| VersionRow { installed: installed.contains(&v.id), id: v.id, kind: v.kind.as_str(), release_time: v.release_time })
+                .map(|v| VersionRow {
+                    installed: installed.contains(&v.id),
+                    used_by: used_by(&v.id),
+                    id: v.id,
+                    kind: v.kind.as_str(),
+                    release_time: v.release_time,
+                })
                 .collect(),
         }),
         Err(Error::Network(e)) => {
@@ -188,7 +220,7 @@ pub async fn versions_list(s: State<'_, AppState>) -> R<VersionList> {
             let mut versions: Vec<VersionRow> = installed
                 .iter()
                 .filter_map(|id| install::read_version(&ctx.layout, id).ok())
-                .map(|v| VersionRow { id: v.id, kind: v.kind.as_str(), release_time: v.release_time, installed: true })
+                .map(|v| VersionRow { used_by: used_by(&v.id), id: v.id, kind: v.kind.as_str(), release_time: v.release_time, installed: true })
                 .collect();
             versions.sort_by(|a, b| b.release_time.cmp(&a.release_time));
             Ok(VersionList { source: "offline", latest_release: None, latest_snapshot: None, versions })

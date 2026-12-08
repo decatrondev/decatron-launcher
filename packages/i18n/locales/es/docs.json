@@ -6,10 +6,38 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya instala versiones de Minecraft y su Java; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias e instala versiones de Minecraft y su Java; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
       "items": {
-        "done": "Hecho: instalar, reparar y quitar versiones; Java automático; presencia en Discord.",
-        "next": "Lo próximo: instancias, mod loaders, mods y modpacks, cuentas."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; presencia en Discord.",
+        "next": "Lo próximo: mod loaders, mods y modpacks, cuentas."
+      }
+    },
+    "instances": {
+      "title": "Instancias",
+      "text": "Una instancia es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego y Java se bajan una sola vez y las comparten.",
+      "steps": {
+        "s1": "Abre Instancias → Mis instancias y pulsa Nueva instancia.",
+        "s2": "Ponle un nombre y elige la versión. Si no está en tu equipo, se instala al crear (y si falta Java, te pregunta).",
+        "s3": "Pulsa Elegir en la instancia con la que quieres jugar: se muestra en Inicio y en el panel de la derecha.",
+        "s4": "En Ajustes de cada instancia puedes renombrarla, duplicarla (se copia todo, mundos incluidos), abrir su carpeta o borrarla."
+      }
+    },
+    "instanceOptions": {
+      "title": "Ajustes de cada instancia",
+      "items": {
+        "memory": "Memoria: Automática (la de Ajustes → Memoria por defecto, que a su vez es la que sugiere Mojang para la versión, o 2 GB si no sugiere) o una cantidad a mano entre 0,5 y 256 GB.",
+        "java": "Java: el de Ajustes o uno propio, que se comprueba antes de guardar.",
+        "args": "Argumentos extra de Java, separados por espacios (con comillas si un valor lleva espacios). Van al final.",
+        "resolution": "Tamaño de la ventana del juego: el del juego o uno a mano (de 320 a 16384).",
+        "when": "Se aplican al jugar, cuando se pueda entrar con tu cuenta."
+      }
+    },
+    "instanceDelete": {
+      "title": "Borrar una instancia",
+      "items": {
+        "trash": "Al borrar, la carpeta de la instancia con sus mundos va a la papelera de tu equipo: se puede recuperar desde ahí. Siempre se pregunta antes.",
+        "shared": "La versión del juego y Java no se borran, porque las pueden usar otras instancias.",
+        "noTrash": "Si el disco no tiene papelera, no se borra nada y la app lo explica; puedes abrir la carpeta y borrarla a mano."
       }
     },
     "versions": {
@@ -53,7 +81,7 @@
     },
     "data": {
       "title": "Carpeta de datos",
-      "text": "En Ajustes → Carpeta de datos ves dónde se guarda todo y puedes cambiarla o abrirla. Al cambiarla, lo ya descargado se queda en la carpeta anterior. Dentro se usa el mismo orden de carpetas que Minecraft: versions, libraries, assets y runtime (Java)."
+      "text": "En Ajustes → Carpeta de datos ves dónde se guarda todo y puedes cambiarla o abrirla. Al cambiarla, lo ya descargado y tus instancias se quedan en la carpeta anterior. Dentro se usa el mismo orden de carpetas que Minecraft: versions, libraries, assets y runtime (Java), más instances con una carpeta por instancia."
     },
     "discord": {
       "title": "Presencia en Discord",
@@ -61,7 +89,7 @@
     },
     "play": {
       "title": "Jugar",
-      "text": "Para abrir el juego falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión del launcher. Las versiones que instales quedan listas para entonces."
+      "text": "Para abrir el juego falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión del launcher. Tus instancias y versiones quedan listas para entonces."
     },
     "more": {
       "title": "Más detalle",

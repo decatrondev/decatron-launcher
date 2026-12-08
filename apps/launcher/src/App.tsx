@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
 import { TasksProvider } from './tasks'
+import { StoreProvider } from './store'
 import { TitleBar } from './shell/TitleBar'
 import { NavRail } from './shell/NavRail'
 import { SidePanel } from './shell/SidePanel'
@@ -25,6 +26,7 @@ export function App() {
 
   return (
     <TasksProvider>
+    <StoreProvider>
     <div className="app">
       <NavRail view={view} onGo={setView} />
       <div className="app-body">
@@ -41,6 +43,7 @@ export function App() {
         </div>
       </div>
     </div>
+    </StoreProvider>
     </TasksProvider>
   )
 }

@@ -6,10 +6,38 @@
   "sections": {
     "status": {
       "title": "Current status",
-      "note": "The launcher is in testing and can't be downloaded yet. It already installs Minecraft versions and their Java; playing needs Microsoft sign-in, which is pending Mojang's approval.",
+      "note": "The launcher is in testing and can't be downloaded yet. It already creates instances and installs Minecraft versions and their Java; playing needs Microsoft sign-in, which is pending Mojang's approval.",
       "items": {
-        "done": "Done: install, repair and remove versions; automatic Java; Discord presence.",
-        "next": "Next: instances, mod loaders, mods and modpacks, accounts."
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; Discord presence.",
+        "next": "Next: mod loaders, mods and modpacks, accounts."
+      }
+    },
+    "instances": {
+      "title": "Instances",
+      "text": "An instance is a copy of Minecraft with its own version, settings and worlds. You can have several (one per series, for example) and they don't mix. Game versions and Java are downloaded once and shared.",
+      "steps": {
+        "s1": "Open Instances → My instances and press New instance.",
+        "s2": "Give it a name and choose the version. If it is not on your computer, it is installed when you create it (and if Java is missing, you are asked).",
+        "s3": "Press Select on the instance you want to play: it shows on Home and on the right panel.",
+        "s4": "In each instance's Settings you can rename it, duplicate it (everything is copied, worlds included), open its folder or delete it."
+      }
+    },
+    "instanceOptions": {
+      "title": "Per-instance settings",
+      "items": {
+        "memory": "Memory: Automatic (Settings → Default memory, which in turn is what Mojang suggests for the version, or 2 GB if it suggests nothing) or a manual amount between 0.5 and 256 GB.",
+        "java": "Java: the one from Settings or a specific one, which is checked before saving.",
+        "args": "Extra Java arguments, separated by spaces (with quotes if a value has spaces). They go last.",
+        "resolution": "Game window size: the game default or a manual one (from 320 to 16384).",
+        "when": "They apply when playing, once signing in with your account is possible."
+      }
+    },
+    "instanceDelete": {
+      "title": "Deleting an instance",
+      "items": {
+        "trash": "When deleting, the instance folder with its worlds goes to your computer's trash: it can be restored from there. You are always asked first.",
+        "shared": "The game version and Java are not deleted, because other instances may use them.",
+        "noTrash": "If the drive has no trash, nothing is deleted and the app explains it; you can open the folder and delete it by hand."
       }
     },
     "versions": {
@@ -53,7 +81,7 @@
     },
     "data": {
       "title": "Data folder",
-      "text": "In Settings → Data folder you see where everything is stored and can change or open it. When you change it, what was already downloaded stays in the previous folder. Inside, the same folder layout as Minecraft is used: versions, libraries, assets and runtime (Java)."
+      "text": "In Settings → Data folder you see where everything is stored and can change or open it. When you change it, what was already downloaded and your instances stay in the previous folder. Inside, the same folder layout as Minecraft is used: versions, libraries, assets and runtime (Java), plus instances with one folder per instance."
     },
     "discord": {
       "title": "Discord presence",
@@ -61,7 +89,7 @@
     },
     "play": {
       "title": "Playing",
-      "text": "Launching the game needs you to sign in with your Microsoft account, and Mojang hasn't approved the launcher's sign-in yet. Versions you install will be ready by then."
+      "text": "Launching the game needs you to sign in with your Microsoft account, and Mojang hasn't approved the launcher's sign-in yet. Your instances and versions will be ready by then."
     },
     "more": {
       "title": "More detail",

@@ -206,3 +206,18 @@ fn user_jvm_replaces_the_suggestion() {
     assert!(!a.contains(&"-Xmx4G".to_string()));
     assert_eq!(after(&a, "--width"), "1920");
 }
+
+#[test]
+fn instance_memory_keeps_mojang_options() {
+    use launcher_core::instance::{suggested_jvm, suggested_max_mb, user_jvm, Memory};
+    let v = load("26.3");
+    let sug = suggested_jvm(&v, &linux());
+    assert!(sug.contains(&"-XX:+UseZGC".to_string()));
+    assert_eq!(suggested_max_mb(&sug), 4096);
+    let a = user_jvm(Memory::Fixed { mb: 6144 }, &["-Dx=1".into()], &sug).unwrap();
+    assert!(a.contains(&"-XX:+UseZGC".to_string()));
+    assert!(!a.iter().any(|x| x.starts_with("-Xms") || x == "-Xmx4G"));
+    assert_eq!(&a[a.len() - 2..], &["-Xmx6144M".to_string(), "-Dx=1".to_string()]);
+    // Una versión vieja no sugiere nada: 2 GB.
+    assert_eq!(suggested_max_mb(&suggested_jvm(&load("1.12.2"), &linux())), 2048);
+}

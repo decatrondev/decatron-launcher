@@ -116,15 +116,18 @@ type ModalProps = {
   children: ReactNode
   actions: ReactNode
   onClose: () => void
+  /** «wide» para ventanas con listas (por ejemplo elegir versión). */
+  size?: 'md' | 'wide'
 }
 
-/** Ventana chica sobre la app (por ejemplo «Falta Java»). Esc la cierra; el foco queda adentro. */
-export function Modal({ title, children, actions, onClose }: ModalProps) {
+/** Ventana chica sobre la app (por ejemplo «Falta Java»). Esc la cierra; el foco queda adentro.
+ *  Al abrir, el foco va al elemento con `data-autofocus` o, si no hay, al primer botón. */
+export function Modal({ title, children, actions, onClose, size = 'md' }: ModalProps) {
   return (
     <div className="ui-modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="ui-modal" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title"
+      <div className={cx('ui-modal', size === 'wide' && 'ui-modal--wide')} role="dialog" aria-modal="true" aria-labelledby="ui-modal-title"
         onKeyDown={e => { if (e.key === 'Escape') onClose() }}
-        ref={el => { if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('button')?.focus() }}>
+        ref={el => { if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('[data-autofocus], button')?.focus() }}>
         <h2 id="ui-modal-title">{title}</h2>
         <div className="ui-modal-body">{children}</div>
         <div className="ui-modal-actions">{actions}</div>
@@ -144,15 +147,37 @@ export function Progress({ value, label }: { value?: number; label: string }) {
   )
 }
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; icon?: ReactNode }
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string
+  icon?: ReactNode
+  /** Muestra la etiqueta encima del campo (en formularios). Sin esto solo la lee el lector de pantalla. */
+  showLabel?: boolean
+  /** Texto chico debajo (unidad, límites o el error del campo). */
+  hint?: ReactNode
+  invalid?: boolean
+}
 
-/** Campo de texto con su etiqueta para el lector de pantalla (la etiqueta puede no verse). */
-export function Field({ label, icon, className, ...rest }: FieldProps) {
-  return (
-    <label className={cx('ui-field', className)}>
-      <span className="ui-sr">{label}</span>
+/** Campo de texto con su etiqueta. */
+export function Field({ label, icon, className, showLabel, hint, invalid, ...rest }: FieldProps) {
+  const field = (
+    <span className={cx('ui-field', invalid && 'ui-field--invalid', !showLabel && className)}>
       {icon}
-      <input {...rest} />
+      <input aria-invalid={invalid || undefined} {...rest} />
+    </span>
+  )
+  if (!showLabel) {
+    return (
+      <label className={cx('ui-field-plain', className)}>
+        <span className="ui-sr">{label}</span>
+        {field}
+      </label>
+    )
+  }
+  return (
+    <label className={cx('ui-field-wrap', className)}>
+      <span className="ui-field-label">{label}</span>
+      {field}
+      {hint && <small className={cx('ui-field-hint', invalid && 'ui-field-hint--invalid')}>{hint}</small>}
     </label>
   )
 }

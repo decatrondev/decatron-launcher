@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Notice, Segmented } from '@launcher/ui/react'
+import { Button, Field, Notice, Segmented } from '@launcher/ui/react'
 import { LANGS, type Lang } from '@launcher/i18n'
 import { setLang } from '../i18n'
 import { setThemePref, themePref, type ThemePref } from '../theme'
@@ -93,6 +93,8 @@ export function Settings() {
             )}
           </div>
 
+          <MemorySetting s={s} onSave={m => run(api.setMemory(m))} />
+
           <div className="setting setting--stack">
             <span><b>{t('settings.discord')}</b><small>{t('settings.discordDesc')}</small></span>
             <Segmented<'on' | 'off'> label={t('settings.discord')} value={s.discord ? 'on' : 'off'} onChange={v => run(api.setDiscord(v === 'on'))}
@@ -105,6 +107,31 @@ export function Settings() {
         </>
       )}
       <p className="muted small">{t('settings.saved')}</p>
+    </div>
+  )
+}
+
+/** Memoria por defecto: «Automática» (la que sugiere Mojang para cada versión) o una cantidad fija. */
+function MemorySetting({ s, onSave }: { s: SettingsView; onSave: (m: SettingsView['memory']) => void }) {
+  const { t } = useTranslation()
+  const [gb, setGb] = useState(String(s.memory.mode === 'fixed' ? s.memory.mb / 1024 : 4))
+  const mb = Math.round(Number(gb.replace(',', '.')) * 1024)
+  const ok = Number.isFinite(mb) && mb >= 512 && mb <= 262144
+  const changed = s.memory.mode !== 'fixed' || s.memory.mb !== mb
+  return (
+    <div className="setting setting--stack">
+      <span><b>{t('settings.memory')}</b><small>{t('settings.memoryDesc')}</small></span>
+      <Segmented<'auto' | 'fixed'> label={t('settings.memory')} value={s.memory.mode}
+        onChange={v => { if (v === 'auto') onSave({ mode: 'auto' }); else if (ok) onSave({ mode: 'fixed', mb }) }}
+        options={[{ value: 'auto', label: t('detail.memoryAuto') }, { value: 'fixed', label: t('detail.memoryFixed') }]} />
+      {s.memory.mode === 'auto' && <small className="muted">{t('settings.memoryAutoNote')}</small>}
+      {s.memory.mode === 'fixed' && (
+        <form className="setting-actions setting-inline" onSubmit={e => { e.preventDefault(); if (ok) onSave({ mode: 'fixed', mb }) }}>
+          <Field showLabel label={t('detail.memoryGb')} type="number" inputMode="decimal" min={0.5} max={256} step={0.5} className="field-short"
+            value={gb} onChange={e => setGb(e.target.value)} invalid={!ok} hint={ok ? t('detail.memoryHint') : t('errors.bad_memory')} />
+          <Button size="sm" type="submit" disabled={!ok || !changed}>{t('detail.save')}</Button>
+        </form>
+      )}
     </div>
   )
 }

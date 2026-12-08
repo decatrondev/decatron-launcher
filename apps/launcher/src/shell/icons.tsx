@@ -22,3 +22,5 @@ export const CloseIcon = () => <Svg size={16}><path d="M6 6l12 12M18 6L6 18" /><
 export const FolderIcon = () => <Svg size={16}><path d="M3 6h6l2 2h10v11H3z" /></Svg>
 export const CheckIcon = () => <Svg size={14}><path d="M5 12l5 5 9-10" /></Svg>
 export const BookIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3" /><path d="M20 4v14h-6" /></Svg>
+export const PlusIcon = () => <Svg size={16}><path d="M12 5v14M5 12h14" /></Svg>
+export const BackIcon = () => <Svg size={16}><path d="M15 5l-7 7 7 7" /></Svg>

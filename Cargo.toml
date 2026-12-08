@@ -4,6 +4,7 @@ members = [
     "services/web",
     "crates/core",
     "crates/meta",
+    "crates/instances",
     "apps/launcher/src-tauri",
 ]
 

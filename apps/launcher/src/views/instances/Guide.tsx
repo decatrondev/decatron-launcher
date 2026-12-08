@@ -4,31 +4,43 @@ import brand from '@brand'
 import { openUrl } from '../../api'
 import { BookIcon } from '../../shell/icons'
 
-const STEPS = ['step1', 'step2', 'step3', 'step4'] as const
+const INSTANCE_STEPS = ['step1', 'step2', 'step3', 'step4'] as const
+const VERSION_STEPS = ['vstep1', 'vstep2', 'vstep3'] as const
 
-/** Guía de la pestaña: pasos para dejar una versión lista, avisos y enlace a la documentación. */
-export function Guide({ onGo }: { onGo: (tab: 'versions') => void }) {
+/** Guía de la pestaña: pasos para dejar una instancia lista, avisos y enlace a la documentación. */
+export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void }) {
   const { t, i18n } = useTranslation()
-  const docs = `${brand.repo}/blob/main/docs/${i18n.language === 'en' ? 'app/versions.md' : 'es/app/versiones.md'}`
+  const en = i18n.language === 'en'
+  const docs = (en_: string, es: string) => `${brand.repo}/blob/main/docs/${en ? `app/${en_}` : `es/app/${es}`}`
   return (
     <div className="guide">
       <p className="guide-lead">{t('guide.lead')}</p>
       <Card>
         <h2>{t('guide.stepsTitle')}</h2>
         <ol className="guide-steps">
-          {STEPS.map(s => <li key={s}>{t(`guide.${s}`)}</li>)}
+          {INSTANCE_STEPS.map(s => <li key={s}>{t(`guide.${s}`)}</li>)}
         </ol>
-        <Button variant="soft" onClick={() => onGo('versions')}>{t('guide.goVersions')}</Button>
+        <Button variant="soft" onClick={() => onGo('instances')}>{t('guide.goInstances')}</Button>
       </Card>
       <Card>
-        <h2>{t('guide.repairTitle')}</h2>
-        <p className="muted small">{t('guide.repairBody')}</p>
+        <h2>{t('guide.optionsTitle')}</h2>
+        <p className="muted small">{t('guide.optionsBody')}</p>
       </Card>
+      <Card>
+        <h2>{t('guide.versionsTitle')}</h2>
+        <ol className="guide-steps">
+          {VERSION_STEPS.map(s => <li key={s}>{t(`guide.${s}`)}</li>)}
+        </ol>
+        <p className="muted small">{t('guide.repairBody')}</p>
+        <Button variant="ghost" onClick={() => onGo('versions')}>{t('guide.goVersions')}</Button>
+      </Card>
+      <Notice title={t('guide.deleteTitle')}>{t('guide.deleteBody')}</Notice>
       <Notice title={t('guide.safeTitle')}>{t('guide.safeBody')}</Notice>
       <Notice title={t('guide.offlineTitle')}>{t('guide.offlineBody')}</Notice>
       <Notice title={t('guide.playTitle')}>{t('guide.playBody')}</Notice>
-      <div>
-        <Button variant="ghost" onClick={() => openUrl(docs)}><BookIcon size={18} /> {t('guide.docs')}</Button>
+      <div className="setting-actions">
+        <Button variant="ghost" onClick={() => openUrl(docs('instances.md', 'instancias.md'))}><BookIcon size={18} /> {t('guide.docsInstances')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('versions.md', 'versiones.md'))}><BookIcon size={18} /> {t('guide.docsVersions')}</Button>
       </div>
     </div>
   )

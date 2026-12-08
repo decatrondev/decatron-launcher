@@ -75,6 +75,19 @@ impl Layout {
     pub fn runtime_dir(&self, component: &str) -> PathBuf {
         self.runtimes_dir().join(component)
     }
+    pub fn instances_dir(&self) -> PathBuf {
+        self.root.join("instances")
+    }
+    pub fn instance_dir(&self, folder: &str) -> PathBuf {
+        self.instances_dir().join(folder)
+    }
+    pub fn instance_config(&self, folder: &str) -> PathBuf {
+        self.instance_dir(folder).join("instance.json")
+    }
+    /// Carpeta del juego de la instancia: mundos, ajustes, capturas y (desde L4) mods.
+    pub fn instance_game_dir(&self, folder: &str) -> PathBuf {
+        self.instance_dir(folder).join("minecraft")
+    }
     /// Se escribe al terminar bien una instalación de Java; guarda el nombre de la versión instalada.
     pub fn runtime_marker(&self, component: &str) -> PathBuf {
         self.runtimes_dir().join(format!("{component}.installed"))

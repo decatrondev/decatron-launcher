@@ -17,11 +17,32 @@ export type SettingsView = {
   javaAutoAvailable: boolean
   discord: boolean
   discordStatus: DiscordStatus
+  memory: Memory
   tasksRunning: boolean
 }
 
+/** Memoria del juego: «auto» en Ajustes es la que sugiere Mojang; en una instancia, la de Ajustes. */
+export type Memory = { mode: 'auto' } | { mode: 'fixed'; mb: number }
+export type Resolution = { width: number; height: number }
+export type InstanceOptions = {
+  memory: Memory
+  javaPath: string | null
+  jvmArgs: string
+  resolution: Resolution | null
+}
+export type Instance = InstanceOptions & {
+  id: string
+  name: string
+  version: string
+  versionInstalled: boolean
+  created: number
+  selected: boolean
+  autoMemoryMb: number | null
+  gameDir: string
+}
+
 export type VersionKind = 'release' | 'snapshot' | 'old_beta' | 'old_alpha' | 'other'
-export type VersionRow = { id: string; kind: VersionKind; releaseTime: string; installed: boolean }
+export type VersionRow = { id: string; kind: VersionKind; releaseTime: string; installed: boolean; usedBy: number }
 export type VersionList = {
   source: 'online' | 'cached' | 'offline'
   latestRelease: string | null
@@ -77,6 +98,15 @@ export const api = {
   removeVersion: (id: string) => call<void>('version_remove', { id }),
   installJava: (component: string) => call<number>('java_install', { component }),
   cancelTask: (id: number) => call<void>('task_cancel', { id }),
+  setMemory: (memory: Memory) => call<SettingsView>('settings_set_memory', { memory }),
+  instances: () => call<Instance[]>('instances_list'),
+  createInstance: (name: string, version: string) => call<Instance>('instance_create', { name, version }),
+  selectInstance: (id: string | null) => call<void>('instance_select', { id }),
+  renameInstance: (id: string, name: string) => call<Instance>('instance_rename', { id, name }),
+  setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),
+  duplicateInstance: (id: string, name: string) => call<Instance>('instance_duplicate', { id, name }),
+  deleteInstance: (id: string) => call<void>('instance_delete', { id }),
+  openInstanceDir: (id: string) => call<void>('instance_open_dir', { id }),
 }
 
 export function onTask(cb: (e: TaskEvent) => void): () => void {

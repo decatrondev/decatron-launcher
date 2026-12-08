@@ -1,20 +1,44 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EmptyState, TabPanel, Tabs } from '@launcher/ui/react'
-import { CubeIcon } from '../shell/icons'
+import { TabPanel, Tabs } from '@launcher/ui/react'
+import { useStore } from '../store'
 import { Guide } from './instances/Guide'
+import { InstanceList } from './instances/List'
+import { InstanceDetail } from './instances/Detail'
 import { Versions } from './instances/Versions'
 
 type Tab = 'guide' | 'instances' | 'versions'
 
-// Se recuerda la pestaña mientras la app está abierta.
+// Se recuerda la pestaña y la instancia abierta mientras la app está abierta.
 let lastTab: Tab = 'guide'
+let lastOpen: string | null = null
 
-/** Instancias: «Guía» primero (regla de todo panel), las instancias (llegan en L2) y las versiones del juego. */
+/** Para abrir «Instancias» directo en la lista (desde Inicio). */
+export function showInstanceList() {
+  lastTab = 'instances'
+  lastOpen = null
+}
+
+/** Instancias: «Guía» primero (regla de todo panel), las instancias y las versiones del juego. */
 export function Instances() {
   const { t } = useTranslation()
-  const [tab, setTabState] = useState<Tab>(lastTab)
+  const { instances, focus, setFocus } = useStore()
+  const [tab, setTabState] = useState<Tab>(focus ? 'instances' : lastTab)
+  const [open, setOpenState] = useState<string | null>(focus ?? lastOpen)
   const setTab = (v: Tab) => { lastTab = v; setTabState(v) }
+  const setOpen = (id: string | null) => { lastOpen = id; setOpenState(id) }
+
+  // Al venir desde Inicio o el panel derecho con una instancia pedida.
+  useEffect(() => {
+    if (!focus) return
+    lastTab = 'instances'
+    lastOpen = focus
+    setTabState('instances')
+    setOpenState(focus)
+    setFocus(null)
+  }, [focus, setFocus])
+
+  const current = open ? instances?.find(i => i.id === open) : undefined
   return (
     <div className="view">
       <h1>{t('instances.title')}</h1>
@@ -26,9 +50,9 @@ export function Instances() {
         ]} />
       <TabPanel value={tab}>
         {tab === 'guide' && <Guide onGo={setTab} />}
-        {tab === 'instances' && (
-          <EmptyState icon={<CubeIcon size={32} />} title={t('instances.emptyTitle')}>{t('instances.emptyBody')}</EmptyState>
-        )}
+        {tab === 'instances' && (current
+          ? <InstanceDetail instance={current} onBack={() => setOpen(null)} />
+          : <InstanceList onOpen={setOpen} />)}
         {tab === 'versions' && <Versions />}
       </TabPanel>
     </div>

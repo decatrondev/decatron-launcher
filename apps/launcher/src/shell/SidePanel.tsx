@@ -3,12 +3,14 @@ import { Badge, Button, IconButton, Progress } from '@launcher/ui/react'
 import type { View } from '../App'
 import { api, type TaskEvent } from '../api'
 import { formatBytes, javaLabel, javaMajor, useTasks } from '../tasks'
+import { useStore } from '../store'
 import { CloseIcon, PlayIcon, UserIcon } from './icons'
 
 /** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. */
 export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
   const tasks = useTasks()
+  const { selected, setFocus } = useStore()
   return (
     <aside className="side" aria-label={t('panel.label')}>
       <div className="side-account">
@@ -18,12 +20,20 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
       </div>
 
       <span className="ui-label">{t('panel.instance')}</span>
-      <b className="side-instance">{t('panel.noInstance')}</b>
+      {selected ? (
+        <button type="button" className="side-instance side-instance--set" onClick={() => { setFocus(selected.id); onGo('instances') }}
+          aria-label={t('panel.instanceLabel', { name: selected.name })}>
+          <b>{selected.name}</b>
+          <span>{t('instances.versionLine', { version: selected.version })}</span>
+        </button>
+      ) : (
+        <b className="side-instance">{t('panel.noInstance')}</b>
+      )}
 
       <Button variant="primary" size="lg" block disabled aria-describedby="play-blocked">
         <PlayIcon /> {t('panel.play')}
       </Button>
-      <p id="play-blocked" className="side-hint">{t('panel.playBlocked')}</p>
+      <p id="play-blocked" className="side-hint">{selected ? t('panel.playBlockedAccount') : t('panel.playBlocked')}</p>
 
       <section className="side-downloads" aria-live="polite">
         <span className="ui-label">{t('panel.downloads')}</span>

@@ -1,5 +1,6 @@
-//! Ajustes que se guardan en el equipo (carpeta de datos, Java, Discord). Idioma y tema los guarda la interfaz.
+//! Ajustes que se guardan en el equipo (carpeta de datos, Java, memoria, Discord, instancia elegida). Idioma y tema los guarda la interfaz.
 
+use launcher_core::instance::Memory;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -22,11 +23,15 @@ pub struct Settings {
     pub java_path: Option<PathBuf>,
     /// Presencia en Discord: encendida al instalar, se apaga aquí.
     pub discord: bool,
+    /// Memoria por defecto: «Automática» es la que sugiere Mojang para cada versión.
+    pub memory: Memory,
+    /// Carpeta de la instancia elegida (la que se muestra en Inicio y se abre con JUGAR).
+    pub selected_instance: Option<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true }
+        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, selected_instance: None }
     }
 }
 
@@ -55,7 +60,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("settings.json");
         assert_eq!(Settings::load(&p), Settings::default());
-        let s = Settings { data_dir: Some("/x".into()), java_mode: JavaMode::Manual, java_path: Some("/j".into()), discord: false };
+        let s = Settings {
+            data_dir: Some("/x".into()),
+            java_mode: JavaMode::Manual,
+            java_path: Some("/j".into()),
+            discord: false,
+            memory: Memory::Fixed { mb: 4096 },
+            selected_instance: Some("mi-serie".into()),
+        };
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);
         std::fs::write(&p, b"{roto").unwrap();

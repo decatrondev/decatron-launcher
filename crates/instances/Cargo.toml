@@ -1,0 +1,17 @@
+[package]
+name = "launcher-instances"
+description = "Instancias en disco: crear, renombrar, duplicar, borrar a la papelera y guardar sus ajustes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+launcher-core = { path = "../core" }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+trash = "5"
+
+[dev-dependencies]
+tempfile = "3"

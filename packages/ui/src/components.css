@@ -154,6 +154,8 @@
   background: var(--panel);
   box-shadow: var(--shadow);
 }
+.ui-modal--wide { width: min(40rem, 100%); max-height: calc(100vh - 2rem); }
+.ui-modal--wide .ui-modal-body { min-height: 0; overflow: auto; }
 .ui-modal h2 { margin: 0; font-family: var(--head); font-size: 1.125rem; color: var(--strong); }
 .ui-modal-body { color: var(--muted); font-size: .875rem; line-height: 1.55; display: flex; flex-direction: column; gap: .5rem; }
 .ui-modal-body p { margin: 0; }
@@ -179,6 +181,12 @@
 .ui-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ui-field input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: .875rem; outline: none; }
 .ui-field input::placeholder { color: var(--muted); }
+.ui-field-plain { display: block; }
+.ui-field-wrap { display: flex; flex-direction: column; gap: .3125rem; min-width: 0; }
+.ui-field-label { font-size: .8125rem; font-weight: 600; color: var(--strong); }
+.ui-field-hint { font-size: .75rem; color: var(--muted); line-height: 1.45; }
+.ui-field--invalid { border-color: var(--danger); }
+.ui-field-hint--invalid { color: var(--danger); }
 
 .ui-badge {
   display: inline-flex;

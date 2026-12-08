@@ -187,3 +187,117 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .download-head { display: flex; align-items: center; gap: .5rem; min-height: 2.125rem; }
 .download-head b { flex: 1; min-width: 0; color: var(--strong); overflow-wrap: anywhere; }
 .download .ui-badge { align-self: flex-start; }
+
+/* Instancias */
+.instances { display: flex; flex-direction: column; gap: .75rem; max-width: 72rem; }
+.instances-toolbar { display: flex; gap: .5rem; flex-wrap: wrap; }
+.instance-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .625rem; }
+.instance-card {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+.instance-card[data-selected] { border-color: var(--accent); }
+.instance-open {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: .5rem;
+}
+.instance-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.instance-open:hover b { color: var(--accent-text); }
+.instance-icon { width: 2.75rem; height: 2.75rem; flex: none; display: grid; place-items: center; border-radius: .625rem; background: var(--chip); color: var(--accent-text); }
+.instance-icon--lg { width: 3.75rem; height: 3.75rem; border-radius: .875rem; }
+.instance-text { min-width: 0; display: flex; flex-direction: column; gap: .125rem; }
+.instance-text b { color: var(--strong); font-family: var(--head); font-size: 1rem; overflow-wrap: anywhere; }
+.instance-state { display: flex; flex-wrap: wrap; gap: .375rem; min-height: 1.375rem; }
+.instance-actions { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: auto; }
+
+.instance-detail { display: flex; flex-direction: column; gap: .875rem; max-width: 52rem; }
+.detail-head { display: flex; align-items: center; gap: .875rem; }
+.detail-title { min-width: 0; display: flex; flex-direction: column; gap: .375rem; }
+.detail-title h2 { margin: 0; font-family: var(--head); font-size: 1.375rem; overflow-wrap: anywhere; }
+.danger-text { color: var(--danger); }
+.options { display: flex; flex-direction: column; gap: .75rem; }
+.options h2 { margin: .25rem 0 0; }
+.options-save { align-items: center; }
+.field-short > .ui-field { max-width: 11rem; }
+.res-fields { display: flex; align-items: flex-start; gap: .5rem; flex-wrap: wrap; }
+.res-fields > span { padding-top: 2rem; }
+.setting-inline { align-items: flex-start; }
+.setting-inline .ui-btn { margin-top: 1.5rem; }
+
+/* Nueva instancia: lista de versiones para elegir */
+.create-versions { display: flex; flex-direction: column; gap: .5rem; }
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  max-height: 16rem;
+  overflow: auto;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+  background: var(--panel-2);
+}
+.pick-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  padding: .5rem .625rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pick-item b { color: var(--strong); margin-right: auto; }
+.pick-item:hover { background: var(--chip); }
+.pick-item[aria-checked="true"] { background: var(--chip); border-color: var(--accent); }
+.pick-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Inicio con instancia elegida */
+.home .cover--instance { place-items: end start; }
+.cover-card {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  width: min(38rem, 100%);
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+}
+.cover-name { margin: 0; font-family: var(--head); font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
+
+/* Panel derecho: instancia elegida */
+.side-instance--set {
+  display: flex;
+  flex-direction: column;
+  gap: .125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--strong);
+}
+.side-instance--set b { font-family: var(--head); font-size: 1.1875rem; overflow-wrap: anywhere; }
+.side-instance--set span { font-family: var(--sans); font-size: .8125rem; color: var(--muted); }
+.side-instance--set:hover b { color: var(--accent-text); }
+.side-instance--set:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }

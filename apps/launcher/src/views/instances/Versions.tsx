@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Checkbox, Field, Modal, Notice, Progress, Segmented } from '@launcher/ui/react'
-import { api, errorCode, type JavaNeed, type VersionKind, type VersionList, type VersionRow } from '../../api'
-import { formatBytes, javaLabel, rememberJava, useTasks } from '../../tasks'
+import { api, errorCode, type VersionKind, type VersionList, type VersionRow } from '../../api'
+import { useTasks } from '../../tasks'
+import { useVersionInstall } from '../../install'
 import { CheckIcon, SearchIcon } from '../../shell/icons'
 
 type Filter = 'release' | 'snapshot' | 'old'
@@ -21,10 +22,9 @@ export function Versions() {
   const [search, setSearch] = useState('')
   const [onlyInstalled, setOnlyInstalled] = useState(false)
   const [limit, setLimit] = useState(PAGE)
-  const [checking, setChecking] = useState<string | null>(null)
-  const [javaAsk, setJavaAsk] = useState<{ id: string; need: JavaNeed } | null>(null)
-  const [removeAsk, setRemoveAsk] = useState<string | null>(null)
-  const [notice, setNotice] = useState<{ title: string; body: string } | null>(null)
+  const [removeAsk, setRemoveAsk] = useState<VersionRow | null>(null)
+  const { install: installId, checking, notice, fail, modal: javaModal } = useVersionInstall()
+  const install = (v: VersionRow) => installId(v.id)
 
   const load = useCallback(() => {
     setLoadError(null)
@@ -42,39 +42,6 @@ export function Versions() {
   const date = (iso: string) => {
     const d = new Date(iso)
     return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(d)
-  }
-
-  const fail = (code: string) => setNotice({ title: t('versions.actionFailed'), body: t(`errors.${code}`, { defaultValue: t('errors.internal') }) })
-
-  const startInstall = async (id: string, withJava: JavaNeed | null) => {
-    setJavaAsk(null)
-    try {
-      if (withJava) {
-        rememberJava(withJava.component, withJava.major)
-        await api.installJava(withJava.component)
-      }
-      await api.installVersion(id)
-    } catch (e) { fail(errorCode(e)) }
-  }
-
-  /** Antes de instalar se mira qué Java pide la versión; si falta, se pregunta (decisión del plan). */
-  const install = async (v: VersionRow) => {
-    setNotice(null)
-    setChecking(v.id)
-    try {
-      const need = await api.versionJava(v.id)
-      rememberJava(need.component, need.major)
-      if (need.state === 'missing') { setJavaAsk({ id: v.id, need }); return }
-      if (need.state === 'unavailable') setNotice({ title: t('java.unavailableTitle', { java: javaLabel(need.major) }), body: t('java.unavailableBody') })
-      if (need.state === 'manual_older' || need.state === 'manual_broken' || need.state === 'manual_newer') {
-        setNotice({ title: t(`java.${need.state}Title`, { java: javaLabel(need.major), found: javaLabel(need.manualMajor) }), body: t(`java.${need.state}Body`) })
-      }
-      await startInstall(v.id, null)
-    } catch (e) {
-      fail(errorCode(e))
-    } finally {
-      setChecking(null)
-    }
   }
 
   const remove = async (id: string) => {
@@ -123,6 +90,7 @@ export function Versions() {
                   <Badge>{t(`versions.kind.${v.kind}`)}</Badge>
                   {(v.id === list?.latestRelease || v.id === list?.latestSnapshot) && <Badge tone="accent">{t('versions.latest')}</Badge>}
                   {v.installed && <Badge tone="ok"><CheckIcon /> {t('versions.installed')}</Badge>}
+                  {v.usedBy > 0 && <Badge>{t('versions.usedBy', { count: v.usedBy })}</Badge>}
                   {task?.state === 'failed' && <Badge tone="danger">{t(`errors.${task.error}`, { defaultValue: t('errors.internal') })}</Badge>}
                   <span className="muted small">{date(v.releaseTime)}</span>
                 </span>
@@ -139,7 +107,7 @@ export function Versions() {
                   {v.installed ? (
                     <>
                       <Button size="sm" variant="ghost" title={t('versions.repairHint')} onClick={() => install(v)} disabled={checking === v.id}>{t('versions.repair')}</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setRemoveAsk(v.id)}>{t('versions.remove')}</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setRemoveAsk(v)}>{t('versions.remove')}</Button>
                     </>
                   ) : (
                     <Button size="sm" variant="soft" onClick={() => install(v)} disabled={checking === v.id || list?.source === 'offline'}>
@@ -156,27 +124,16 @@ export function Versions() {
         <div><Button variant="ghost" onClick={() => setLimit(l => l + PAGE)}>{t('versions.more', { count: rows.length - limit })}</Button></div>
       )}
 
-      {javaAsk && (
-        <Modal title={t('java.missingTitle', { java: javaLabel(javaAsk.need.major), id: javaAsk.id })} onClose={() => setJavaAsk(null)}
-          actions={<>
-            <Button variant="ghost" onClick={() => startInstall(javaAsk.id, null)}>{t('java.onlyGame')}</Button>
-            <Button variant="primary" onClick={() => startInstall(javaAsk.id, javaAsk.need)}>{t('java.installBoth')}</Button>
-          </>}>
-          <p>{t('java.missingBody', { java: javaLabel(javaAsk.need.major), id: javaAsk.id })}</p>
-          <p>{javaAsk.need.offerSize
-            ? t('java.size', { size: formatBytes(javaAsk.need.offerSize, i18n.language) })
-            : t('java.sizeUnknown')}</p>
-          <p className="small">{t('java.later')}</p>
-        </Modal>
-      )}
+      {javaModal}
 
       {removeAsk && (
-        <Modal title={t('versions.removeTitle', { id: removeAsk })} onClose={() => setRemoveAsk(null)}
+        <Modal title={t('versions.removeTitle', { id: removeAsk.id })} onClose={() => setRemoveAsk(null)}
           actions={<>
             <Button variant="ghost" onClick={() => setRemoveAsk(null)}>{t('versions.cancel')}</Button>
-            <Button variant="primary" onClick={() => remove(removeAsk)}>{t('versions.remove')}</Button>
+            <Button variant="primary" onClick={() => remove(removeAsk.id)}>{t('versions.remove')}</Button>
           </>}>
           <p>{t('versions.removeBody')}</p>
+          {removeAsk.usedBy > 0 && <p><b>{t('versions.removeUsed', { count: removeAsk.usedBy })}</b></p>}
         </Modal>
       )}
     </div>

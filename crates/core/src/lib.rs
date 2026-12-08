@@ -3,6 +3,7 @@
 
 pub mod args;
 pub mod assets;
+pub mod instance;
 pub mod java;
 pub mod layout;
 pub mod library;
