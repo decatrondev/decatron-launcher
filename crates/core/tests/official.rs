@@ -44,7 +44,7 @@ fn args_for(id: &str, p: &Platform, mode: AssetMode) -> Vec<String> {
         platform: p,
         features: &f,
         java: PathBuf::from("/datos/runtime/x/bin/java"),
-        game_dir: PathBuf::from("/datos/juego"),
+        game_dir: PathBuf::from("/datos").join("juego"),
         asset_mode: mode,
         account: &acc,
         launcher_name: "launcher",
@@ -53,6 +53,10 @@ fn args_for(id: &str, p: &Platform, mode: AssetMode) -> Vec<String> {
         user_jvm: None,
     };
     build(&input).args
+}
+/// Ruta esperada armada como la arma el sistema (en Windows con «\\»): «/datos» + partes.
+fn path(parts: &[&str]) -> String {
+    parts.iter().fold(PathBuf::from("/datos"), |p, x| p.join(x)).to_string_lossy().into_owned()
 }
 fn after<'a>(args: &'a [String], flag: &str) -> &'a str {
     let i = args.iter().position(|a| a == flag).unwrap_or_else(|| panic!("falta {flag}"));
@@ -128,11 +132,11 @@ fn old_natives_are_extracted_not_in_classpath() {
 #[test]
 fn modern_command_matches_the_official_file() {
     let a = args_for("26.3", &linux(), AssetMode::Normal);
-    assert!(a.contains(&"-Djava.library.path=/datos/versions/26.3/natives/java".to_string()));
-    assert!(a.contains(&"-Dlog4j.configurationFile=/datos/assets/log_configs/client-1.21.2.xml".to_string()));
+    assert!(a.contains(&format!("-Djava.library.path={}/java", path(&["versions", "26.3", "natives"]))));
+    assert!(a.contains(&format!("-Dlog4j.configurationFile={}", path(&["assets", "log_configs", "client-1.21.2.xml"]))));
     assert_eq!(after(&a, "--assetIndex"), "34");
-    assert_eq!(after(&a, "--assetsDir"), "/datos/assets");
-    assert_eq!(after(&a, "--gameDir"), "/datos/juego");
+    assert_eq!(after(&a, "--assetsDir"), path(&["assets"]));
+    assert_eq!(after(&a, "--gameDir"), path(&["juego"]));
     assert_eq!(after(&a, "--versionType"), "release");
     assert!(!a.contains(&"--demo".to_string()), "sin modo demo");
     assert!(!a.contains(&"--width".to_string()), "sin resolución propia");
@@ -159,7 +163,7 @@ fn windows_version_picks_the_garbage_collector() {
 #[test]
 fn legacy_command_1_12_2() {
     let a = args_for("1.12.2", &linux(), AssetMode::Normal);
-    assert!(a.contains(&"-Djava.library.path=/datos/versions/1.12.2/natives".to_string()));
+    assert!(a.contains(&format!("-Djava.library.path={}", path(&["versions", "1.12.2", "natives"]))));
     assert_eq!(after(&a, "--userType"), "msa");
     assert_eq!(after(&a, "--assetIndex"), "1.12");
     assert!(a.contains(&"-Xmx2G".to_string()), "memoria por defecto si Mojang no sugiere");
@@ -169,10 +173,10 @@ fn legacy_command_1_12_2() {
 fn very_old_versions_use_legacy_assets_and_session() {
     let a = args_for("1.6.4", &linux(), AssetMode::Virtual);
     assert_eq!(after(&a, "--session"), "token:TOKEN:00000000000000000000000000000001");
-    assert_eq!(after(&a, "--assetsDir"), "/datos/assets/virtual/legacy");
+    assert_eq!(after(&a, "--assetsDir"), path(&["assets", "virtual", "legacy"]));
 
     let b = args_for("1.5.2", &linux(), AssetMode::MapToResources);
-    assert_eq!(after(&b, "--assetsDir"), "/datos/juego/resources");
+    assert_eq!(after(&b, "--assetsDir"), path(&["juego", "resources"]));
     assert!(b.contains(&"net.minecraft.launchwrapper.Launch".to_string()));
 }
 
