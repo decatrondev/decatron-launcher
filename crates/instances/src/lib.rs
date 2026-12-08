@@ -9,6 +9,7 @@
 //! Las versiones del juego, las bibliotecas y Java se comparten entre instancias (carpeta de datos).
 
 use launcher_core::instance::{clean_name, folder_name, valid_folder, InstanceConfig, InstanceOptions, OptionsError};
+use launcher_core::loader::LoaderRef;
 use launcher_core::layout::{valid_id, Layout};
 use std::collections::BTreeSet;
 use std::io;
@@ -22,6 +23,8 @@ pub enum Error {
     BadName,
     #[error("versión no válida")]
     BadVersion,
+    #[error("loader no válido")]
+    BadLoader,
     #[error("ajustes no válidos: {0:?}")]
     BadOptions(OptionsError),
     #[error("no se pudo mover a la papelera: {0}")]
@@ -39,6 +42,7 @@ impl Error {
             Error::NotFound => "instance_not_found",
             Error::BadName => "bad_name",
             Error::BadVersion => "unknown_version",
+            Error::BadLoader => "loader_unavailable",
             Error::BadOptions(e) => e.code(),
             Error::Trash(_) => "trash_failed",
             Error::BadData(_) => "bad_data",
@@ -96,15 +100,23 @@ fn save(l: &Layout, folder: &str, c: &InstanceConfig) -> Result<(), Error> {
     Ok(())
 }
 
-/// Crea una instancia vacía. `now`: segundos desde 1970 (por parámetro, para poder probarlo).
-pub fn create(l: &Layout, name: &str, version: &str, now: u64) -> Result<Instance, Error> {
+fn check_loader(version: &str, loader: Option<&LoaderRef>) -> Result<(), Error> {
+    match loader {
+        Some(lr) if !lr.is_valid() || !valid_id(&lr.profile_id(version)) => Err(Error::BadLoader),
+        _ => Ok(()),
+    }
+}
+
+/// Crea una instancia vacía, con o sin loader. `now`: segundos desde 1970 (por parámetro, para poder probarlo).
+pub fn create(l: &Layout, name: &str, version: &str, loader: Option<LoaderRef>, now: u64) -> Result<Instance, Error> {
     let name = clean_name(name).ok_or(Error::BadName)?;
     if !valid_id(version) {
         return Err(Error::BadVersion);
     }
+    check_loader(version, loader.as_ref())?;
     std::fs::create_dir_all(l.instances_dir())?;
     let folder = folder_name(&name, &taken(l));
-    let config = InstanceConfig { format: 1, name, version: version.to_string(), created: now, options: InstanceOptions::default() };
+    let config = InstanceConfig { format: 1, name, version: version.to_string(), loader, created: now, options: InstanceOptions::default() };
     std::fs::create_dir(l.instance_dir(&folder))?;
     let made = std::fs::create_dir_all(l.instance_game_dir(&folder)).map_err(Error::from).and_then(|_| save(l, &folder, &config));
     if let Err(e) = made {
@@ -121,6 +133,21 @@ pub fn rename(l: &Layout, folder: &str, name: &str) -> Result<Instance, Error> {
     i.config.name = name;
     save(l, folder, &i.config)?;
     Ok(i)
+}
+
+/// Cambia o quita el loader (`None`: Vanilla). Los mundos y ajustes quedan; los mods de un loader no
+/// sirven en otro (la interfaz lo avisa antes).
+pub fn set_loader(l: &Layout, folder: &str, loader: Option<LoaderRef>) -> Result<Instance, Error> {
+    let mut i = load(l, folder)?;
+    check_loader(&i.config.version, loader.as_ref())?;
+    i.config.loader = loader;
+    save(l, folder, &i.config)?;
+    Ok(i)
+}
+
+/// ¿La carpeta del juego está vacía? (Queda así hasta jugar por primera vez.)
+pub fn game_dir_empty(l: &Layout, folder: &str) -> bool {
+    std::fs::read_dir(l.instance_game_dir(folder)).map(|mut d| d.next().is_none()).unwrap_or(true)
 }
 
 pub fn set_options(l: &Layout, folder: &str, options: InstanceOptions) -> Result<Instance, Error> {
@@ -184,4 +211,9 @@ pub fn delete_with(l: &Layout, folder: &str, remove: impl FnOnce(&Path) -> Resul
 /// Cuántas instancias usan una versión (para avisar antes de quitarla).
 pub fn using_version(l: &Layout, version: &str) -> usize {
     list(l).iter().filter(|i| i.config.version == version).count()
+}
+
+/// Cuántas instancias usan un loader instalado (por la carpeta de `versions/`).
+pub fn using_profile(l: &Layout, profile_id: &str) -> usize {
+    list(l).iter().filter(|i| i.config.loader.is_some() && i.config.profile_id() == profile_id).count()
 }

@@ -47,7 +47,7 @@ descargado se queda en la carpeta anterior. Dentro se usa el mismo orden de carp
 `versions/`, `libraries/`, `assets/` y `runtime/` (Java).
 
 ## Presencia en Discord
-Con Discord abierto en el mismo equipo, tu perfil muestra «En el launcher» con un botón para descargarlo.
+Con Discord abierto en el mismo equipo, tu perfil muestra «En el launcher», la instancia elegida (nombre, versión de Minecraft y loader) y un botón para descargarlo.
 Se apaga en **Ajustes → Presencia en Discord**. Si Discord no está abierto, el launcher espera y reintenta solo.
 
 ## Jugar

@@ -4,7 +4,7 @@
 
 An **instance** is a copy of Minecraft with its own version, settings and worlds. You can have several (one per
 series, for example) and they don't mix. Game versions, their libraries and Java are downloaded once and shared
-by every instance ([versions and Java](versions.md)).
+by every instance ([versions and Java](versions.md)). To use mods, an instance can have a loader ([loaders](loaders.md)).
 
 ## Create an instance
 1. Open **Instances → My instances** and press **New instance**.

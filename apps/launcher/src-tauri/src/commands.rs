@@ -326,7 +326,7 @@ pub async fn version_remove(s: State<'_, AppState>, id: String) -> R<()> {
 #[serde(rename_all = "camelCase")]
 pub struct TaskEvent {
     id: u64,
-    /// «version» o «java».
+    /// «version», «java» o «loader».
     kind: &'static str,
     target: String,
     /// running · done · failed · cancelled
@@ -339,7 +339,7 @@ pub struct TaskEvent {
     error: Option<&'static str>,
 }
 
-struct Emit {
+pub(crate) struct Emit {
     app: AppHandle,
     base: Mutex<TaskEvent>,
     last: Mutex<Instant>,
@@ -357,6 +357,7 @@ impl Reporter for Emit {
         self.base.lock().unwrap().phase = match p {
             Phase::Metadata => "metadata",
             Phase::Files => "files",
+            Phase::Processing => "processing",
             Phase::Finishing => "finishing",
         };
         self.send();
@@ -379,7 +380,7 @@ impl Reporter for Emit {
     }
 }
 
-fn start_task<F, Fut>(app: AppHandle, s: &AppState, kind: &'static str, target: String, work: F) -> R<u64>
+pub(crate) fn start_task<F, Fut>(app: AppHandle, s: &AppState, kind: &'static str, target: String, work: F) -> R<u64>
 where
     F: FnOnce(launcher_meta::Ctx, std::sync::Arc<Emit>, CancellationToken) -> Fut + Send + 'static,
     Fut: std::future::Future<Output = Result<(), Error>> + Send + 'static,

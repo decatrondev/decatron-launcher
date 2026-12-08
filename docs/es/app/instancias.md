@@ -4,7 +4,7 @@
 
 Una **instancia** es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener
 varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego, sus bibliotecas y Java se bajan
-una sola vez y las comparten todas las instancias ([versiones y Java](versiones.md)).
+una sola vez y las comparten todas las instancias ([versiones y Java](versiones.md)). Para usar mods, una instancia puede tener un loader ([loaders](loaders.md)).
 
 ## Crear una instancia
 1. Abre **Instancias → Mis instancias** y pulsa **Nueva instancia**.

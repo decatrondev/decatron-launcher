@@ -45,7 +45,8 @@ pub struct LibFile {
     pub role: LibRole,
 }
 
-const DEFAULT_REPO: &str = "https://libraries.minecraft.net/";
+/// Repositorio de Mojang: el de las bibliotecas que no dicen de dónde bajarlas.
+pub const DEFAULT_REPO: &str = "https://libraries.minecraft.net/";
 
 /// Bibliotecas que aplican a este equipo, sin repetir rutas, en el orden del archivo.
 pub fn resolve(libs: &[Library], p: &Platform, f: &Features) -> Vec<LibFile> {
@@ -90,7 +91,7 @@ pub fn resolve(libs: &[Library], p: &Platform, f: &Features) -> Vec<LibFile> {
             None if lib.downloads.is_none() && lib.natives.is_none() => {
                 if let Some(path) = maven_path(&lib.name) {
                     let url = repo_url(lib, &path);
-                    push(LibFile { path, url, sha1: None, size: None, role: LibRole::Classpath }, &mut out);
+                    push(LibFile { path, url, sha1: lib.sha1.clone(), size: lib.size, role: LibRole::Classpath }, &mut out);
                 }
             }
             None => {}
@@ -99,7 +100,8 @@ pub fn resolve(libs: &[Library], p: &Platform, f: &Features) -> Vec<LibFile> {
     out
 }
 
-fn repo_url(lib: &Library, path: &str) -> String {
+/// Dirección de una biblioteca sin `downloads`: su repositorio (o el de Mojang) + la ruta de Maven.
+pub fn repo_url(lib: &Library, path: &str) -> String {
     let base = lib.url.as_deref().filter(|u| !u.is_empty()).unwrap_or(DEFAULT_REPO);
     format!("{}/{}", base.trim_end_matches('/'), path)
 }

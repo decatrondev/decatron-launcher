@@ -179,7 +179,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
   overflow-wrap: anywhere;
   user-select: text;
 }
-.setting-actions { display: flex; flex-wrap: wrap; gap: .375rem; }
+.setting-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
 .setting--stack .ui-segmented { align-self: flex-start; }
 
 /* Descargas del panel derecho */
@@ -269,6 +269,16 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .pick-item:hover { background: var(--chip); }
 .pick-item[aria-checked="true"] { background: var(--chip); border-color: var(--accent); }
 .pick-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Selector de loader (Nueva instancia y Cambiar loader) */
+.loader-picker { display: flex; flex-direction: column; gap: .5rem; }
+.loader-picker > p { margin: 0; }
+.loader-picker .ui-segmented { flex-wrap: wrap; align-self: flex-start; }
+.pick-list--short { max-height: 12rem; }
+
+/* Loaders instalados (arriba de Versiones) */
+.loader-list { display: flex; flex-direction: column; gap: .5rem; }
+.loader-list h2, .versions > h2 { margin: .25rem 0 0; }
 
 /* Inicio con instancia elegida */
 .home .cover--instance { place-items: end start; }

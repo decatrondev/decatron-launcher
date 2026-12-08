@@ -46,6 +46,8 @@ pub struct Ctx {
 pub enum Phase {
     Metadata,
     Files,
+    /// Pasos del instalador de Forge o NeoForge (pueden tardar unos minutos).
+    Processing,
     Finishing,
 }
 

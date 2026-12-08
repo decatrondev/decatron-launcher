@@ -2,8 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, IconButton, Progress } from '@launcher/ui/react'
 import type { View } from '../App'
 import { api, type TaskEvent } from '../api'
-import { formatBytes, javaLabel, javaMajor, useTasks } from '../tasks'
+import { formatBytes, javaLabel, javaMajor, taskName, useTasks } from '../tasks'
 import { useStore } from '../store'
+import { loaderText } from '../loaders'
 import { CloseIcon, PlayIcon, UserIcon } from './icons'
 
 /** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. */
@@ -24,7 +25,7 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
         <button type="button" className="side-instance side-instance--set" onClick={() => { setFocus(selected.id); onGo('instances') }}
           aria-label={t('panel.instanceLabel', { name: selected.name })}>
           <b>{selected.name}</b>
-          <span>{t('instances.versionLine', { version: selected.version })}</span>
+          <span>{t('instances.versionLine', { version: selected.version })} · {loaderText(t, selected.loader)}</span>
         </button>
       ) : (
         <b className="side-instance">{t('panel.noInstance')}</b>
@@ -46,7 +47,9 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
 
 function DownloadItem({ task, onDismiss }: { task: TaskEvent; onDismiss: () => void }) {
   const { t, i18n } = useTranslation()
-  const name = task.kind === 'version' ? t('tasks.version', { id: task.target }) : javaLabel(javaMajor(task.target))
+  const name = task.kind === 'version' ? t('tasks.version', { id: task.target })
+    : task.kind === 'loader' ? (taskName(task.id) ?? task.target)
+    : javaLabel(javaMajor(task.target))
   const bytes = (n: number) => formatBytes(n, i18n.language)
   const known = task.phase === 'files' && task.totalBytes > 0
   return (
@@ -76,3 +79,4 @@ function DownloadItem({ task, onDismiss }: { task: TaskEvent; onDismiss: () => v
     </div>
   )
 }
+

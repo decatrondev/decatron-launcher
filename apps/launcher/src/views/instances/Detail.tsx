@@ -1,24 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Field, Modal, Notice, Segmented } from '@launcher/ui/react'
 import { api, errorCode, pickPath, type Instance, type InstanceOptions, type Probe } from '../../api'
-import { formatMb, useStore } from '../../store'
-import { useTasks } from '../../tasks'
+import { formatMb, isReady, useInstalling, useStore } from '../../store'
 import { useVersionInstall } from '../../install'
+import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
+import { MissingNotice } from './Missing'
 
-type Ask = 'rename' | 'duplicate' | 'delete' | null
+type Ask = 'rename' | 'duplicate' | 'delete' | 'loader' | null
 
 /** Detalle de una instancia: acciones y ajustes propios (memoria, Java, argumentos y tamaño de ventana). */
 export function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () => void }) {
   const { t, i18n } = useTranslation()
   const { reload } = useStore()
-  const tasks = useTasks()
   const installer = useVersionInstall()
   const [ask, setAsk] = useState<Ask>(null)
   const [error, setError] = useState<string | null>(null)
   const i = instance
-  const installing = tasks.byTarget('version', i.version)?.state === 'running'
+  const installing = useInstalling()(i)
 
   const act = (p: Promise<unknown>, after?: () => void) => {
     setError(null)
@@ -36,9 +36,10 @@ export function InstanceDetail({ instance, onBack }: { instance: Instance; onBac
           <h2>{i.name}</h2>
           <span className="version-meta">
             <Badge>{t('instances.versionLine', { version: i.version })}</Badge>
-            <Badge>{t('detail.vanilla')}</Badge>
+            <LoaderBadge loader={i.loader} />
             {i.selected && <Badge tone="accent"><CheckIcon /> {t('instances.selected')}</Badge>}
-            {installing ? <Badge>{t('instances.installing')}</Badge> : !i.versionInstalled && <Badge tone="warn">{t('instances.versionMissing')}</Badge>}
+            {installing ? <Badge>{t('instances.installing')}</Badge>
+              : !isReady(i) && <Badge tone="warn">{i.versionInstalled ? t('instances.loaderMissing') : t('instances.versionMissing')}</Badge>}
           </span>
         </div>
       </header>
@@ -53,18 +54,20 @@ export function InstanceDetail({ instance, onBack }: { instance: Instance; onBac
 
       {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
       {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
-      {!i.versionInstalled && !installing && (
-        <Notice tone="warn" title={t('detail.missingTitle', { version: i.version })}>
-          {t('detail.missingBody')}{' '}
-          <Button size="sm" variant="soft" onClick={() => installer.install(i.version)} disabled={installer.checking === i.version}>
-            {installer.checking === i.version ? t('versions.checking') : t('instances.installVersion')}
-          </Button>
-        </Notice>
-      )}
+      {!isReady(i) && !installing && <MissingNotice instance={i} installer={installer} />}
+
+      <div className="setting">
+        <span><b>{t('detail.loader')}</b><small>{t('detail.loaderDesc')}</small></span>
+        <div className="setting-actions">
+          <LoaderBadge loader={i.loader} />
+          <Button size="sm" onClick={() => setAsk('loader')} disabled={installing}>{t('detail.changeLoader')}</Button>
+        </div>
+      </div>
 
       <div className="setting setting--stack">
         <span><b>{t('detail.folder')}</b><small>{t('detail.folderDesc')}</small></span>
         <code className="setting-path">{i.gameDir}</code>
+        {i.gameDirEmpty && <small className="muted">{t('detail.folderEmpty')}</small>}
       </div>
 
       <OptionsForm key={i.id} instance={i} lang={i18n.language} />
@@ -88,8 +91,47 @@ export function InstanceDetail({ instance, onBack }: { instance: Instance; onBac
           <p className="small">{t('detail.deleteShared')}</p>
         </Modal>
       )}
+      {ask === 'loader' && (
+        <LoaderModal instance={i} onClose={() => setAsk(null)} onSaved={updated => {
+          setAsk(null)
+          reload()
+          if (!isReady(updated)) installer.install(updated.version, updated.loader && { kind: updated.loader.kind, version: updated.loader.version })
+        }} />
+      )}
       {installer.modal}
     </div>
+  )
+}
+
+/** Cambiar o quitar el loader (Vanilla = sin loader), con el aviso de que los mods no pasan de uno a otro. */
+function LoaderModal({ instance: i, onClose, onSaved }: { instance: Instance; onClose: () => void; onSaved: (i: Instance) => void }) {
+  const { t } = useTranslation()
+  const [sel, setSel] = useState<LoaderSelection>(() => selectionOf(i.loader))
+  const onChange = useCallback((s: LoaderSelection) => setSel(s), [])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const next = refOf(sel)
+  const same = next !== undefined && (next?.kind ?? null) === (i.loader?.kind ?? null) && (next?.version ?? null) === (i.loader?.version ?? null)
+  const kindChanges = next !== undefined && (next?.kind ?? null) !== (i.loader?.kind ?? null)
+  const save = () => {
+    if (next === undefined || same) return
+    setBusy(true)
+    setError(null)
+    api.setInstanceLoader(i.id, next).then(onSaved).catch(e => { setError(errorCode(e)); setBusy(false) })
+  }
+  return (
+    <Modal size="wide" title={t('detail.loaderTitle', { name: i.name })} onClose={busy ? () => {} : onClose}
+      actions={<>
+        <Button variant="ghost" onClick={onClose} disabled={busy}>{t('versions.cancel')}</Button>
+        <Button variant="primary" onClick={save} disabled={busy || next === undefined || same}>
+          {busy ? t('detail.working') : next === null ? t('detail.loaderRemove') : t('detail.loaderSave')}
+        </Button>
+      </>}>
+      <p className="small">{t('detail.loaderNow', { loader: loaderText(t, i.loader), version: i.version })}</p>
+      <LoaderPicker mc={i.version} value={sel} onChange={onChange} />
+      {kindChanges && <Notice tone="warn" title={t('detail.loaderWarnTitle')}>{t('detail.loaderWarnBody')}</Notice>}
+      {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
+    </Modal>
   )
 }
 

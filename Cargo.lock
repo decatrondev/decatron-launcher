@@ -2347,6 +2347,7 @@ version = "0.1.0"
 dependencies = [
  "launcher-core",
  "launcher-instances",
+ "launcher-loaders",
  "launcher-meta",
  "os_info",
  "reqwest 0.12.28",
@@ -2379,6 +2380,24 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "trash",
+]
+
+[[package]]
+name = "launcher-loaders"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures",
+ "launcher-core",
+ "launcher-meta",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha1",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "zip",
 ]
 
 [[package]]

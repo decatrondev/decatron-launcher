@@ -42,7 +42,9 @@
     "installing": "Instalando la versión…",
     "versionMissing": "Falta instalar la versión",
     "installVersion": "Instalar la versión",
-    "manage": "Ajustes"
+    "manage": "Ajustes",
+    "install": "Instalar",
+    "loaderMissing": "Falta instalar el loader"
   },
   "explore": {
     "title": "Explorar",
@@ -122,13 +124,13 @@
     "lead": "Una instancia es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego y Java se bajan una sola vez y las comparten.",
     "stepsTitle": "Cómo crear una instancia",
     "step1": "Abre «Mis instancias» y pulsa «Nueva instancia».",
-    "step2": "Ponle un nombre y elige la versión de Minecraft. Si esa versión todavía no está en tu equipo, se instala al crear (y si falta Java, te preguntamos).",
+    "step2": "Ponle un nombre, elige la versión de Minecraft y, si vas a usar mods, un loader. Lo que falte se instala al crear (y si falta Java, te preguntamos).",
     "step3": "Pulsa «Elegir» en la instancia con la que quieres jugar: se muestra en Inicio y a la derecha.",
     "step4": "Desde «Ajustes» de cada instancia puedes renombrarla, duplicarla, abrir su carpeta o borrarla.",
     "goVersions": "Ir a Versiones",
     "repairBody": "Si una versión instalada deja de funcionar, «Reparar» revisa cada archivo y vuelve a bajar solo los que faltan o están dañados. No toca nada más.",
-    "safeTitle": "Todo se baja de Mojang",
-    "safeBody": "El juego y Java se descargan siempre de los servidores oficiales de Mojang, y cada archivo se comprueba con su huella. Si un archivo llega distinto, se rechaza y se vuelve a pedir.",
+    "safeTitle": "Todo se baja de sus fuentes oficiales",
+    "safeBody": "El juego y Java se descargan siempre de los servidores oficiales de Mojang, y los loaders de los de cada uno (Fabric, Quilt, Forge y NeoForge). Cada archivo se comprueba con su huella: si llega distinto, se rechaza y se vuelve a pedir.",
     "offlineTitle": "Sin conexión",
     "offlineBody": "Sin internet verás la última lista guardada y tus versiones instaladas. Para instalar algo nuevo hace falta conexión.",
     "playTitle": "Jugar llega después",
@@ -143,7 +145,14 @@
     "deleteTitle": "Borrar va a la papelera",
     "deleteBody": "Al borrar una instancia, su carpeta con los mundos va a la papelera de tu equipo: la puedes recuperar desde ahí. Antes de borrar siempre te preguntamos.",
     "docsInstances": "Documentación de instancias",
-    "docsVersions": "Documentación de versiones"
+    "docsVersions": "Documentación de versiones",
+    "loadersTitle": "Loaders: para usar mods",
+    "loadersBody": "Un loader es lo que permite usar mods. Hay cuatro: Fabric, Quilt, Forge y NeoForge. Elige el que pida el mod o el modpack que quieres: los mods de un loader no funcionan en otro.",
+    "lstep1": "Al crear una instancia, elige el loader y su versión (viene marcada la recomendada).",
+    "lstep2": "Para cambiarlo o quitarlo, abre «Ajustes» de la instancia y pulsa «Cambiar loader». Tus mundos se quedan.",
+    "lstep3": "Forge y NeoForge tardan un poco más: después de bajar, preparan el juego con su instalador oficial (sin abrir ventanas). Por eso necesitan Java para instalarse.",
+    "lstep4": "Los loaders instalados están arriba de «Versiones», para repararlos o quitarlos.",
+    "docsLoaders": "Documentación de loaders"
   },
   "versions": {
     "search": "Buscar versión",
@@ -185,7 +194,8 @@
     "usedBy_one": "La usa {{count}} instancia",
     "usedBy_other": "La usan {{count}} instancias",
     "removeUsed_one": "Ojo: {{count}} instancia usa esta versión. No se borra, pero tendrás que instalar la versión de nuevo para jugarla.",
-    "removeUsed_other": "Ojo: {{count}} instancias usan esta versión. No se borran, pero tendrás que instalar la versión de nuevo para jugarlas."
+    "removeUsed_other": "Ojo: {{count}} instancias usan esta versión. No se borran, pero tendrás que instalar la versión de nuevo para jugarlas.",
+    "minecraftTitle": "Versiones de Minecraft"
   },
   "java": {
     "missingTitle": "La versión {{id}} necesita {{java}}",
@@ -202,7 +212,11 @@
     "manual_newerTitle": "Tu Java elegido es más nuevo que el que pide esta versión",
     "manual_newerBody": "Suele funcionar en versiones nuevas, pero las antiguas pueden fallar. Si pasa, vuelve a «Automático» en Ajustes.",
     "manual_brokenTitle": "El Java elegido en Ajustes no responde",
-    "manual_brokenBody": "Puede que se haya movido o desinstalado. Elige otro en Ajustes o vuelve a «Automático»."
+    "manual_brokenBody": "Puede que se haya movido o desinstalado. Elige otro en Ajustes o vuelve a «Automático».",
+    "installWithLoader": "Instalar Java y {{loader}}",
+    "loaderNeedsJava": "{{loader}} usa Java para terminar de instalarse, y para abrir {{id}} hace falta {{java}}, que todavía no tienes. Se instalan juntos.",
+    "loaderUnavailableTitle": "Mojang no publica {{java}} para este equipo",
+    "loaderUnavailableBody": "Forge y NeoForge necesitan Java para instalarse. Elige un Java a mano en Ajustes y vuelve a intentarlo."
   },
   "tasks": {
     "version": "Minecraft {{id}}",
@@ -217,8 +231,10 @@
     "phase": {
       "metadata": "Preparando…",
       "files": "Descargando…",
-      "finishing": "Terminando…"
-    }
+      "finishing": "Terminando…",
+      "processing": "Preparando el juego con el instalador (puede tardar unos minutos)…"
+    },
+    "loader": "{{loader}} · Minecraft {{mc}}"
   },
   "errors": {
     "network": "No hay conexión con los servidores de Mojang. Revisa tu internet e inténtalo de nuevo.",
@@ -239,11 +255,15 @@
     "bad_memory": "Elige entre 0,5 y 256 GB.",
     "bad_resolution": "El ancho y el alto van de 320 a 16384.",
     "bad_args": "Los argumentos tienen comillas sin cerrar o son demasiado largos.",
-    "trash_failed": "No se pudo mandar a la papelera (algunos discos no tienen papelera). No se borró nada. Puedes abrir la carpeta y borrarla a mano."
+    "trash_failed": "No se pudo mandar a la papelera (algunos discos no tienen papelera). No se borró nada. Puedes abrir la carpeta y borrarla a mano.",
+    "loader_unavailable": "Ese loader no tiene esa versión para esta versión de Minecraft.",
+    "java_needed": "Hace falta Java para terminar de instalar el loader. Instálalo (o elige uno en Ajustes) y vuelve a intentarlo.",
+    "processor_failed": "Falló un paso del instalador del loader. Inténtalo de nuevo; si sigue fallando, prueba otra versión del loader."
   },
   "discord": {
     "inLauncher": "En el launcher",
-    "button": "Descargar el launcher"
+    "button": "Descargar el launcher",
+    "instance": "{{name}} · Minecraft {{version}} · {{loader}}"
   },
   "create": {
     "title": "Nueva instancia",
@@ -258,11 +278,12 @@
     "willInstall": "La versión {{version}} todavía no está en tu equipo: se instala al crear la instancia. El avance se ve en «Descargas».",
     "create": "Crear",
     "createAndInstall": "Crear e instalar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "defaultNameLoader": "{{loader}} {{version}}",
+    "willInstallLoader": "Al crear la instancia se instala lo que falte de Minecraft {{version}} y {{loader}}. El avance se ve a la derecha, en «Descargas»."
   },
   "detail": {
     "back": "Todas las instancias",
-    "vanilla": "Vanilla (sin mods)",
     "rename": "Renombrar",
     "renameTitle": "Renombrar instancia",
     "duplicate": "Duplicar",
@@ -309,6 +330,62 @@
     "discard": "Deshacer cambios",
     "saved": "Guardado",
     "playNote": "Se aplican al jugar, cuando se pueda entrar con tu cuenta.",
-    "argsPlaceholder": "Ejemplo: -XX:+UseG1GC"
+    "argsPlaceholder": "Ejemplo: -XX:+UseG1GC",
+    "loader": "Loader",
+    "loaderDesc": "Lo que permite usar mods. Vanilla es Minecraft sin mods.",
+    "changeLoader": "Cambiar loader",
+    "loaderTitle": "Loader de «{{name}}»",
+    "loaderNow": "Ahora usa {{loader}} con Minecraft {{version}}. Para quitarlo, elige Vanilla.",
+    "loaderSave": "Guardar loader",
+    "loaderRemove": "Quitar loader",
+    "loaderWarnTitle": "Los mods no pasan de un loader a otro",
+    "loaderWarnBody": "Los mods hechos para un loader no funcionan con otro. Si esta instancia tiene mods, deja de usarlos hasta que pongas los del loader nuevo. Tus mundos y ajustes se quedan.",
+    "folderEmpty": "La carpeta está vacía hasta que juegues por primera vez: ahí el juego guarda tus mundos, ajustes y capturas. No es un error.",
+    "missingLoaderTitle": "Falta instalar {{loader}} para Minecraft {{version}}",
+    "missingLoaderBody": "Minecraft ya está, pero el loader de esta instancia todavía no se instaló (o se quitó en «Versiones»)."
+  },
+  "loaders": {
+    "vanilla": "Vanilla",
+    "fabric": "Fabric",
+    "quilt": "Quilt",
+    "forge": "Forge",
+    "neoforge": "NeoForge",
+    "label": "Loader",
+    "about": {
+      "vanilla": "Minecraft tal como lo publica Mojang, sin mods. Elige un loader si vas a usar mods: el que pida el mod o el modpack.",
+      "fabric": "Loader liviano con sus propios mods. Los mods hechos para Fabric no funcionan en Forge ni en NeoForge.",
+      "quilt": "Derivado de Fabric: acepta la mayoría de los mods de Fabric y tiene algunos propios.",
+      "forge": "El loader más antiguo. Se instala con el instalador oficial de Forge (sin abrir su ventana); aquí está desde Minecraft 1.7.10.",
+      "neoforge": "Derivado de Forge, desde Minecraft 1.20.1. Se instala con su instalador oficial (sin abrir su ventana)."
+    },
+    "pickMinecraft": "Primero elige la versión de Minecraft.",
+    "loading": "Cargando versiones de {{loader}}",
+    "loadFailed": "No se pudo cargar la lista de {{loader}}",
+    "noneTitle": "{{loader}} no tiene versión para Minecraft {{mc}}",
+    "none": {
+      "fabric": "Fabric publica sus versiones para cada Minecraft y {{mc}} no está en su lista (pasa con las muy antiguas y a veces con las previas recién salidas). No es un error: elige otra versión de Minecraft u otro loader.",
+      "quilt": "Quilt publica sus versiones para cada Minecraft y {{mc}} no está en su lista (pasa con las muy antiguas y a veces con las previas recién salidas). No es un error: elige otra versión de Minecraft u otro loader.",
+      "forge": "Forge no tiene versión para {{mc}}, o es anterior a 1.7.10 (este launcher instala Forge desde 1.7.10). No es un error: elige otra versión de Minecraft u otro loader.",
+      "neoforge": "NeoForge existe desde Minecraft 1.20.1 y no saca versión para todas (las previas, por ejemplo). No es un error: elige otra versión de Minecraft u otro loader."
+    },
+    "cachedTitle": "Sin conexión: mostramos la lista guardada",
+    "cachedBody": "Puede faltar alguna versión reciente. Para instalar hace falta internet.",
+    "version": "Versión de {{loader}}",
+    "versionChosen": "Versión de {{loader}}: {{version}}",
+    "recommended": "Recomendada",
+    "test": "De prueba",
+    "testHint": "Elegiste una versión de prueba: puede tener errores. Si un mod pide esa versión, adelante; si no, mejor la recomendada.",
+    "more_one": "Mostrar {{count}} más",
+    "more_other": "Mostrar {{count}} más",
+    "installedTitle": "Loaders instalados",
+    "installedLoading": "Cargando loaders",
+    "installedNone": "Todavía no hay loaders instalados. Se instalan solos al crear una instancia con loader (o al cambiárselo).",
+    "repairHint": "Vuelve a instalar el loader: revisa cada archivo y repite los pasos que hagan falta",
+    "removeTitle": "¿Quitar {{loader}} para Minecraft {{mc}}?",
+    "removeBody": "Se borra el loader de esta versión. Minecraft, las bibliotecas y tus instancias se quedan.",
+    "removeUsed_one": "Ojo: {{count}} instancia usa este loader. No se borra, pero tendrás que instalarlo de nuevo para jugar con ella.",
+    "removeUsed_other": "Ojo: {{count}} instancias usan este loader. No se borran, pero tendrás que instalarlo de nuevo para jugar con ellas.",
+    "forgeSupport": "Forge se mantiene con los anuncios de su página de descargas, que el launcher se salta al instalarlo por ti. Si lo usas, puedes apoyar el proyecto.",
+    "forgeSupportButton": "Apoyar a Forge"
   }
 }

@@ -56,3 +56,8 @@ export const javaLabel = (major: number | null | undefined) => (major ? `Java ${
 const javaMajors = new Map<string, number>()
 export const rememberJava = (component: string, major: number) => { javaMajors.set(component, major) }
 export const javaMajor = (component: string) => javaMajors.get(component)
+
+// Nombre en pantalla de una tarea de loader («Fabric 0.16.10 · Minecraft 1.21.4»), por número de tarea.
+const taskNames = new Map<number, string>()
+export const rememberTaskName = (id: number, name: string) => { taskNames.set(id, name) }
+export const taskName = (id: number) => taskNames.get(id)

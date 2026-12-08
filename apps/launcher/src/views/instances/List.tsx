@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, EmptyState, Notice, Progress } from '@launcher/ui/react'
 import { api, errorCode, type Instance } from '../../api'
-import { useStore } from '../../store'
-import { useTasks } from '../../tasks'
+import { isReady, useInstalling, useStore } from '../../store'
 import { useVersionInstall } from '../../install'
+import { LoaderBadge, refFromView } from '../../loaders'
 import { CheckIcon, CubeIcon, PlusIcon } from '../../shell/icons'
 import { CreateModal } from './CreateModal'
 
@@ -12,7 +12,7 @@ import { CreateModal } from './CreateModal'
 export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
   const { t } = useTranslation()
   const { instances, reload } = useStore()
-  const tasks = useTasks()
+  const installingOf = useInstalling()
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const installer = useVersionInstall()
@@ -22,10 +22,10 @@ export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
     api.selectInstance(i.id).then(reload).catch(e => setError(errorCode(e)))
   }
 
-  const created = (i: Instance, installNow: boolean) => {
+  const created = (i: Instance) => {
     setCreating(false)
     reload()
-    if (installNow) installer.install(i.version)
+    if (!i.versionInstalled || !i.loaderInstalled) installer.install(i.version, refFromView(i.loader))
   }
 
   return (
@@ -46,8 +46,8 @@ export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
 
       <ul className="instance-grid">
         {instances?.map(i => {
-          const task = tasks.byTarget('version', i.version)
-          const installing = task?.state === 'running'
+          const installing = installingOf(i)
+          const ready = isReady(i)
           return (
             <li key={i.id} className="instance-card" data-selected={i.selected || undefined}>
               <button type="button" className="instance-open" onClick={() => onOpen(i.id)} aria-label={t('instances.openLabel', { name: i.name })}>
@@ -58,16 +58,17 @@ export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
                 </span>
               </button>
               <div className="instance-state">
+                <LoaderBadge loader={i.loader} />
                 {i.selected && <Badge tone="accent"><CheckIcon /> {t('instances.selected')}</Badge>}
                 {installing
                   ? <Badge>{t('instances.installing')}</Badge>
-                  : !i.versionInstalled && <Badge tone="warn">{t('instances.versionMissing')}</Badge>}
+                  : !ready && <Badge tone="warn">{i.versionInstalled ? t('instances.loaderMissing') : t('instances.versionMissing')}</Badge>}
               </div>
               <div className="instance-actions">
                 {!i.selected && <Button size="sm" variant="soft" onClick={() => select(i)}>{t('instances.select')}</Button>}
-                {!i.versionInstalled && !installing && (
-                  <Button size="sm" variant="ghost" onClick={() => installer.install(i.version)} disabled={installer.checking === i.version}>
-                    {installer.checking === i.version ? t('versions.checking') : t('instances.installVersion')}
+                {!ready && !installing && (
+                  <Button size="sm" variant="ghost" onClick={() => installer.install(i.version, refFromView(i.loader))} disabled={installer.checking === i.version}>
+                    {installer.checking === i.version ? t('versions.checking') : i.loader ? t('instances.install') : t('instances.installVersion')}
                   </Button>
                 )}
                 <Button size="sm" variant="ghost" onClick={() => onOpen(i.id)}>{t('instances.manage')}</Button>

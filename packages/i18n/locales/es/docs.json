@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias e instala versiones de Minecraft y su Java; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, y los loaders Fabric, Quilt, Forge y NeoForge; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; presencia en Discord.",
-        "next": "Lo próximo: mod loaders, mods y modpacks, cuentas."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); presencia en Discord.",
+        "next": "Lo próximo: mods y modpacks, cuentas."
       }
     },
     "instances": {
@@ -17,7 +17,7 @@
       "text": "Una instancia es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego y Java se bajan una sola vez y las comparten.",
       "steps": {
         "s1": "Abre Instancias → Mis instancias y pulsa Nueva instancia.",
-        "s2": "Ponle un nombre y elige la versión. Si no está en tu equipo, se instala al crear (y si falta Java, te pregunta).",
+        "s2": "Ponle un nombre, elige la versión y, si vas a usar mods, un loader. Lo que falte se instala al crear (y si falta Java, te pregunta).",
         "s3": "Pulsa Elegir en la instancia con la que quieres jugar: se muestra en Inicio y en el panel de la derecha.",
         "s4": "En Ajustes de cada instancia puedes renombrarla, duplicarla (se copia todo, mundos incluidos), abrir su carpeta o borrarla."
       }
@@ -38,6 +38,16 @@
         "trash": "Al borrar, la carpeta de la instancia con sus mundos va a la papelera de tu equipo: se puede recuperar desde ahí. Siempre se pregunta antes.",
         "shared": "La versión del juego y Java no se borran, porque las pueden usar otras instancias.",
         "noTrash": "Si el disco no tiene papelera, no se borra nada y la app lo explica; puedes abrir la carpeta y borrarla a mano."
+      }
+    },
+    "loaders": {
+      "title": "Loaders (para usar mods)",
+      "text": "Un loader es lo que permite usar mods. Hay cuatro: Fabric, Quilt, Forge (desde Minecraft 1.7.10) y NeoForge (desde 1.20.1). Los mods de un loader no funcionan en otro: elige el que pida el mod o el modpack.",
+      "steps": {
+        "s1": "Al crear una instancia, elige el loader y su versión. Viene marcada la recomendada; las de prueba llevan aviso.",
+        "s2": "Para cambiarlo o quitarlo, abre Ajustes de la instancia y pulsa Cambiar loader (Vanilla lo quita). Los mundos se quedan.",
+        "s3": "Forge y NeoForge preparan el juego con su instalador oficial, sin abrir ventanas. Tardan unos minutos y necesitan Java: si falta, se instala junto con el loader.",
+        "s4": "Los loaders instalados están arriba de Instancias → Versiones, para repararlos o quitarlos."
       }
     },
     "versions": {
@@ -70,7 +80,7 @@
     "safety": {
       "title": "Seguridad",
       "items": {
-        "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang. El launcher no los redistribuye.",
+        "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang, y cada loader de los suyos (Fabric, Quilt, Forge y NeoForge). El launcher no los redistribuye.",
         "hash": "Cada archivo se comprueba con la huella que publica Mojang. Si llega distinto, se rechaza y se vuelve a pedir; si sigue mal, la instalación se detiene y la versión no queda como instalada.",
         "space": "Antes de empezar se comprueba que haya espacio en el disco."
       }
@@ -85,7 +95,7 @@
     },
     "discord": {
       "title": "Presencia en Discord",
-      "text": "Con Discord abierto en el mismo equipo, tu perfil muestra que estás en el launcher, con un botón para descargarlo. Se apaga en Ajustes → Presencia en Discord. Si Discord no está abierto, el launcher espera y vuelve a intentarlo solo."
+      "text": "Con Discord abierto en el mismo equipo, tu perfil muestra que estás en el launcher y la instancia elegida (nombre, versión y loader), con un botón para descargarlo. Se apaga en Ajustes → Presencia en Discord. Si Discord no está abierto, el launcher espera y vuelve a intentarlo solo."
     },
     "play": {
       "title": "Jugar",

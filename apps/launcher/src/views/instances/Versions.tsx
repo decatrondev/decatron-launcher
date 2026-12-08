@@ -5,6 +5,7 @@ import { api, errorCode, type VersionKind, type VersionList, type VersionRow } f
 import { useTasks } from '../../tasks'
 import { useVersionInstall } from '../../install'
 import { CheckIcon, SearchIcon } from '../../shell/icons'
+import { LoaderList } from './LoaderList'
 
 type Filter = 'release' | 'snapshot' | 'old'
 const inFilter = (k: VersionKind, f: Filter) =>
@@ -51,6 +52,8 @@ export function Versions() {
 
   return (
     <div className="versions">
+      <LoaderList />
+      <h2>{t('versions.minecraftTitle')}</h2>
       {list?.source === 'cached' && <Notice title={t('versions.cachedTitle')}>{t('versions.cachedBody')}</Notice>}
       {list?.source === 'offline' && <Notice tone="warn" title={t('versions.offlineTitle')}>{t('versions.offlineBody')}</Notice>}
       {loadError && (

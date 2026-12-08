@@ -76,6 +76,10 @@ pub struct VersionJson {
     pub logging: Option<Logging>,
     #[serde(rename = "releaseTime", default)]
     pub release_time: String,
+    /// Versión cuyo `.jar` va en el classpath. Vacío: el de esta misma versión. Lo usan los loaders,
+    /// que se apoyan en el juego de la versión de Mojang (`versions/<mc>/<mc>.jar`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jar: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -169,6 +173,11 @@ pub struct Library {
     /// Repositorio base, en archivos sin `downloads` (muy antiguos o de terceros).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    /// Huella y tamaño sueltos, en archivos sin `downloads` (los loaders, como Fabric, los ponen aquí).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha1: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

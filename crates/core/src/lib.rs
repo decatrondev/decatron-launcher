@@ -3,10 +3,12 @@
 
 pub mod args;
 pub mod assets;
+pub mod forge;
 pub mod instance;
 pub mod java;
 pub mod layout;
 pub mod library;
+pub mod loader;
 pub mod model;
 pub mod plan;
 pub mod platform;

@@ -8,7 +8,8 @@ accounts, and series that streamers create from Decatron.
 
 **Status:** in development. The website (https://launcher.decatron.net) exists, and the app already creates
 instances ([how they work](docs/app/instances.md)) and installs Minecraft versions and their Java from Mojang,
-checking every file's fingerprint ([how it works](docs/app/versions.md)).
+checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
+NeoForge loaders ([loaders](docs/app/loaders.md)).
 It does not launch the game yet: Microsoft sign-in is still missing, pending Mojang's approval.
 
 [Español](README.es.md)
@@ -20,6 +21,7 @@ It does not launch the game yet: Microsoft sign-in is still missing, pending Moj
 | `apps/launcher` | Desktop app: React UI in `src/`, Tauri + Rust program in `src-tauri/` |
 | `crates/core` | Pure rules: Mojang files, per-system rules, libraries, Java and launch arguments (no network or disk) |
 | `crates/meta` | Downloads from Mojang with fingerprint checks, retries and cancelling; install, repair and remove versions and Java |
+| `crates/loaders` | Loaders: version lists, Fabric and Quilt profiles, and the official Forge and NeoForge installers (run without a window) |
 | `crates/instances` | Instances on disk: create, rename, duplicate, delete to the trash and store their settings |
 | `packages/ui` | Design tokens and React components shared by the website and the launcher |
 | `packages/i18n` | Spanish and English texts |

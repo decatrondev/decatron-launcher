@@ -6,6 +6,7 @@ import { BookIcon } from '../../shell/icons'
 
 const INSTANCE_STEPS = ['step1', 'step2', 'step3', 'step4'] as const
 const VERSION_STEPS = ['vstep1', 'vstep2', 'vstep3'] as const
+const LOADER_STEPS = ['lstep1', 'lstep2', 'lstep3', 'lstep4'] as const
 
 /** Guía de la pestaña: pasos para dejar una instancia lista, avisos y enlace a la documentación. */
 export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void }) {
@@ -21,6 +22,13 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
           {INSTANCE_STEPS.map(s => <li key={s}>{t(`guide.${s}`)}</li>)}
         </ol>
         <Button variant="soft" onClick={() => onGo('instances')}>{t('guide.goInstances')}</Button>
+      </Card>
+      <Card>
+        <h2>{t('guide.loadersTitle')}</h2>
+        <p className="muted small">{t('guide.loadersBody')}</p>
+        <ol className="guide-steps">
+          {LOADER_STEPS.map(s => <li key={s}>{t(`guide.${s}`)}</li>)}
+        </ol>
       </Card>
       <Card>
         <h2>{t('guide.optionsTitle')}</h2>
@@ -41,6 +49,7 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
       <div className="setting-actions">
         <Button variant="ghost" onClick={() => openUrl(docs('instances.md', 'instancias.md'))}><BookIcon size={18} /> {t('guide.docsInstances')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('versions.md', 'versiones.md'))}><BookIcon size={18} /> {t('guide.docsVersions')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('loaders.md', 'loaders.md'))}><BookIcon size={18} /> {t('guide.docsLoaders')}</Button>
       </div>
     </div>
   )

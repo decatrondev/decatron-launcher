@@ -46,7 +46,7 @@ what was already downloaded stays in the previous folder. Inside, the same folde
 `versions/`, `libraries/`, `assets/` and `runtime/` (Java).
 
 ## Discord presence
-With Discord open on the same computer, your profile shows «In the launcher» with a button to download it.
+With Discord open on the same computer, your profile shows «In the launcher», the selected instance (name, Minecraft version and loader) and a button to download it.
 Turn it off in **Settings → Discord presence**. If Discord isn't open, the launcher waits and retries on its own.
 
 ## Playing

@@ -1,10 +1,11 @@
-//! Comandos de las instancias (L2). Lo que toca el disco está en `launcher-instances`; aquí se suma la
+//! Comandos de las instancias (L2, con loader desde L3). Lo que toca el disco está en `launcher-instances`; aquí se suma la
 //! instancia elegida, la memoria automática que se muestra y la comprobación del Java propio.
 
 use crate::commands::{err, save, R};
 use crate::javaprobe::probe;
 use crate::state::AppState;
 use launcher_core::instance::{effective_memory, suggested_jvm, suggested_max_mb, InstanceOptions, Memory, Resolution};
+use launcher_core::loader::{LoaderKind, LoaderRef};
 use launcher_instances::{self as inst, Instance};
 use launcher_meta::install;
 use serde::Serialize;
@@ -19,6 +20,13 @@ pub struct InstanceView {
     name: String,
     version: String,
     version_installed: bool,
+    /// Sin loader: Vanilla.
+    loader: Option<LoaderView>,
+    /// El loader está instalado para esta versión (siempre `true` sin loader).
+    loader_installed: bool,
+    /// Carpeta de `versions/` con la que se abre (la del loader o la de Mojang). Las descargas en curso
+    /// de un loader llevan este nombre.
+    profile_id: String,
     created: u64,
     selected: bool,
     memory: Memory,
@@ -29,6 +37,17 @@ pub struct InstanceView {
     jvm_args: String,
     resolution: Option<Resolution>,
     game_dir: String,
+    /// La carpeta del juego queda vacía hasta jugar por primera vez (se explica en pantalla).
+    game_dir_empty: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoaderView {
+    kind: LoaderKind,
+    version: String,
+    /// Versión que se muestra (en Forge, sin la de Minecraft).
+    name: String,
 }
 
 fn now() -> u64 {
@@ -48,6 +67,10 @@ fn to_view(s: &AppState, i: Instance) -> InstanceView {
     let c = i.config;
     InstanceView {
         version_installed: install::is_installed(&l, &c.version),
+        loader_installed: c.loader.as_ref().is_none_or(|lr| launcher_loaders::is_installed(&l, &c.version, lr)),
+        loader: c.loader.as_ref().map(|lr| LoaderView { kind: lr.kind, version: lr.version.clone(), name: lr.display_version(&c.version) }),
+        profile_id: c.profile_id(),
+        game_dir_empty: inst::game_dir_empty(&l, &i.folder),
         game_dir: l.instance_game_dir(&i.folder).to_string_lossy().into_owned(),
         selected: selected.as_deref() == Some(i.folder.as_str()),
         id: i.folder,
@@ -83,8 +106,8 @@ pub fn instances_list(s: State<AppState>) -> Vec<InstanceView> {
 /// Crea la instancia. Si no hay ninguna elegida, queda elegida. Instalar la versión lo pide la interfaz
 /// (pasa por la ventana de Java, como en Versiones).
 #[tauri::command]
-pub fn instance_create(s: State<AppState>, name: String, version: String) -> R<InstanceView> {
-    let i = inst::create(&s.layout(), &name, &version, now())?;
+pub fn instance_create(s: State<AppState>, name: String, version: String, loader: Option<LoaderRef>) -> R<InstanceView> {
+    let i = inst::create(&s.layout(), &name, &version, loader, now())?;
     let current = s.settings.lock().unwrap().selected_instance.clone();
     if current.is_none_or(|c| inst::load(&s.layout(), &c).is_err()) {
         select(&s, Some(i.folder.clone()))?;
@@ -98,6 +121,14 @@ pub fn instance_select(s: State<AppState>, id: Option<String>) -> R<()> {
         inst::load(&s.layout(), id)?;
     }
     select(&s, id)
+}
+
+/// Cambia o quita el loader (`None`: Vanilla). Instalar el nuevo lo pide la interfaz (pasa por la ventana de Java).
+#[tauri::command]
+pub fn instance_set_loader(s: State<AppState>, id: String, loader: Option<LoaderRef>) -> R<InstanceView> {
+    guard(&s, &id)?;
+    let i = inst::set_loader(&s.layout(), &id, loader)?;
+    Ok(to_view(&s, i))
 }
 
 #[tauri::command]

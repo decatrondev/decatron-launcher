@@ -1,11 +1,12 @@
 //! App de escritorio. Ventana propia sin marco del sistema (la barra de título la dibuja la interfaz),
-//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2) y presencia en Discord.
+//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2), loaders (L3) y presencia en Discord.
 
 mod brand;
 mod commands;
 mod discord;
 mod instances;
 mod javaprobe;
+mod loaders;
 mod settings;
 mod state;
 
@@ -85,6 +86,11 @@ pub fn run() {
             instances::instance_duplicate,
             instances::instance_delete,
             instances::instance_open_dir,
+            instances::instance_set_loader,
+            loaders::loader_versions,
+            loaders::loader_install,
+            loaders::loaders_installed,
+            loaders::loader_remove,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");

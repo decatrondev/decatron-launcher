@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Field, Modal, Notice, Progress, Segmented } from '@launcher/ui/react'
-import { api, errorCode, type Instance, type VersionKind, type VersionList } from '../../api'
+import { api, errorCode, type Instance, type LoaderRow, type VersionKind, type VersionList } from '../../api'
 import { CheckIcon, SearchIcon } from '../../shell/icons'
+import { LoaderPicker, refOf, type LoaderSelection } from '../../loaders'
 
 type Filter = 'release' | 'snapshot' | 'old'
 const inFilter = (k: VersionKind, f: Filter) =>
   f === 'release' ? k === 'release' : f === 'snapshot' ? k === 'snapshot' : k === 'old_beta' || k === 'old_alpha'
 const SHOWN = 60
 
-/** Nueva instancia: nombre y versión. Si la versión no está instalada, se instala al crear (con la ventana de Java). */
-export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (i: Instance, installNow: boolean) => void }) {
+/** Nueva instancia: nombre, versión y loader. Lo que falte se instala al crear (con la ventana de Java). */
+export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (i: Instance) => void }) {
   const { t } = useTranslation()
   const [list, setList] = useState<VersionList | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -21,6 +22,19 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
   const [nameTouched, setNameTouched] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [loaderSel, setLoaderSel] = useState<LoaderSelection>({ choice: 'vanilla', version: null })
+  const [installedLoaders, setInstalledLoaders] = useState<LoaderRow[]>([])
+  const onLoader = useCallback((s: LoaderSelection) => setLoaderSel(s), [])
+  const loader = refOf(loaderSel)
+
+  useEffect(() => { api.installedLoaders().then(setInstalledLoaders).catch(() => {}) }, [])
+
+  // El nombre propuesto sigue a la versión y al loader mientras la persona no lo cambie.
+  const proposed = (v: string, s: LoaderSelection) =>
+    s.choice === 'vanilla' ? t('create.defaultName', { version: v }) : t('create.defaultNameLoader', { loader: t(`loaders.${s.choice}`), version: v })
+  useEffect(() => {
+    if (!nameTouched && version) setName(proposed(version, loaderSel))
+  }, [loaderSel.choice])
 
   useEffect(() => {
     api.versions().then(l => {
@@ -40,20 +54,22 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
 
   const pick = (id: string) => {
     setVersion(id)
-    if (!nameTouched) setName(t('create.defaultName', { version: id }))
+    if (!nameTouched) setName(proposed(id, loaderSel))
   }
 
   const chosen = list?.versions.find(v => v.id === version)
   const nameOk = name.trim().length > 0 && name.trim().length <= 48
   const offlineMissing = list?.source === 'offline' && chosen && !chosen.installed
+  const loaderReady = !loader || installedLoaders.some(r => r.kind === loader.kind && r.version === loader.version && r.minecraft === version)
+  const toInstall = Boolean(chosen && (!chosen.installed || !loaderReady))
 
   const create = async () => {
-    if (!version || !nameOk) return
+    if (!version || !nameOk || loader === undefined) return
     setSaving(true)
     setError(null)
     try {
-      const i = await api.createInstance(name, version)
-      onCreated(i, !chosen?.installed)
+      const i = await api.createInstance(name, version, loader)
+      onCreated(i)
     } catch (e) {
       setError(errorCode(e))
       setSaving(false)
@@ -64,8 +80,8 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
     <Modal size="wide" title={t('create.title')} onClose={onClose}
       actions={<>
         <Button variant="ghost" onClick={onClose}>{t('create.cancel')}</Button>
-        <Button variant="primary" onClick={create} disabled={!version || !nameOk || saving || Boolean(offlineMissing)}>
-          {chosen && !chosen.installed ? t('create.createAndInstall') : t('create.create')}
+        <Button variant="primary" onClick={create} disabled={!version || !nameOk || saving || Boolean(offlineMissing) || loader === undefined}>
+          {toInstall ? t('create.createAndInstall') : t('create.create')}
         </Button>
       </>}>
       <Field showLabel label={t('create.name')} value={name} maxLength={48} data-autofocus
@@ -100,7 +116,13 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
         {rows.length > SHOWN && <p className="muted small">{t('create.moreHint', { count: rows.length - SHOWN })}</p>}
       </div>
 
-      {chosen && !chosen.installed && list?.source !== 'offline' && <p className="small">{t('create.willInstall', { version: chosen.id })}</p>}
+      <LoaderPicker mc={version} value={loaderSel} onChange={onLoader} />
+
+      {chosen && toInstall && list?.source !== 'offline' && (
+        <p className="small">{loader
+          ? t('create.willInstallLoader', { loader: t(`loaders.${loader.kind}`), version: chosen.id })
+          : t('create.willInstall', { version: chosen.id })}</p>
+      )}
       {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
     </Modal>
   )

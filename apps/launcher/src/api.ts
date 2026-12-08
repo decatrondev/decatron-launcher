@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { inTauri } from './window'
 import { mock } from './mock'
+import { rememberTaskName } from './tasks'
 
 export type JavaMode = 'auto' | 'manual'
 export type DiscordStatus = 'off' | 'unconfigured' | 'waiting' | 'connected'
@@ -30,11 +31,26 @@ export type InstanceOptions = {
   jvmArgs: string
   resolution: Resolution | null
 }
+export type LoaderKind = 'fabric' | 'quilt' | 'forge' | 'neoforge'
+/** El loader de una instancia. En Forge, `version` es la completa de su repositorio («1.21.4-54.1.22»). */
+export type LoaderRef = { kind: LoaderKind; version: string }
+/** `name`: la versión que se muestra (en Forge, sin la de Minecraft). */
+export type LoaderView = LoaderRef & { name: string }
+export type LoaderVersion = { id: string; name: string; stable: boolean; recommended: boolean }
+export type LoaderVersions = { source: 'online' | 'cached'; versions: LoaderVersion[] }
+export type LoaderRow = LoaderView & { id: string; minecraft: string; usedBy: number }
+
 export type Instance = InstanceOptions & {
   id: string
   name: string
   version: string
   versionInstalled: boolean
+  /** Sin loader: Vanilla. */
+  loader: LoaderView | null
+  loaderInstalled: boolean
+  /** Carpeta con la que se abre (la del loader o la de Mojang); las descargas de un loader llevan este nombre. */
+  profileId: string
+  gameDirEmpty: boolean
   created: number
   selected: boolean
   autoMemoryMb: number | null
@@ -62,10 +78,10 @@ export type JavaNeed = {
 
 export type TaskEvent = {
   id: number
-  kind: 'version' | 'java'
+  kind: 'version' | 'java' | 'loader'
   target: string
   state: 'running' | 'done' | 'failed' | 'cancelled'
-  phase: 'metadata' | 'files' | 'finishing'
+  phase: 'metadata' | 'files' | 'processing' | 'finishing'
   doneFiles: number
   totalFiles: number
   doneBytes: number
@@ -100,7 +116,12 @@ export const api = {
   cancelTask: (id: number) => call<void>('task_cancel', { id }),
   setMemory: (memory: Memory) => call<SettingsView>('settings_set_memory', { memory }),
   instances: () => call<Instance[]>('instances_list'),
-  createInstance: (name: string, version: string) => call<Instance>('instance_create', { name, version }),
+  createInstance: (name: string, version: string, loader: LoaderRef | null) => call<Instance>('instance_create', { name, version, loader }),
+  setInstanceLoader: (id: string, loader: LoaderRef | null) => call<Instance>('instance_set_loader', { id, loader }),
+  loaderVersions: (kind: LoaderKind, mc: string) => call<LoaderVersions>('loader_versions', { kind, mc }),
+  installLoader: (mc: string, loader: LoaderRef) => call<number>('loader_install', { mc, loader }),
+  installedLoaders: () => call<LoaderRow[]>('loaders_installed'),
+  removeLoader: (id: string) => call<void>('loader_remove', { id }),
   selectInstance: (id: string | null) => call<void>('instance_select', { id }),
   renameInstance: (id: string, name: string) => call<Instance>('instance_rename', { id, name }),
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),
@@ -146,6 +167,8 @@ function mockTasks(cb: (e: TaskEvent) => void): () => void {
   const t = setTimeout(() => {
     cb({ id: 1, kind: 'version', target: '1.21.4', state: 'running', phase: 'files', doneFiles: 2140, totalFiles: 3920, doneBytes: 312_000_000, totalBytes: 701_000_000, error: null })
     cb({ id: 2, kind: 'java', target: 'java-runtime-delta', state: 'failed', phase: 'files', doneFiles: 0, totalFiles: 0, doneBytes: 0, totalBytes: 0, error: 'network' })
+    rememberTaskName(3, 'Forge 14.23.5.2859 · Minecraft 1.12.2')
+    cb({ id: 3, kind: 'loader', target: 'forge-1.12.2-14.23.5.2859', state: 'running', phase: 'processing', doneFiles: 0, totalFiles: 0, doneBytes: 0, totalBytes: 0, error: null })
   }, 50)
   return () => clearTimeout(t)
 }

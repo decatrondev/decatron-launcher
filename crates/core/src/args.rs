@@ -56,8 +56,14 @@ pub fn classpath(l: &Layout, v: &VersionJson, p: &Platform, f: &Features) -> Vec
         .filter(|lib| lib.role == LibRole::Classpath)
         .map(|lib| l.library(&lib.path))
         .collect();
-    cp.push(l.version_jar(&v.id));
+    cp.push(l.version_jar(v.jar.as_deref().unwrap_or(&v.id)));
     cp
+}
+
+/// Versión con argumentos en un solo texto (hasta 1.12). Un loader puede sumarle argumentos en lista
+/// (`arguments.jvm`), que van después de los de siempre.
+fn is_legacy(v: &VersionJson) -> bool {
+    v.minecraft_arguments.is_some() && v.arguments.as_ref().is_none_or(|a| a.game.is_empty())
 }
 
 /// Carpeta de recursos que reciben las versiones antiguas en `${game_assets}`.
@@ -116,10 +122,13 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
         }
     }
 
-    // 2. Argumentos de Java de la versión.
-    match v.arguments.as_ref().filter(|a| !a.jvm.is_empty()) {
-        Some(a) => args.extend(expand(&a.jvm, p, i.features).iter().map(|s| sub(s))),
-        None => args.extend(legacy_jvm(p).iter().map(|s| sub(s))),
+    // 2. Argumentos de Java de la versión (y los que suma el loader).
+    let legacy = is_legacy(v);
+    if legacy || v.arguments.as_ref().is_none_or(|a| a.jvm.is_empty()) {
+        args.extend(legacy_jvm(p).iter().map(|s| sub(s)));
+    }
+    if let Some(a) = v.arguments.as_ref().filter(|a| !a.jvm.is_empty()) {
+        args.extend(expand(&a.jvm, p, i.features).iter().map(|s| sub(s)));
     }
 
     // 3. Configuración de registros (log4j).
@@ -135,7 +144,7 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
         (_, Some(old)) => args.extend(old.split_whitespace().map(sub)),
         _ => {}
     }
-    if v.arguments.is_none() && i.features.has("has_custom_resolution") {
+    if legacy && i.features.has("has_custom_resolution") {
         args.extend(["--width".into(), width.to_string(), "--height".into(), height.to_string()]);
     }
 

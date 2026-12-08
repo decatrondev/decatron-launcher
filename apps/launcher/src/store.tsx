@@ -3,6 +3,16 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, type Instance } from './api'
 import { useTasks } from './tasks'
 
+/** ¿Se está instalando lo que usa la instancia (Minecraft o su loader)? */
+export function useInstalling() {
+  const tasks = useTasks()
+  return (i: Instance) =>
+    tasks.byTarget('version', i.version)?.state === 'running' || (i.loader !== null && tasks.byTarget('loader', i.profileId)?.state === 'running')
+}
+
+/** Lista para jugar: Minecraft y su loader instalados. */
+export const isReady = (i: Instance) => i.versionInstalled && i.loaderInstalled
+
 type Store = {
   instances: Instance[] | null
   selected: Instance | undefined

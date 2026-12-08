@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
 import { TasksProvider } from './tasks'
-import { StoreProvider } from './store'
+import { StoreProvider, useStore } from './store'
+import { loaderText } from './loaders'
 import { TitleBar } from './shell/TitleBar'
 import { NavRail } from './shell/NavRail'
 import { SidePanel } from './shell/SidePanel'
@@ -17,16 +18,11 @@ export type View = 'home' | 'instances' | 'explore' | 'accounts' | 'settings'
 /** Diseño F: barra de iconos, barra de título propia, vista al centro y panel fijo a la derecha. */
 export function App() {
   const [view, setView] = useState<View>('home')
-  const { t, i18n } = useTranslation()
-
-  // Presencia en Discord: textos en el idioma elegido. Al jugar (fase L7) dirá instancia, versión y tiempo.
-  useEffect(() => {
-    api.setActivity({ details: t('discord.inLauncher'), buttonLabel: t('discord.button') }).catch(() => {})
-  }, [t, i18n.language])
 
   return (
     <TasksProvider>
     <StoreProvider>
+    <Presence />
     <div className="app">
       <NavRail view={view} onGo={setView} />
       <div className="app-body">
@@ -46,4 +42,18 @@ export function App() {
     </StoreProvider>
     </TasksProvider>
   )
+}
+
+/** Presencia en Discord, en el idioma elegido: «En el launcher» y la instancia elegida (nombre, versión y
+ *  loader). Al jugar (fase L7) sumará el tiempo de juego. */
+function Presence() {
+  const { t, i18n } = useTranslation()
+  const { selected } = useStore()
+  const state = selected
+    ? t('discord.instance', { name: selected.name, version: selected.version, loader: loaderText(t, selected.loader) })
+    : undefined
+  useEffect(() => {
+    api.setActivity({ details: t('discord.inLauncher'), state, buttonLabel: t('discord.button') }).catch(() => {})
+  }, [t, i18n.language, state])
+  return null
 }

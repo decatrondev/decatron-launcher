@@ -18,6 +18,12 @@ pub enum Error {
     BadData(String),
     #[error("falta espacio: hacen falta {needed} bytes y hay {free}")]
     NoSpace { needed: u64, free: u64 },
+    #[error("el loader no tiene esa versión para esta versión de Minecraft")]
+    LoaderUnavailable,
+    #[error("hace falta Java para terminar de instalar el loader")]
+    JavaNeeded,
+    #[error("falló un paso del instalador del loader: {0}")]
+    Processor(String),
 }
 
 impl Error {
@@ -31,6 +37,9 @@ impl Error {
             Error::NoJavaForPlatform => "no_java_for_platform",
             Error::BadData(_) => "bad_data",
             Error::NoSpace { .. } => "no_space",
+            Error::LoaderUnavailable => "loader_unavailable",
+            Error::JavaNeeded => "java_needed",
+            Error::Processor(_) => "processor_failed",
         }
     }
 }

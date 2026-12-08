@@ -5,6 +5,7 @@ members = [
     "crates/core",
     "crates/meta",
     "crates/instances",
+    "crates/loaders",
     "apps/launcher/src-tauri",
 ]
 

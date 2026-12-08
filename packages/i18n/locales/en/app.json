@@ -42,7 +42,9 @@
     "installing": "Installing the version…",
     "versionMissing": "Version not installed",
     "installVersion": "Install the version",
-    "manage": "Settings"
+    "manage": "Settings",
+    "install": "Install",
+    "loaderMissing": "Loader not installed"
   },
   "explore": {
     "title": "Explore",
@@ -122,13 +124,13 @@
     "lead": "An instance is a copy of Minecraft with its own version, settings and worlds. You can have several (one per series, for example) and they don't mix. Game versions and Java are downloaded once and shared.",
     "stepsTitle": "How to create an instance",
     "step1": "Open «My instances» and press «New instance».",
-    "step2": "Give it a name and choose the Minecraft version. If that version is not on your computer yet, it is installed when you create it (and if Java is missing, we ask you).",
+    "step2": "Give it a name, pick the Minecraft version and, if you'll use mods, a loader. Whatever is missing is installed when you create it (and if Java is missing, we ask you).",
     "step3": "Press «Select» on the instance you want to play: it shows on Home and on the right.",
     "step4": "From each instance's «Settings» you can rename it, duplicate it, open its folder or delete it.",
     "goVersions": "Go to Versions",
     "repairBody": "If an installed version stops working, «Repair» checks every file and downloads again only the missing or damaged ones. Nothing else is touched.",
-    "safeTitle": "Everything comes from Mojang",
-    "safeBody": "The game and Java are always downloaded from Mojang's official servers, and every file is checked against its fingerprint. If a file arrives different, it is rejected and requested again.",
+    "safeTitle": "Everything comes from official sources",
+    "safeBody": "The game and Java always download from Mojang's official servers, and loaders from each one's own (Fabric, Quilt, Forge and NeoForge). Every file is checked against its hash: if it arrives different, it's rejected and requested again.",
     "offlineTitle": "Offline",
     "offlineBody": "Without internet you'll see the last saved list and your installed versions. Installing something new needs a connection.",
     "playTitle": "Playing comes later",
@@ -143,7 +145,14 @@
     "deleteTitle": "Deleting goes to the trash",
     "deleteBody": "When you delete an instance, its folder with the worlds goes to your computer's trash: you can restore it from there. We always ask before deleting.",
     "docsInstances": "Instances documentation",
-    "docsVersions": "Versions documentation"
+    "docsVersions": "Versions documentation",
+    "loadersTitle": "Loaders: to use mods",
+    "loadersBody": "A loader is what lets you use mods. There are four: Fabric, Quilt, Forge and NeoForge. Pick the one the mod or modpack you want asks for: mods for one loader don't work on another.",
+    "lstep1": "When creating an instance, pick the loader and its version (the recommended one comes selected).",
+    "lstep2": "To change or remove it, open the instance's «Settings» and press «Change loader». Your worlds stay.",
+    "lstep3": "Forge and NeoForge take a bit longer: after downloading, they prepare the game with their official installer (without opening windows). That's why they need Java to install.",
+    "lstep4": "Installed loaders are at the top of «Versions», where you can repair or remove them.",
+    "docsLoaders": "Loader documentation"
   },
   "versions": {
     "search": "Search version",
@@ -185,7 +194,8 @@
     "usedBy_one": "Used by {{count}} instance",
     "usedBy_other": "Used by {{count}} instances",
     "removeUsed_one": "Note: {{count}} instance uses this version. It is not deleted, but you will need to install the version again to play it.",
-    "removeUsed_other": "Note: {{count}} instances use this version. They are not deleted, but you will need to install the version again to play them."
+    "removeUsed_other": "Note: {{count}} instances use this version. They are not deleted, but you will need to install the version again to play them.",
+    "minecraftTitle": "Minecraft versions"
   },
   "java": {
     "missingTitle": "Version {{id}} needs {{java}}",
@@ -202,7 +212,11 @@
     "manual_newerTitle": "Your chosen Java is newer than this version needs",
     "manual_newerBody": "It usually works on new versions, but old ones may fail. If that happens, switch back to «Automatic» in Settings.",
     "manual_brokenTitle": "The Java chosen in Settings doesn't respond",
-    "manual_brokenBody": "It may have been moved or uninstalled. Pick another one in Settings or switch back to «Automatic»."
+    "manual_brokenBody": "It may have been moved or uninstalled. Pick another one in Settings or switch back to «Automatic».",
+    "installWithLoader": "Install Java and {{loader}}",
+    "loaderNeedsJava": "{{loader}} uses Java to finish installing, and {{id}} needs {{java}}, which you don't have yet. They're installed together.",
+    "loaderUnavailableTitle": "Mojang doesn't publish {{java}} for this computer",
+    "loaderUnavailableBody": "Forge and NeoForge need Java to install. Pick a Java manually in Settings and try again."
   },
   "tasks": {
     "version": "Minecraft {{id}}",
@@ -217,8 +231,10 @@
     "phase": {
       "metadata": "Preparing…",
       "files": "Downloading…",
-      "finishing": "Finishing…"
-    }
+      "finishing": "Finishing…",
+      "processing": "Preparing the game with the installer (this may take a few minutes)…"
+    },
+    "loader": "{{loader}} · Minecraft {{mc}}"
   },
   "errors": {
     "network": "Can't reach Mojang's servers. Check your internet and try again.",
@@ -239,11 +255,15 @@
     "bad_memory": "Choose between 0.5 and 256 GB.",
     "bad_resolution": "Width and height go from 320 to 16384.",
     "bad_args": "The arguments have unclosed quotes or are too long.",
-    "trash_failed": "It could not be moved to the trash (some drives have no trash). Nothing was deleted. You can open the folder and delete it by hand."
+    "trash_failed": "It could not be moved to the trash (some drives have no trash). Nothing was deleted. You can open the folder and delete it by hand.",
+    "loader_unavailable": "That loader doesn't have that version for this Minecraft version.",
+    "java_needed": "Java is needed to finish installing the loader. Install it (or pick one in Settings) and try again.",
+    "processor_failed": "A step of the loader installer failed. Try again; if it keeps failing, try another loader version."
   },
   "discord": {
     "inLauncher": "In the launcher",
-    "button": "Download the launcher"
+    "button": "Download the launcher",
+    "instance": "{{name}} · Minecraft {{version}} · {{loader}}"
   },
   "create": {
     "title": "New instance",
@@ -258,11 +278,12 @@
     "willInstall": "Version {{version}} is not on your computer yet: it is installed when the instance is created. Progress shows in «Downloads».",
     "create": "Create",
     "createAndInstall": "Create and install",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "defaultNameLoader": "{{loader}} {{version}}",
+    "willInstallLoader": "When the instance is created, whatever is missing from Minecraft {{version}} and {{loader}} is installed. Progress shows on the right, under «Downloads»."
   },
   "detail": {
     "back": "All instances",
-    "vanilla": "Vanilla (no mods)",
     "rename": "Rename",
     "renameTitle": "Rename instance",
     "duplicate": "Duplicate",
@@ -309,6 +330,62 @@
     "discard": "Undo changes",
     "saved": "Saved",
     "playNote": "They apply when playing, once signing in with your account is possible.",
-    "argsPlaceholder": "Example: -XX:+UseG1GC"
+    "argsPlaceholder": "Example: -XX:+UseG1GC",
+    "loader": "Loader",
+    "loaderDesc": "What lets you use mods. Vanilla is Minecraft without mods.",
+    "changeLoader": "Change loader",
+    "loaderTitle": "Loader for «{{name}}»",
+    "loaderNow": "It now uses {{loader}} with Minecraft {{version}}. To remove it, pick Vanilla.",
+    "loaderSave": "Save loader",
+    "loaderRemove": "Remove loader",
+    "loaderWarnTitle": "Mods don't carry over between loaders",
+    "loaderWarnBody": "Mods made for one loader don't work with another. If this instance has mods, they stop working until you add the ones for the new loader. Your worlds and settings stay.",
+    "folderEmpty": "The folder stays empty until you play for the first time: that's where the game saves your worlds, settings and screenshots. It's not an error.",
+    "missingLoaderTitle": "{{loader}} for Minecraft {{version}} isn't installed",
+    "missingLoaderBody": "Minecraft is ready, but this instance's loader isn't installed yet (or it was removed in «Versions»)."
+  },
+  "loaders": {
+    "vanilla": "Vanilla",
+    "fabric": "Fabric",
+    "quilt": "Quilt",
+    "forge": "Forge",
+    "neoforge": "NeoForge",
+    "label": "Loader",
+    "about": {
+      "vanilla": "Minecraft as Mojang releases it, without mods. Pick a loader if you will use mods: the one the mod or modpack asks for.",
+      "fabric": "A lightweight loader with its own mods. Mods made for Fabric don't work on Forge or NeoForge.",
+      "quilt": "Based on Fabric: it accepts most Fabric mods and has some of its own.",
+      "forge": "The oldest loader. It's installed with the official Forge installer (without opening its window); available here from Minecraft 1.7.10.",
+      "neoforge": "Based on Forge, from Minecraft 1.20.1. It's installed with its official installer (without opening its window)."
+    },
+    "pickMinecraft": "Pick the Minecraft version first.",
+    "loading": "Loading {{loader}} versions",
+    "loadFailed": "Couldn't load the {{loader}} list",
+    "noneTitle": "{{loader}} has no version for Minecraft {{mc}}",
+    "none": {
+      "fabric": "Fabric publishes its versions for each Minecraft release and {{mc}} isn't on its list (this happens with very old versions and sometimes with brand-new snapshots). It's not an error: pick another Minecraft version or another loader.",
+      "quilt": "Quilt publishes its versions for each Minecraft release and {{mc}} isn't on its list (this happens with very old versions and sometimes with brand-new snapshots). It's not an error: pick another Minecraft version or another loader.",
+      "forge": "Forge has no version for {{mc}}, or it's older than 1.7.10 (this launcher installs Forge from 1.7.10). It's not an error: pick another Minecraft version or another loader.",
+      "neoforge": "NeoForge exists from Minecraft 1.20.1 and doesn't release a version for every one (snapshots, for example). It's not an error: pick another Minecraft version or another loader."
+    },
+    "cachedTitle": "Offline: showing the saved list",
+    "cachedBody": "A recent version may be missing. Installing needs an internet connection.",
+    "version": "{{loader}} version",
+    "versionChosen": "{{loader}} version: {{version}}",
+    "recommended": "Recommended",
+    "test": "Test build",
+    "testHint": "You picked a test build: it may have bugs. If a mod asks for it, go ahead; otherwise, the recommended one is safer.",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "installedTitle": "Installed loaders",
+    "installedLoading": "Loading loaders",
+    "installedNone": "No loaders installed yet. They install on their own when you create an instance with a loader (or switch one to it).",
+    "repairHint": "Installs the loader again: checks every file and repeats the steps that are needed",
+    "removeTitle": "Remove {{loader}} for Minecraft {{mc}}?",
+    "removeBody": "This loader is deleted for this version. Minecraft, the libraries and your instances stay.",
+    "removeUsed_one": "Heads up: {{count}} instance uses this loader. It isn't deleted, but you'll need to install the loader again to play it.",
+    "removeUsed_other": "Heads up: {{count}} instances use this loader. They aren't deleted, but you'll need to install the loader again to play them.",
+    "forgeSupport": "Forge is funded by the ads on its download page, which the launcher skips when it installs Forge for you. If you use it, you can support the project.",
+    "forgeSupportButton": "Support Forge"
   }
 }

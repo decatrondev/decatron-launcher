@@ -8,7 +8,8 @@ series que los streamers crean desde Decatron.
 
 **Estado:** en desarrollo. Existe la web (https://launcher.decatron.net) y la app ya crea instancias
 ([cómo funcionan](docs/es/app/instancias.md)) e instala versiones de Minecraft y su Java desde Mojang, con la huella
-de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)).
+de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además de los loaders Fabric, Quilt, Forge
+y NeoForge ([loaders](docs/es/app/loaders.md)).
 Todavía no abre el juego: falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.
 
 [English](README.md)
@@ -20,6 +21,7 @@ Todavía no abre el juego: falta el inicio de sesión con Microsoft, que espera 
 | `apps/launcher` | App de escritorio: interfaz React en `src/`, programa Tauri + Rust en `src-tauri/` |
 | `crates/core` | Reglas puras: archivos de Mojang, reglas por sistema, bibliotecas, Java y argumentos de arranque (sin red ni disco) |
 | `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
+| `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
 | `crates/instances` | Instancias en disco: crear, renombrar, duplicar, borrar a la papelera y guardar sus ajustes |
 | `packages/ui` | Tokens de diseño y componentes React compartidos por la web y el launcher |
 | `packages/i18n` | Textos en español e inglés |

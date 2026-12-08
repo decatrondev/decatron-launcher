@@ -35,6 +35,9 @@ pub struct InstanceConfig {
     pub format: u32,
     pub name: String,
     pub version: String,
+    /// Fabric, Quilt, Forge o NeoForge con su versión. Sin loader: Vanilla.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loader: Option<crate::loader::LoaderRef>,
     /// Segundos desde 1970, para ordenar.
     #[serde(default)]
     pub created: u64,
@@ -44,6 +47,16 @@ pub struct InstanceConfig {
 
 fn format_v1() -> u32 {
     1
+}
+
+impl InstanceConfig {
+    /// Carpeta de `versions/` con la que se abre el juego: la del loader o, sin loader, la de Mojang.
+    pub fn profile_id(&self) -> String {
+        match &self.loader {
+            Some(l) => l.profile_id(&self.version),
+            None => self.version.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -347,6 +360,11 @@ mod tests {
         let c: InstanceConfig = serde_json::from_str(r#"{"name":"A","version":"1.21.4"}"#).unwrap();
         assert_eq!(c.format, 1);
         assert_eq!(c.options, InstanceOptions::default());
+        assert_eq!(c.loader, None);
+        assert_eq!(c.profile_id(), "1.21.4");
+        let c: InstanceConfig =
+            serde_json::from_str(r#"{"name":"A","version":"1.21.4","loader":{"kind":"fabric","version":"0.16.10"}}"#).unwrap();
+        assert_eq!(c.profile_id(), "fabric-loader-0.16.10-1.21.4");
         let c: InstanceConfig =
             serde_json::from_str(r#"{"name":"A","version":"1.21.4","options":{"memory":{"mode":"fixed","mb":4096}}}"#).unwrap();
         assert_eq!(c.options.memory, Memory::Fixed { mb: 4096 });
