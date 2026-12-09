@@ -9,7 +9,7 @@ accounts, and series that streamers create from Decatron.
 **Status:** in development. The website (https://launcher.decatron.net) exists, and the app already creates
 instances ([how they work](docs/app/instances.md)) and installs Minecraft versions and their Java from Mojang,
 checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
-NeoForge loaders ([loaders](docs/app/loaders.md)) and mods from Modrinth ([mods](docs/app/mods.md)).
+NeoForge loaders ([loaders](docs/app/loaders.md)) mods from Modrinth ([mods](docs/app/mods.md)), and imports Modrinth modpacks and MultiMC/Prism instances ([import](docs/app/import.md)).
 It does not launch the game yet: Microsoft sign-in is still missing, pending Mojang's approval.
 
 [Español](README.es.md)
@@ -23,6 +23,7 @@ It does not launch the game yet: Microsoft sign-in is still missing, pending Moj
 | `crates/meta` | Downloads from Mojang with fingerprint checks, retries and cancelling; install, repair and remove versions and Java |
 | `crates/loaders` | Loaders: version lists, Fabric and Quilt profiles, and the official Forge and NeoForge installers (run without a window) |
 | `crates/mods` | Mods from Modrinth: search, install with required dependencies, recognize files by fingerprint, update, turn on/off and remove |
+| `crates/import` | Import: Modrinth modpacks (`.mrpack`) and MultiMC/Prism instances, with checked paths, allowed servers and fingerprints |
 | `crates/instances` | Instances on disk: create, rename, duplicate, delete to the trash and store their settings |
 | `packages/ui` | Design tokens and React components shared by the website and the launcher |
 | `packages/i18n` | Spanish and English texts |

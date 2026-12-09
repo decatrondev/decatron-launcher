@@ -16,6 +16,10 @@ una sola vez y las comparten todas las instancias ([versiones y Java](versiones.
 
 Sin conexión solo se pueden elegir versiones ya instaladas.
 
+## Importar
+También puedes traer un modpack de Modrinth o una instancia de MultiMC o Prism con **Importar** (o soltando el archivo
+sobre la ventana): ver [importar](importar.md).
+
 ## Elegir con cuál jugar
 **Elegir** marca la instancia con la que vas a jugar: se muestra en **Inicio** y en el panel de la derecha, y es
 la que abrirá el botón **JUGAR**. La primera instancia que crees queda elegida sola.

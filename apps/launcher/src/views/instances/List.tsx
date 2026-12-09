@@ -11,7 +11,7 @@ import { CreateModal } from './CreateModal'
 /** «Mis instancias»: tarjetas con la versión y su estado; se abre una para ver sus ajustes. */
 export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
   const { t } = useTranslation()
-  const { instances, reload } = useStore()
+  const { instances, reload, setImporting } = useStore()
   const installingOf = useInstalling()
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -32,6 +32,7 @@ export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
     <div className="instances">
       <div className="instances-toolbar">
         <Button variant="primary" onClick={() => setCreating(true)}><PlusIcon /> {t('instances.create')}</Button>
+        <Button onClick={() => setImporting({})}>{t('import.open')}</Button>
       </div>
       {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
       {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
@@ -39,7 +40,7 @@ export function InstanceList({ onOpen }: { onOpen: (id: string) => void }) {
       {instances === null && <Progress label={t('instances.loading')} />}
       {instances?.length === 0 && (
         <EmptyState icon={<CubeIcon size={32} />} title={t('instances.emptyTitle')}
-          action={<Button variant="soft" onClick={() => setCreating(true)}>{t('instances.create')}</Button>}>
+          action={<span className="setting-actions"><Button variant="soft" onClick={() => setCreating(true)}>{t('instances.create')}</Button><Button variant="ghost" onClick={() => setImporting({})}>{t('import.open')}</Button></span>}>
           {t('instances.emptyBody')}
         </EmptyState>
       )}

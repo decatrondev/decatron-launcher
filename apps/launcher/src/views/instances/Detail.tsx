@@ -65,6 +65,16 @@ export function InstanceDetail({ instance, onBack, onExplore }: { instance: Inst
         </div>
       </div>
 
+      {i.pack && (
+        <div className="setting">
+          <span><b>{t('detail.importedFrom')}</b><small>{t(`detail.importedFromSource.${i.pack.source}`)}</small></span>
+          <div className="setting-actions">
+            <b>{i.pack.name}</b>
+            {i.pack.version && <Badge>{t('import.packVersion', { version: i.pack.version })}</Badge>}
+          </div>
+        </div>
+      )}
+
       <div className="setting setting--stack">
         <span><b>{t('detail.folder')}</b><small>{t('detail.folderDesc')}</small></span>
         <code className="setting-path">{i.gameDir}</code>

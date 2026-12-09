@@ -2346,6 +2346,7 @@ name = "launcher-app"
 version = "0.1.0"
 dependencies = [
  "launcher-core",
+ "launcher-import",
  "launcher-instances",
  "launcher-loaders",
  "launcher-meta",
@@ -2371,6 +2372,26 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "launcher-import"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "launcher-core",
+ "launcher-instances",
+ "launcher-loaders",
+ "launcher-meta",
+ "launcher-mods",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha1",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "zip",
 ]
 
 [[package]]

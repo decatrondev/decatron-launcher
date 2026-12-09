@@ -39,6 +39,8 @@ pub struct InstanceView {
     game_dir: String,
     /// La carpeta del juego queda vacía hasta jugar por primera vez (se explica en pantalla).
     game_dir_empty: bool,
+    /// De qué modpack o programa se importó (L6).
+    pack: Option<launcher_core::instance::PackOrigin>,
 }
 
 #[derive(Serialize)]
@@ -82,6 +84,7 @@ fn to_view(s: &AppState, i: Instance) -> InstanceView {
         java_path: c.options.java_path.map(|p| p.to_string_lossy().into_owned()),
         jvm_args: c.options.jvm_args,
         resolution: c.options.resolution,
+        pack: c.pack,
     }
 }
 
@@ -93,7 +96,7 @@ fn select(s: &AppState, id: Option<String>) -> R<()> {
 /// Mientras se copia una instancia no se puede borrar, renombrar ni copiar otra vez.
 fn guard(s: &AppState, id: &str) -> R<()> {
     // También mientras se instalan mods en ella (L4).
-    if s.busy(&format!("instance:{id}")) || s.busy(&format!("mod:{id}")) {
+    if s.busy(&format!("instance:{id}")) || s.busy(&format!("mod:{id}")) || s.busy(&format!("import:{id}")) {
         return Err(err("busy"));
     }
     Ok(())

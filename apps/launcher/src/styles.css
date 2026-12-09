@@ -387,3 +387,30 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
   .mod-card { flex-wrap: wrap; }
   .mod-card-actions { flex-direction: row; width: 100%; justify-content: flex-start; }
 }
+
+/* Importar (L6): elegir origen, vista previa y opcionales */
+.import-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .625rem; }
+.import-source {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.import-source b { display: flex; align-items: center; gap: .375rem; color: var(--strong); }
+.import-source:hover { background: var(--chip); border-color: var(--accent); }
+.import-source:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.import-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.import-facts { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: .25rem; }
+.import-facts li { overflow-wrap: anywhere; }
+.import-optional { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: .375rem; min-width: 0; }
+.import-optional p { margin: 0; }
+.import-optional .ui-check span { overflow-wrap: anywhere; }
+.import-list { margin: 0; padding-left: 1.25rem; }
+.import-list code { overflow-wrap: anywhere; }

@@ -31,6 +31,10 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
         </ol>
       </Card>
       <Card>
+        <h2>{t('guide.importTitle')}</h2>
+        <p className="muted small">{t('guide.importBody')}</p>
+      </Card>
+      <Card>
         <h2>{t('guide.optionsTitle')}</h2>
         <p className="muted small">{t('guide.optionsBody')}</p>
       </Card>
@@ -50,6 +54,7 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
         <Button variant="ghost" onClick={() => openUrl(docs('instances.md', 'instancias.md'))}><BookIcon size={18} /> {t('guide.docsInstances')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('versions.md', 'versiones.md'))}><BookIcon size={18} /> {t('guide.docsVersions')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('loaders.md', 'loaders.md'))}><BookIcon size={18} /> {t('guide.docsLoaders')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('import.md', 'importar.md'))}><BookIcon size={18} /> {t('guide.docsImport')}</Button>
       </div>
     </div>
   )

@@ -54,6 +54,41 @@ export type ModRow = {
   versionId: string | null; versionNumber: string | null; versionType: string | null; fits: boolean | null
 }
 export type ModUpdate = { file: string; versionId: string; versionNumber: string }
+// Importar (L6)
+export type PackOrigin = { source: 'modrinth' | 'mmc'; name: string; version?: string; projectId?: string; versionId?: string }
+export type BlockReason = 'bad_path' | 'host' | 'no_hash'
+export type ImportPreview = {
+  path: string
+  kind: 'mrpack' | 'mmc'
+  name: string
+  packVersion: string | null
+  summary: string | null
+  minecraft: string
+  loader: LoaderView | null
+  /** El loader que pide no se encontró: código traducible (no se puede importar así). */
+  loaderError: string | null
+  loaderWanted: string | null
+  files: number
+  downloadSize: number
+  optional: { path: string; size: number }[]
+  blocked: { path: string; reason: BlockReason }[]
+  unknown: string[]
+  unsupported: string[]
+  dropped: ('memory' | 'jvm_args' | 'java_path')[]
+  copyFiles: number
+  copyBytes: number
+  skipped: number
+  memory: Memory
+  jvmArgs: string
+  resolution: Resolution | null
+  projectId: string | null
+  versionId: string | null
+}
+export type ImportStarted = { task: number; folder: string }
+export type PackVersionRow = {
+  id: string; versionNumber: string; versionType: 'release' | 'beta' | 'alpha'; date: string; gameVersions: string[]; loaders: string[]
+}
+
 /** `name`: la versión que se muestra (en Forge, sin la de Minecraft). */
 export type LoaderView = LoaderRef & { name: string }
 export type LoaderVersion = { id: string; name: string; stable: boolean; recommended: boolean }
@@ -75,6 +110,8 @@ export type Instance = InstanceOptions & {
   selected: boolean
   autoMemoryMb: number | null
   gameDir: string
+  /** De qué modpack o programa se importó. */
+  pack: PackOrigin | null
 }
 
 export type VersionKind = 'release' | 'snapshot' | 'old_beta' | 'old_alpha' | 'other'
@@ -98,7 +135,7 @@ export type JavaNeed = {
 
 export type TaskEvent = {
   id: number
-  kind: 'version' | 'java' | 'loader' | 'mod'
+  kind: 'version' | 'java' | 'loader' | 'mod' | 'import'
   target: string
   state: 'running' | 'done' | 'failed' | 'cancelled'
   phase: 'metadata' | 'files' | 'processing' | 'finishing'
@@ -151,6 +188,12 @@ export const api = {
   setModEnabled: (folder: string, file: string, enabled: boolean) => call<void>('mod_set_enabled', { folder, file, enabled }),
   removeMod: (folder: string, file: string) => call<void>('mod_remove', { folder, file }),
   openModsDir: (folder: string) => call<void>('mods_open_dir', { folder }),
+  inspectImport: (path: string) => call<ImportPreview>('import_inspect', { path }),
+  startImport: (p: ImportPreview, name: string, optional: string[]) =>
+    call<ImportStarted>('import_start', { path: p.path, name, optional, projectId: p.projectId, versionId: p.versionId }),
+  searchPacks: (query: string, sort: ModSort, offset: number) => call<ModSearch>('modpacks_search', { query, sort, offset }),
+  packVersions: (project: string) => call<PackVersionRow[]>('modpack_versions', { project }),
+  fetchPack: (project: string, versionId: string | null) => call<ImportPreview>('modpack_fetch', { project, versionId }),
   selectInstance: (id: string | null) => call<void>('instance_select', { id }),
   renameInstance: (id: string, name: string) => call<Instance>('instance_rename', { id, name }),
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),
@@ -176,11 +219,22 @@ export function onDiscordStatus(cb: (s: DiscordStatus) => void): () => void {
 }
 
 /** Elegir carpeta o archivo con la ventana del sistema. `null` si la persona cancela. */
-export async function pickPath(opts: { directory: boolean; title: string }): Promise<string | null> {
+export async function pickPath(opts: { directory: boolean; title: string; filters?: { name: string; extensions: string[] }[] }): Promise<string | null> {
   if (!inTauri) return null
   const { open } = await import('@tauri-apps/plugin-dialog')
-  const r = await open({ directory: opts.directory, multiple: false, title: opts.title })
+  const r = await open({ directory: opts.directory, multiple: false, title: opts.title, filters: opts.filters })
   return typeof r === 'string' ? r : null
+}
+
+/** Archivos o carpetas soltados sobre la ventana (para importar). */
+export function onFileDrop(cb: (paths: string[]) => void): () => void {
+  if (!inTauri) return () => {}
+  let stop: (() => void) | undefined
+  let alive = true
+  import('@tauri-apps/api/webview').then(({ getCurrentWebview }) =>
+    getCurrentWebview().onDragDropEvent(e => { if (e.payload.type === 'drop') cb(e.payload.paths) }),
+  ).then(u => { if (alive) stop = u; else u() })
+  return () => { alive = false; stop?.() }
 }
 
 /** Abre un enlace en el navegador del sistema. */
@@ -192,12 +246,14 @@ export async function openUrl(url: string) {
 
 // En el navegador, la muestra deja una descarga en curso para ver el panel de descargas.
 function mockTasks(cb: (e: TaskEvent) => void): () => void {
-  if (new URLSearchParams(location.search).get('demo') !== 'downloads') return () => {}
+  const fromMock = (e: Event) => cb((e as CustomEvent<TaskEvent>).detail)
+  window.addEventListener('mock-task', fromMock)
+  if (new URLSearchParams(location.search).get('demo') !== 'downloads') return () => window.removeEventListener('mock-task', fromMock)
   const t = setTimeout(() => {
     cb({ id: 1, kind: 'version', target: '1.21.4', state: 'running', phase: 'files', doneFiles: 2140, totalFiles: 3920, doneBytes: 312_000_000, totalBytes: 701_000_000, error: null })
     cb({ id: 2, kind: 'java', target: 'java-runtime-delta', state: 'failed', phase: 'files', doneFiles: 0, totalFiles: 0, doneBytes: 0, totalBytes: 0, error: 'network' })
     rememberTaskName(3, 'Forge 14.23.5.2859 · Minecraft 1.12.2')
     cb({ id: 3, kind: 'loader', target: 'forge-1.12.2-14.23.5.2859', state: 'running', phase: 'processing', doneFiles: 0, totalFiles: 0, doneBytes: 0, totalBytes: 0, error: null })
   }, 50)
-  return () => clearTimeout(t)
+  return () => { clearTimeout(t); window.removeEventListener('mock-task', fromMock) }
 }

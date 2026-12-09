@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Current status",
-      "note": "The launcher is in testing and can't be downloaded yet. It already creates instances, installs Minecraft versions and their Java, the Fabric, Quilt, Forge and NeoForge loaders, and mods from Modrinth; playing needs Microsoft sign-in, which is pending Mojang's approval.",
+      "note": "The launcher is in testing and cannot be downloaded yet. It already creates instances, installs Minecraft versions and their Java, the Fabric, Quilt, Forge and NeoForge loaders, mods from Modrinth, and imports Modrinth modpacks and MultiMC or Prism instances; to play, Microsoft sign-in is still missing, pending Mojang's approval.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence.",
-        "next": "Next: CurseForge, modpack import, accounts."
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances.",
+        "next": "Next: accounts, CurseForge (once we get access) and updating modpacks."
       }
     },
     "instances": {
@@ -60,6 +60,17 @@
         "s4": "Files you put in the folder by hand show up too, as «Added by hand»."
       }
     },
+    "import": {
+      "title": "Import",
+      "text": "With Import (in Instances, or by dropping the file onto the window) you bring in a Modrinth modpack (.mrpack) or a MultiMC or Prism instance (folder or .zip). A new instance is always created; the original is not touched.",
+      "steps": {
+        "s1": "In Explore → Modpacks you search Modrinth modpacks; each version says which Minecraft and loader it is for. Install downloads the modpack and opens the import window.",
+        "s2": "Before importing you see what it brings: how many files are downloaded or copied, the optional files (unticked; you choose) and warnings if something cannot be brought over.",
+        "s3": "When it finishes, the instance appears in your list and Minecraft with its loader is installed. If it fails or you cancel, nothing is left half done.",
+        "s4": "From MultiMC or Prism the game folder is copied (worlds, mods, settings) and the memory and Java arguments are brought over. Jar mods and another program's Java path are not, and you are told.",
+        "s5": "CurseForge modpacks will come once CurseForge gives us access to its service: without it their mods cannot be downloaded."
+      }
+    },
     "versions": {
       "title": "Installing a version",
       "text": "A version is Minecraft as Mojang publishes it (for example 1.21.4 or 26.3). Installing it puts the game, its libraries, its sounds and languages on your computer.",
@@ -93,7 +104,8 @@
         "mojang": "The game and Java are always downloaded from Mojang's official servers, and each loader from its own (Fabric, Quilt, Forge and NeoForge). The launcher doesn't redistribute them.",
         "hash": "Every file is checked against the fingerprint Mojang publishes. If it arrives different, it's rejected and requested again; if it's still wrong, the install stops and the version isn't marked as installed.",
         "space": "Disk space is checked before starting.",
-        "mods": "Mods are only downloaded from Modrinth's servers and every file is checked against its hash."
+        "mods": "Mods are only downloaded from Modrinth's servers and every file is checked against its hash.",
+        "import": "When importing, a modpack's files are only downloaded from the servers Modrinth allows (cdn.modrinth.com, github.com, raw.githubusercontent.com and gitlab.com), each one is checked with its checksum, and no path can leave the instance folder."
       }
     },
     "offline": {

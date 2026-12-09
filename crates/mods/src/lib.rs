@@ -6,7 +6,7 @@ mod api;
 pub mod index;
 pub mod install;
 
-pub use api::{Hit, Modrinth, Project, SearchPage, Sort};
+pub use api::{url_part, Hit, Modrinth, Project, SearchPage, Sort};
 pub use index::{list, ModRow};
 pub use install::{install, plan, remove_with, set_enabled, update_check, InstallPlan, PlanItem, Update};
 

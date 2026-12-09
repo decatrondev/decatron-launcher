@@ -4,6 +4,7 @@
 pub mod args;
 pub mod assets;
 pub mod forge;
+pub mod import;
 pub mod instance;
 pub mod java;
 pub mod layout;

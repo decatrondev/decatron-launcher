@@ -43,6 +43,27 @@ pub struct InstanceConfig {
     pub created: u64,
     #[serde(default)]
     pub options: InstanceOptions,
+    /// De qué modpack o programa se importó (L6). Sirve para mostrarlo y, más adelante, para actualizar el pack.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pack: Option<PackOrigin>,
+}
+
+/// Origen de una instancia importada.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackOrigin {
+    /// «modrinth» (un `.mrpack`) o «mmc» (MultiMC o Prism).
+    pub source: String,
+    /// Nombre del pack o de la instancia original.
+    pub name: String,
+    /// Versión del pack (la que escribe su autor).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    /// Ids de Modrinth, si se instaló desde Explorar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_id: Option<String>,
 }
 
 fn format_v1() -> u32 {

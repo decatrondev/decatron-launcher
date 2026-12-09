@@ -28,6 +28,9 @@ pub enum Error {
     ModUnavailable,
     #[error("no se pudo mandar a la papelera: {0}")]
     Trash(String),
+    /// Al importar (L6): el código corto ya dice qué pasó (formato, loader, CurseForge…).
+    #[error("no se puede importar: {0}")]
+    Import(&'static str),
 }
 
 impl Error {
@@ -46,6 +49,7 @@ impl Error {
             Error::Processor(_) => "processor_failed",
             Error::ModUnavailable => "mod_unavailable",
             Error::Trash(_) => "trash_failed",
+            Error::Import(code) => code,
         }
     }
 }

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from './api'
+import { api, onFileDrop } from './api'
+import { demoImport } from './mock'
+import { inTauri } from './window'
 import { TasksProvider } from './tasks'
 import { StoreProvider, useStore } from './store'
 import { loaderText } from './loaders'
+import { ImportModal } from './import'
 import { TitleBar } from './shell/TitleBar'
 import { NavRail } from './shell/NavRail'
 import { SidePanel } from './shell/SidePanel'
@@ -23,6 +26,7 @@ export function App() {
     <TasksProvider>
     <StoreProvider>
     <Presence />
+    <Importer onGo={setView} />
     <div className="app">
       <NavRail view={view} onGo={setView} />
       <div className="app-body">
@@ -42,6 +46,18 @@ export function App() {
     </StoreProvider>
     </TasksProvider>
   )
+}
+
+/** Ventana de importar (una sola para toda la app) y archivos soltados sobre la ventana. */
+function Importer({ onGo }: { onGo: (v: View) => void }) {
+  const { importing, setImporting, setFocus } = useStore()
+  useEffect(() => onFileDrop(paths => { if (paths[0]) setImporting({ path: paths[0] }) }), [setImporting])
+  // Solo en la muestra del navegador (capturas).
+  useEffect(() => { const d = inTauri ? null : demoImport(); if (d) setImporting(d) }, [setImporting])
+  if (!importing) return null
+  // Cada pedido nuevo (otro archivo soltado) arma la ventana de cero.
+  return <ImportModal key={JSON.stringify(importing)} request={importing} onClose={() => setImporting(null)}
+    onShow={id => { setImporting(null); setFocus(id); onGo('instances') }} />
 }
 
 /** Presencia en Discord, en el idioma elegido: «En el launcher» y la instancia elegida (nombre, versión y

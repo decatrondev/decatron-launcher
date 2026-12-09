@@ -9,7 +9,8 @@ series que los streamers crean desde Decatron.
 **Estado:** en desarrollo. Existe la web (https://launcher.decatron.net) y la app ya crea instancias
 ([cómo funcionan](docs/es/app/instancias.md)) e instala versiones de Minecraft y su Java desde Mojang, con la huella
 de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además de los loaders Fabric, Quilt, Forge
-y NeoForge ([loaders](docs/es/app/loaders.md)) y mods de Modrinth ([mods](docs/es/app/mods.md)).
+y NeoForge ([loaders](docs/es/app/loaders.md)), mods de Modrinth ([mods](docs/es/app/mods.md)) e importa modpacks de
+Modrinth e instancias de MultiMC/Prism ([importar](docs/es/app/importar.md)).
 Todavía no abre el juego: falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.
 
 [English](README.md)
@@ -23,6 +24,7 @@ Todavía no abre el juego: falta el inicio de sesión con Microsoft, que espera 
 | `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
 | `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
 | `crates/mods` | Mods de Modrinth: buscar, instalar con dependencias obligatorias, reconocer archivos por huella, actualizar, encender/apagar y quitar |
+| `crates/import` | Importar: modpacks de Modrinth (`.mrpack`) e instancias de MultiMC/Prism, con rutas, servidores y huellas revisados |
 | `crates/instances` | Instancias en disco: crear, renombrar, duplicar, borrar a la papelera y guardar sus ajustes |
 | `packages/ui` | Tokens de diseño y componentes React compartidos por la web y el launcher |
 | `packages/i18n` | Textos en español e inglés |

@@ -50,6 +50,7 @@ function DownloadItem({ task, onDismiss }: { task: TaskEvent; onDismiss: () => v
   const { instances } = useStore()
   const name = task.kind === 'version' ? t('tasks.version', { id: task.target })
     : task.kind === 'loader' ? (taskName(task.id) ?? task.target)
+    : task.kind === 'import' ? (taskName(task.id) ?? t('tasks.import', { name: task.target }))
     : task.kind === 'mod' ? t('tasks.mods', { name: instances?.find(i => i.id === task.target)?.name ?? task.target })
     : javaLabel(javaMajor(task.target))
   const bytes = (n: number) => formatBytes(n, i18n.language)

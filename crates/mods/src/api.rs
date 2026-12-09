@@ -104,7 +104,7 @@ impl Modrinth {
         }
     }
 
-    pub(crate) fn download_url(&self, url: &str) -> String {
+    pub fn download_url(&self, url: &str) -> String {
         match &self.file_base {
             Some(b) => url.replacen("https://cdn.modrinth.com", b, 1),
             None => url.to_string(),
@@ -123,6 +123,26 @@ impl Modrinth {
             ("offset", offset.as_str()),
         ]);
         Ok(self.send(req, cancel).await?.unwrap_or(SearchPage { hits: vec![], total_hits: 0, offset: 0 }))
+    }
+
+    /// Modpacks de Modrinth (de cualquier versión y loader: cada uno trae los suyos).
+    pub async fn search_packs(&self, query: &str, sort: Sort, offset: u64, cancel: &CancellationToken) -> Result<SearchPage, Error> {
+        let facets = serde_json::json!([["project_type:modpack"]]).to_string();
+        let offset = offset.to_string();
+        let req = self.client.get(format!("{}/search", self.api)).query(&[
+            ("query", query.trim()),
+            ("facets", facets.as_str()),
+            ("index", sort.as_str()),
+            ("limit", "20"),
+            ("offset", offset.as_str()),
+        ]);
+        Ok(self.send(req, cancel).await?.unwrap_or(SearchPage { hits: vec![], total_hits: 0, offset: 0 }))
+    }
+
+    /// Todas las versiones de un proyecto (para los modpacks, que no se filtran por instancia).
+    pub async fn all_versions(&self, project: &str, cancel: &CancellationToken) -> Result<Vec<MrVersion>, Error> {
+        let req = self.client.get(format!("{}/project/{}/version", self.api, url_part(project)?)).query(&[("include_changelog", "false")]);
+        Ok(self.send(req, cancel).await?.unwrap_or_default())
     }
 
     /// Versiones de un mod que sirven para esa versión de Minecraft y esos loaders (sin notas de cambios).
@@ -179,7 +199,7 @@ impl Modrinth {
 }
 
 /// Un id o slug de Modrinth en la dirección: solo letras, números, «-», «_» y «.».
-fn url_part(s: &str) -> Result<&str, Error> {
+pub fn url_part(s: &str) -> Result<&str, Error> {
     let ok = !s.is_empty() && s.len() <= 64 && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c)) && s != "." && s != "..";
     if ok {
         Ok(s)

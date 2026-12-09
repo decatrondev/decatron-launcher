@@ -1,6 +1,7 @@
 // Instancias y ajustes compartidos por Inicio, Instancias y el panel derecho.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, type Instance } from './api'
+import type { ImportRequest } from './import'
 import { useTasks } from './tasks'
 
 /** ¿Se está instalando lo que usa la instancia (Minecraft o su loader)? */
@@ -20,18 +21,22 @@ type Store = {
   /** Instancia que se abre al entrar a «Instancias» (por ejemplo desde Inicio). */
   focus: string | null
   setFocus: (id: string | null) => void
+  /** Ventana de importar abierta (desde Instancias, Explorar o al soltar un archivo sobre la ventana). */
+  importing: ImportRequest | null
+  setImporting: (r: ImportRequest | null) => void
 }
 
-const Ctx = createContext<Store>({ instances: null, selected: undefined, reload: () => {}, focus: null, setFocus: () => {} })
+const Ctx = createContext<Store>({ instances: null, selected: undefined, reload: () => {}, focus: null, setFocus: () => {}, importing: null, setImporting: () => {} })
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [instances, setInstances] = useState<Instance[] | null>(null)
   const [focus, setFocus] = useState<string | null>(null)
+  const [importing, setImporting] = useState<ImportRequest | null>(null)
   const tasks = useTasks()
   const reload = useCallback(() => { api.instances().then(setInstances).catch(() => setInstances([])) }, [])
   // Al terminar una descarga cambia si la versión de cada instancia está instalada.
   useEffect(reload, [reload, tasks.finished])
-  const value: Store = { instances, selected: instances?.find(i => i.selected), reload, focus, setFocus }
+  const value: Store = { instances, selected: instances?.find(i => i.selected), reload, focus, setFocus, importing, setImporting }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

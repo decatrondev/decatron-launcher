@@ -100,10 +100,29 @@
       "manageBody": "En «Instancias», abre una y baja a «Mods»: puedes apagarlos sin borrarlos, buscar actualizaciones, actualizar todos o quitarlos (van a la papelera). Los mods que pongas a mano en su carpeta también aparecen.",
       "safeTitle": "De dónde salen los mods",
       "safeBody": "Los mods se bajan de los servidores de Modrinth y cada archivo se comprueba con su huella antes de guardarlo. Los íconos también se cargan desde Modrinth.",
-      "docs": "Documentación de mods"
+      "docs": "Documentación de mods",
+      "packsTitle": "Instalar un modpack",
+      "pstep1": "Abre la pestaña «Modpacks» y busca uno.",
+      "pstep2": "Mira su ficha: cada versión dice para qué Minecraft y qué loader es.",
+      "pstep3": "Pulsa Instalar: verás qué trae, qué archivos opcionales puedes elegir y si algo no se puede bajar.",
+      "pstep4": "Pulsa Importar: se crea la instancia y se instala Minecraft con su loader.",
+      "packsStart": "Buscar modpacks",
+      "docsImport": "Documentación de importar"
     },
     "downloads_many": "{{short}} descargas",
-    "results_many": "{{count}} mods para esta instancia"
+    "results_many": "{{count}} mods para esta instancia",
+    "tabPacks": "Modpacks",
+    "packsLead": "Un modpack trae su versión de Minecraft, su loader y todos sus mods. Instalar uno crea una instancia nueva: antes ves qué trae.",
+    "searchPacks": "Buscar modpacks",
+    "noPacksBody": "Prueba con otras palabras.",
+    "fetchingPack": "Bajando…",
+    "installPack": "Instalar esta versión",
+    "packVersions": "Versiones del modpack",
+    "noPackVersions": "Este modpack no tiene versiones que el launcher pueda instalar.",
+    "packHint": "Al instalar se baja el modpack y se muestra qué trae antes de crear la instancia.",
+    "packResults_one": "{{count}} modpack",
+    "packResults_other": "{{count}} modpacks",
+    "packResults_many": "{{count}} modpacks"
   },
   "accounts": {
     "title": "Cuentas",
@@ -206,7 +225,10 @@
     "lstep2": "Para cambiarlo o quitarlo, abre «Ajustes» de la instancia y pulsa «Cambiar loader». Tus mundos se quedan.",
     "lstep3": "Forge y NeoForge tardan un poco más: después de bajar, preparan el juego con su instalador oficial (sin abrir ventanas). Por eso necesitan Java para instalarse.",
     "lstep4": "Los loaders instalados están arriba de «Versiones», para repararlos o quitarlos.",
-    "docsLoaders": "Documentación de loaders"
+    "docsLoaders": "Documentación de loaders",
+    "importTitle": "Importar",
+    "importBody": "Con «Importar» traes un modpack de Modrinth (.mrpack) o una instancia de MultiMC o Prism (carpeta o .zip). También puedes soltar el archivo sobre la ventana. Antes de importar ves qué trae; si algo falla o cancelas, no queda nada a medias.",
+    "docsImport": "Importar"
   },
   "versions": {
     "search": "Buscar versión",
@@ -289,7 +311,8 @@
       "processing": "Preparando el juego con el instalador (puede tardar unos minutos)…"
     },
     "loader": "{{loader}} · Minecraft {{mc}}",
-    "mods": "Mods · {{name}}"
+    "mods": "Mods · {{name}}",
+    "import": "Importar · {{name}}"
   },
   "errors": {
     "network": "No hay conexión con los servidores de Mojang. Revisa tu internet e inténtalo de nuevo.",
@@ -315,7 +338,16 @@
     "java_needed": "Hace falta Java para terminar de instalar el loader. Instálalo (o elige uno en Ajustes) y vuelve a intentarlo.",
     "processor_failed": "Falló un paso del instalador del loader. Inténtalo de nuevo; si sigue fallando, prueba otra versión del loader.",
     "mod_unavailable": "Ese mod no tiene versión para la versión de Minecraft y el loader de esta instancia.",
-    "needs_loader": "Esta instancia no tiene loader: ponle uno para usar mods."
+    "needs_loader": "Esta instancia no tiene loader: ponle uno para usar mods.",
+    "pack_format": "No es un modpack que el launcher entienda (o es de un formato más nuevo).",
+    "pack_no_minecraft": "No dice qué versión de Minecraft usa.",
+    "pack_two_loaders": "Pide más de un loader a la vez, y una instancia solo puede tener uno.",
+    "pack_bad_version": "La versión de Minecraft o del loader que pide no es válida.",
+    "pack_too_big": "Pide demasiados archivos (más de 5000).",
+    "mmc_format": "Es una instancia de MultiMC muy vieja o de un formato desconocido (falta mmc-pack.json). Ábrela una vez en MultiMC o Prism para que la actualicen y vuelve a probar.",
+    "curseforge_needs_key": "Es un modpack de CurseForge. Llegará cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods.",
+    "import_unknown": "No es un modpack ni una instancia que se pueda importar. Elige un .mrpack, un .zip de MultiMC o Prism, o la carpeta de una instancia.",
+    "loader_version_missing": "El loader no publica la versión que pide."
   },
   "discord": {
     "inLauncher": "En el launcher",
@@ -399,7 +431,12 @@
     "loaderWarnBody": "Los mods hechos para un loader no funcionan con otro. Si esta instancia tiene mods, deja de usarlos hasta que pongas los del loader nuevo. Tus mundos y ajustes se quedan.",
     "folderEmpty": "La carpeta está vacía hasta que juegues por primera vez: ahí el juego guarda tus mundos, ajustes y capturas. No es un error.",
     "missingLoaderTitle": "Falta instalar {{loader}} para Minecraft {{version}}",
-    "missingLoaderBody": "Minecraft ya está, pero el loader de esta instancia todavía no se instaló (o se quitó en «Versiones»)."
+    "missingLoaderBody": "Minecraft ya está, pero el loader de esta instancia todavía no se instaló (o se quitó en «Versiones»).",
+    "importedFrom": "Importada de",
+    "importedFromSource": {
+      "modrinth": "Un modpack de Modrinth.",
+      "mmc": "Una instancia de MultiMC o Prism."
+    }
   },
   "loaders": {
     "vanilla": "Vanilla",
@@ -485,5 +522,83 @@
     "missingBody": "El mod necesita {{list}}, que no tiene versión para esta versión de Minecraft y loader. Se puede instalar igual, pero quizás no abra.",
     "conflictTitle": "Puede chocar con un mod que ya tienes",
     "conflictBody": "Según su autor, no funciona junto con {{list}}. Puedes instalarlo igual y apagar uno de los dos si el juego falla."
+  },
+  "import": {
+    "open": "Importar",
+    "title": "Importar",
+    "pickBody": "Trae un modpack de Modrinth o una instancia que ya tengas en MultiMC o Prism Launcher. Se crea una instancia nueva; nada de lo original se toca.",
+    "fileTitle": "Un archivo (.mrpack o .zip)",
+    "fileBody": "Un modpack de Modrinth (.mrpack) o una instancia de MultiMC o Prism exportada como .zip.",
+    "folderTitle": "Una carpeta de MultiMC o Prism",
+    "folderBody": "La carpeta de una instancia (la que tiene instance.cfg). Se copia con sus mundos, mods y ajustes.",
+    "dropHint": "También puedes soltar el archivo o la carpeta sobre la ventana del launcher.",
+    "curseforgeLater": "Los modpacks de CurseForge (.zip con manifest.json) llegarán cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods.",
+    "pickFolder": "Elegir la carpeta de la instancia",
+    "pickFile": "Elegir el modpack o el zip",
+    "filterName": "Modpack o instancia",
+    "reading": "Leyendo el archivo…",
+    "failedTitle": "No se pudo importar",
+    "kind": {
+      "mrpack": "Modpack de Modrinth",
+      "mmc": "Instancia de MultiMC o Prism"
+    },
+    "packVersion": "Versión {{version}}",
+    "nameHint": "Así se verá en tu lista. Puedes cambiarlo después.",
+    "loaderMissingTitle": "No se encontró el loader que pide",
+    "loaderMissingBody": "Pide la versión {{version}} del loader para Minecraft {{mc}}, y ese loader no la publica. No es un error del launcher: el pack o la instancia apuntan a una versión que no existe o se retiró.",
+    "copyNothing": "La carpeta del juego está vacía: se crea la instancia con su versión y su loader.",
+    "memoryFixed": "Memoria propia: {{size}}.",
+    "memoryAuto": "Memoria: la automática de Ajustes.",
+    "args": "Argumentos extra de Java: {{args}}",
+    "thenInstall": "Después se instala Minecraft {{mc}} con {{loader}} (si aún no lo tienes).",
+    "optionalTitle": "Archivos opcionales",
+    "optionalBody": "El pack deja elegirlos. Marca los que quieras; los demás no se bajan.",
+    "blockedBody": "El launcher solo baja archivos de los servidores que permite Modrinth y con su huella para comprobarlos. Estos no cumplen y no se bajan; el resto del pack sí:",
+    "blocked": {
+      "bad_path": "su ruta saldría de la carpeta de la instancia",
+      "host": "viene de otro sitio",
+      "no_hash": "le falta su huella"
+    },
+    "unknownTitle": "Pide programas que el launcher no conoce",
+    "unknownBody": "Además de Minecraft y el loader, el pack pide: {{list}}. Se importa igual, pero puede que no funcione completo.",
+    "unsupportedTitle": "Tiene cambios que no se pueden traer",
+    "unsupportedBody": "La instancia usa piezas propias de MultiMC o Prism (por ejemplo jar mods o LiteLoader): {{list}}. Se importa sin ellas; los mundos, mods y ajustes sí se copian, pero puede que no arranque igual.",
+    "droppedTitle": "Ajustes que no se traen",
+    "dropped": {
+      "memory": "La memoria que tenía no es válida: se usa la automática.",
+      "jvm_args": "Los argumentos extra de Java tenían comillas sin cerrar: no se traen.",
+      "java_path": "Usaba un Java de otro programa: aquí se usa el Java automático (puedes elegir uno en los ajustes de la instancia)."
+    },
+    "skippedBody": "Tienen rutas que saldrían de la carpeta de la instancia o son enlaces. Por seguridad no se copian.",
+    "originalUntouched": "La instancia original queda igual en MultiMC o Prism: solo se copia.",
+    "confirm": "Importar",
+    "cancelRun": "Cancelar",
+    "close": "Cerrar",
+    "show": "Ver instancia",
+    "running": "Armando «{{name}}»…",
+    "runningHint": "El avance también se ve en Descargas. Si cancelas, no queda nada a medias.",
+    "doneTitle": "«{{name}}» está lista",
+    "doneBody": "Se está instalando Minecraft {{mc}} con {{loader}}: mira el avance en Descargas. Después podrás jugar desde Inicio.",
+    "downloads_one": "Se baja {{count}} archivo ({{size}}).",
+    "downloads_other": "Se bajan {{count}} archivos ({{size}}).",
+    "downloads_many": "Se bajan {{count}} archivos ({{size}}).",
+    "copyPack_one": "Se copia {{count}} archivo de ajustes del pack ({{size}}).",
+    "copyPack_other": "Se copian {{count}} archivos de ajustes del pack ({{size}}).",
+    "copyPack_many": "Se copian {{count}} archivos de ajustes del pack ({{size}}).",
+    "copyGame_one": "Se copia {{count}} archivo de la carpeta del juego ({{size}}): mundos, mods y ajustes.",
+    "copyGame_other": "Se copian {{count}} archivos de la carpeta del juego ({{size}}): mundos, mods y ajustes.",
+    "copyGame_many": "Se copian {{count}} archivos de la carpeta del juego ({{size}}): mundos, mods y ajustes.",
+    "blockedTitle_one": "{{count}} archivo no se bajará",
+    "blockedTitle_other": "{{count}} archivos no se bajarán",
+    "blockedTitle_many": "{{count}} archivos no se bajarán",
+    "andMore_one": "y {{count}} más",
+    "andMore_other": "y {{count}} más",
+    "andMore_many": "y {{count}} más",
+    "skippedTitle_one": "{{count}} archivo no se copia",
+    "skippedTitle_other": "{{count}} archivos no se copian",
+    "skippedTitle_many": "{{count}} archivos no se copian",
+    "doneBlocked_one": "{{count}} archivo del pack no se bajó (venía de un sitio no permitido o sin huella).",
+    "doneBlocked_other": "{{count}} archivos del pack no se bajaron (venían de un sitio no permitido o sin huella).",
+    "doneBlocked_many": "{{count}} archivos del pack no se bajaron (venían de un sitio no permitido o sin huella)."
   }
 }

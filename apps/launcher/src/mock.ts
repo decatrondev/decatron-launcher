@@ -1,7 +1,8 @@
 // Datos de muestra SOLO para ver la interfaz en el navegador (capturas). La app real nunca los usa.
 // ?demo=offline muestra el aviso sin conexión; ?demo=downloads, descargas en curso; ?demo=empty, sin instancias;
-// ?demo=fresh, la instancia elegida con la carpeta del juego vacía.
-import type { Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
+// ?demo=fresh, la instancia elegida con la carpeta del juego vacía; ?demo=import / ?demo=import-mmc, la vista previa
+// de importar (con &blocked, un archivo de un servidor no permitido).
+import type { ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -22,7 +23,7 @@ const base = '/home/jugador/.local/share/net.decatron.launcher/instances'
 const make = (id: string, name: string, version: string, extra: Partial<Instance> = {}): Instance => ({
   id, name, version, versionInstalled: true, created: 0, selected: false, autoMemoryMb: 4096,
   loader: null, loaderInstalled: true, profileId: version, gameDirEmpty: false,
-  gameDir: `${base}/${id}/minecraft`, memory: { mode: 'auto' }, javaPath: null, jvmArgs: '', resolution: null, ...extra,
+  gameDir: `${base}/${id}/minecraft`, memory: { mode: 'auto' }, javaPath: null, jvmArgs: '', resolution: null, pack: null, ...extra,
 })
 let instances: Instance[] = demo() === 'empty' ? [] : [
   make('serie-de-invierno', 'Serie de invierno', '26.3', {
@@ -31,6 +32,7 @@ let instances: Instance[] = demo() === 'empty' ? [] : [
   make('creativo-con-amigos', 'Creativo con amigos', '1.20.1', {
     memory: { mode: 'fixed', mb: 6144 }, resolution: { width: 1600, height: 900 },
     loader: { kind: 'neoforge', version: '1.20.1-47.1.106', name: '47.1.106' }, profileId: 'neoforge-1.20.1-47.1.106',
+    pack: { source: 'modrinth', name: 'Aventura en grupo', version: '3.4.0' },
   }),
   make('clasico-con-mods', 'Clásico con mods', '1.12.2', {
     loader: { kind: 'forge', version: '1.12.2-14.23.5.2859', name: '14.23.5.2859' }, profileId: 'forge-1.12.2-14.23.5.2859', loaderInstalled: false, gameDirEmpty: true,
@@ -107,6 +109,34 @@ const instanceMods: Record<string, ModRow[]> = {
   ],
 }
 
+// Modpacks de ejemplo (nombres inventados).
+const packHits: ModHit[] = [
+  hit('aventura', 'Aventura en grupo', 'serie-norte', 3_400_000, 'Más de cien mods de exploración y jefes pensados para jugar con amigos en un servidor.', ['adventure', 'multiplayer']),
+  hit('ligero', 'Ligero y fluido', 'equipo-luz', 12_800_000, 'Solo mods de rendimiento: el juego de siempre, pero más rápido en equipos modestos.', ['optimization', 'lightweight']),
+  hit('tecnico', 'Fábricas y máquinas', 'ingenieria-mc', 1_900_000, 'Automatiza todo con máquinas, cables y cintas. Para partidas largas.', ['technology']),
+]
+const preview = (from: 'mrpack' | 'mmc'): ImportPreview => from === 'mrpack' ? {
+  path: '/home/jugador/Descargas/Aventura en grupo 3.4.0.mrpack', kind: 'mrpack', name: 'Aventura en grupo', packVersion: '3.4.0',
+  summary: 'Más de cien mods de exploración y jefes pensados para jugar con amigos.', minecraft: '1.20.1',
+  loader: { kind: 'fabric', version: '0.16.10', name: '0.16.10' }, loaderError: null, loaderWanted: '0.16.10',
+  files: 112, downloadSize: 286_000_000,
+  optional: [{ path: 'mods/minimapa-3.2.jar', size: 820_000 }, { path: 'shaderpacks/sombras-suaves.zip', size: 4_100_000 }],
+  blocked: new URLSearchParams(location.search).has('blocked') ? [{ path: 'mods/extra-privado.jar', reason: 'host' }] : [], unknown: [], unsupported: [], dropped: [],
+  copyFiles: 214, copyBytes: 3_900_000, skipped: 0, memory: { mode: 'auto' }, jvmArgs: '', resolution: null, projectId: null, versionId: null,
+} : {
+  path: '/home/jugador/.local/share/PrismLauncher/instances/Serie vieja', kind: 'mmc', name: 'Serie vieja', packVersion: null, summary: null,
+  minecraft: '1.12.2', loader: { kind: 'forge', version: '1.12.2-14.23.5.2859', name: '14.23.5.2859' }, loaderError: null, loaderWanted: '14.23.5.2859',
+  files: 0, downloadSize: 0, optional: [], blocked: [], unknown: [], unsupported: ['custom.jarmod.6f2a'], dropped: ['java_path'],
+  copyFiles: 3_812, copyBytes: 1_240_000_000, skipped: 0, memory: { mode: 'fixed', mb: 6144 }, jvmArgs: '-XX:+UseG1GC', resolution: null, projectId: null, versionId: null,
+}
+
+/** En la muestra, ?demo=import o ?demo=import-mmc abren la ventana de importar con su vista previa. */
+export function demoImport(): { path: string } | null {
+  if (demo() === 'import') return { path: '/home/jugador/Descargas/Aventura en grupo 3.4.0.mrpack' }
+  if (demo() === 'import-mmc') return { path: '/home/jugador/.local/share/PrismLauncher/instances/Serie vieja' }
+  return null
+}
+
 export async function mock<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const r = (v: unknown) => v as T
   switch (cmd) {
@@ -143,6 +173,22 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       return r(plan)
     }
     case 'mod_install': return r(1)
+    case 'modpacks_search': {
+      const q = String(args?.query ?? '').toLowerCase()
+      const list = packHits.filter(h => !q || h.title.toLowerCase().includes(q))
+      return r({ hits: list, total_hits: list.length, offset: 0 })
+    }
+    case 'modpack_versions': return r([
+      { id: 'p3', versionNumber: '3.5.0-beta', versionType: 'beta', date: '2026-11-30T00:00:00Z', gameVersions: ['1.21.4'], loaders: ['fabric'] },
+      { id: 'p2', versionNumber: '3.4.0', versionType: 'release', date: '2026-11-10T00:00:00Z', gameVersions: ['1.20.1'], loaders: ['fabric'] },
+      { id: 'p1', versionNumber: '3.3.2', versionType: 'release', date: '2026-08-21T00:00:00Z', gameVersions: ['1.20.1'], loaders: ['fabric'] },
+    ])
+    case 'modpack_fetch': return r({ ...preview('mrpack'), projectId: String(args?.project), versionId: 'p2' })
+    case 'import_inspect': return r(preview(String(args?.path).endsWith('.mrpack') ? 'mrpack' : 'mmc'))
+    case 'import_start':
+      // La muestra deja la importación en curso para ver el avance.
+      window.dispatchEvent(new CustomEvent('mock-task', { detail: { id: 7, kind: 'import', target: 'importada', state: 'running', phase: 'files', doneFiles: 41, totalFiles: 112, doneBytes: 98_000_000, totalBytes: 286_000_000, error: null } }))
+      return r({ task: 7, folder: 'importada' })
     case 'mods_list': return r(instanceMods[String(args?.folder)] ?? [])
     case 'mods_updates': return r([{ file: 'rendimiento-0.6.13.jar', versionId: 'r2', versionNumber: '0.6.14' }])
     case 'mod_set_enabled': {

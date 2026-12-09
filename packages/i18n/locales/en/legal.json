@@ -1,5 +1,5 @@
 {
-  "updated": "Last updated: December 7, 2026",
+  "updated": "Last updated: December 8, 2026",
   "back": "Back to home",
   "privacy": {
     "title": "Privacy",
@@ -31,7 +31,7 @@
         "title": "Third-party services",
         "items": {
           "microsoft": "Microsoft and Mojang: sign-in and game download, under their own privacy policies.",
-          "mods": "Modrinth and CurseForge: mods and modpacks are downloaded directly from them.",
+          "mods": "Modrinth and CurseForge: mods and modpacks are downloaded directly from them. Some Modrinth modpacks download files from GitHub or GitLab, which their format allows.",
           "cloudflare": "Cloudflare: the network this website's traffic goes through."
         }
       },

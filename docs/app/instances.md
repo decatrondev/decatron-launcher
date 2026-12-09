@@ -16,6 +16,10 @@ by every instance ([versions and Java](versions.md)). To use mods, an instance c
 
 Offline you can only choose versions that are already installed.
 
+## Import
+You can also bring in a Modrinth modpack or a MultiMC or Prism instance with **Import** (or by dropping the file onto
+the window): see [import](import.md).
+
 ## Choose which one to play
 **Select** marks the instance you are going to play: it shows on **Home** and in the right panel, and it is the one
 the **PLAY** button will open. The first instance you create is selected automatically.

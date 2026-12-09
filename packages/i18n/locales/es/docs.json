@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, los loaders Fabric, Quilt, Forge y NeoForge, y mods de Modrinth; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, los loaders Fabric, Quilt, Forge y NeoForge, mods de Modrinth, e importa modpacks de Modrinth e instancias de MultiMC o Prism; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord.",
-        "next": "Lo próximo: CurseForge, importar modpacks, cuentas."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism.",
+        "next": "Lo próximo: cuentas, CurseForge (cuando nos den acceso) y actualizar modpacks."
       }
     },
     "instances": {
@@ -60,6 +60,17 @@
         "s4": "Los archivos que pongas a mano en la carpeta también aparecen, como «Agregado a mano»."
       }
     },
+    "import": {
+      "title": "Importar",
+      "text": "Con Importar (en Instancias, o soltando el archivo sobre la ventana) traes un modpack de Modrinth (.mrpack) o una instancia de MultiMC o Prism (carpeta o .zip). Siempre se crea una instancia nueva; lo original no se toca.",
+      "steps": {
+        "s1": "En Explorar → Modpacks buscas modpacks de Modrinth; cada versión dice para qué Minecraft y qué loader es. Instalar baja el modpack y abre la ventana de importar.",
+        "s2": "Antes de importar ves qué trae: cuántos archivos se bajan o se copian, los archivos opcionales (desmarcados; eliges cuáles) y avisos si algo no se puede traer.",
+        "s3": "Al terminar, la instancia aparece en tu lista y se instala Minecraft con su loader. Si falla o cancelas, no queda nada a medias.",
+        "s4": "De MultiMC o Prism se copia la carpeta del juego (mundos, mods, ajustes) y se traen la memoria y los argumentos de Java. Los jar mods y la ruta de Java de otro programa no se traen, y se avisa.",
+        "s5": "Los modpacks de CurseForge llegarán cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods."
+      }
+    },
     "versions": {
       "title": "Instalar una versión",
       "text": "Una versión es Minecraft tal como lo publica Mojang (por ejemplo 1.21.4 o 26.3). Instalarla deja en tu equipo el juego, sus bibliotecas, sus sonidos e idiomas.",
@@ -93,7 +104,8 @@
         "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang, y cada loader de los suyos (Fabric, Quilt, Forge y NeoForge). El launcher no los redistribuye.",
         "hash": "Cada archivo se comprueba con la huella que publica Mojang. Si llega distinto, se rechaza y se vuelve a pedir; si sigue mal, la instalación se detiene y la versión no queda como instalada.",
         "space": "Antes de empezar se comprueba que haya espacio en el disco.",
-        "mods": "Los mods se bajan solo de los servidores de Modrinth y cada archivo se comprueba con su huella."
+        "mods": "Los mods se bajan solo de los servidores de Modrinth y cada archivo se comprueba con su huella.",
+        "import": "Al importar, los archivos de un modpack solo se bajan de los servidores que permite Modrinth (cdn.modrinth.com, github.com, raw.githubusercontent.com y gitlab.com), cada uno se comprueba con su huella, y ninguna ruta puede salir de la carpeta de la instancia."
       }
     },
     "offline": {

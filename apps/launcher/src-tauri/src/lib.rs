@@ -1,9 +1,10 @@
 //! App de escritorio. Ventana propia sin marco del sistema (la barra de título la dibuja la interfaz),
-//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2), loaders (L3) y presencia en Discord.
+//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2), loaders (L3), mods (L4), importar (L6) y presencia en Discord.
 
 mod brand;
 mod commands;
 mod discord;
+mod import;
 mod instances;
 mod javaprobe;
 mod loaders;
@@ -41,6 +42,12 @@ pub fn run() {
                     let _ = handle.emit("discord-status", st);
                 },
             );
+            // Al abrir no hay tareas: se borra lo que quedó a medio importar o copiar y los modpacks bajados.
+            {
+                let l = launcher_core::layout::Layout::new(settings.data_dir.clone().unwrap_or_else(|| default_data_dir.clone()));
+                launcher_instances::clean_staging(&l);
+                launcher_import::clean_imports(&l);
+            }
             let version = app.package_info().version.to_string();
             app.manage(AppState {
                 settings: Mutex::new(settings),
@@ -102,6 +109,11 @@ pub fn run() {
             mods::mod_set_enabled,
             mods::mod_remove,
             mods::mods_open_dir,
+            import::import_inspect,
+            import::import_start,
+            import::modpacks_search,
+            import::modpack_versions,
+            import::modpack_fetch,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");

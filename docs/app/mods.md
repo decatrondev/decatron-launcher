@@ -2,6 +2,8 @@
 
 [Español](../es/app/mods.md)
 
+Whole modpacks (Explore → Modpacks) are installed as a new instance: see [import](import.md).
+
 The launcher searches and installs mods from [Modrinth](https://modrinth.com). A mod only works with a **loader**
 (see [loaders](loaders.md)): a Vanilla instance can't use mods, and the app says so.
 

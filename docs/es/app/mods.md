@@ -2,6 +2,8 @@
 
 [English](../../app/mods.md)
 
+Los modpacks completos (Explorar → Modpacks) se instalan como una instancia nueva: ver [importar](importar.md).
+
 El launcher busca e instala mods de [Modrinth](https://modrinth.com). Un mod solo funciona con un **loader**
 (ver [loaders](loaders.md)): una instancia Vanilla no puede usar mods, y la app lo dice.
 

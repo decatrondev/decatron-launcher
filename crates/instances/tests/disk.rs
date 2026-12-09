@@ -153,3 +153,40 @@ fn real_trash() {
     assert!(!l.instance_dir(&a.folder).exists());
     assert!(inst::list(&l).is_empty());
 }
+
+#[test]
+fn staged_import_appears_only_when_committed() {
+    let (_d, l) = layout();
+    let s = inst::stage(&l, "Mi pack").unwrap();
+    assert_eq!(s.folder, "mi-pack");
+    std::fs::write(s.game_dir(&l).join("options.txt"), "x").unwrap();
+    // Mientras se arma no es una instancia, pero su carpeta queda reservada.
+    assert!(inst::list(&l).is_empty());
+    assert_eq!(inst::stage(&l, "Mi pack").unwrap().folder, "mi-pack-2");
+    let origin = launcher_core::instance::PackOrigin { source: "modrinth".into(), name: "Mi pack".into(), version: Some("1.0".into()), project_id: None, version_id: None };
+    let fixed = InstanceOptions { memory: Memory::Fixed { mb: 4096 }, ..Default::default() };
+    let i = inst::commit(&l, &s, "1.20.1", Some(LoaderRef { kind: LoaderKind::Fabric, version: "0.16.10".into() }), fixed.clone(), Some(origin.clone()), 5).unwrap();
+    assert_eq!(inst::load(&l, "mi-pack").unwrap(), i);
+    assert_eq!(i.config.pack, Some(origin));
+    assert_eq!(i.config.options, fixed);
+    assert!(l.instance_game_dir("mi-pack").join("options.txt").is_file());
+    assert!(!s.dir(&l).exists());
+}
+
+#[test]
+fn aborted_and_leftover_staging_is_removed() {
+    let (_d, l) = layout();
+    let a = inst::stage(&l, "Uno").unwrap();
+    inst::abort(&l, &a);
+    assert!(!a.dir(&l).exists());
+    let b = inst::stage(&l, "Dos").unwrap();
+    let keep = inst::create(&l, "Tres", "1.21.4", None, 1).unwrap();
+    inst::clean_staging(&l);
+    assert!(!b.dir(&l).exists());
+    assert_eq!(inst::list(&l).len(), 1);
+    assert!(l.instance_dir(&keep.folder).is_dir());
+    // Una versión inválida no deja la instancia a medias: la carpeta temporal sigue para borrarla.
+    let c = inst::stage(&l, "Cuatro").unwrap();
+    assert!(matches!(inst::commit(&l, &c, "../x", None, InstanceOptions::default(), None, 1), Err(Error::BadVersion)));
+    assert!(inst::load(&l, &c.folder).is_err());
+}

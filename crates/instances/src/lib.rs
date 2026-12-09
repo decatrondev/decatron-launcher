@@ -8,7 +8,7 @@
 //!
 //! Las versiones del juego, las bibliotecas y Java se comparten entre instancias (carpeta de datos).
 
-use launcher_core::instance::{clean_name, folder_name, valid_folder, InstanceConfig, InstanceOptions, OptionsError};
+use launcher_core::instance::{clean_name, folder_name, valid_folder, InstanceConfig, InstanceOptions, OptionsError, PackOrigin};
 use launcher_core::loader::LoaderRef;
 use launcher_core::layout::{valid_id, Layout};
 use std::collections::BTreeSet;
@@ -85,11 +85,76 @@ pub fn load(l: &Layout, folder: &str) -> Result<Instance, Error> {
     Ok(Instance { folder: folder.to_string(), config })
 }
 
-/// Carpetas que ya existen (también las que no son instancias), para no chocar con ninguna.
+/// Prefijo de las carpetas a medio armar (copias e importaciones). No son instancias: `list` las salta.
+const STAGING: [&str; 2] = [".copiando-", ".importando-"];
+
+/// Carpetas que ya existen (también las que no son instancias y las que se están armando), para no
+/// chocar con ninguna.
 fn taken(l: &Layout) -> BTreeSet<String> {
-    std::fs::read_dir(l.instances_dir())
+    let names: BTreeSet<String> = std::fs::read_dir(l.instances_dir())
         .map(|d| d.filter_map(|e| e.ok()).filter_map(|e| e.file_name().into_string().ok()).collect())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    let staged: Vec<String> = names.iter().filter_map(|n| STAGING.iter().find_map(|p| n.strip_prefix(p)).map(str::to_string)).collect();
+    names.into_iter().chain(staged).collect()
+}
+
+/// Una instancia que se está importando: se arma en una carpeta aparte y aparece recién al terminar.
+pub struct Staged {
+    pub folder: String,
+    pub name: String,
+}
+
+impl Staged {
+    pub fn dir(&self, l: &Layout) -> std::path::PathBuf {
+        l.instances_dir().join(format!("{}{}", STAGING[1], self.folder))
+    }
+
+    /// La carpeta del juego dentro de la que se arma.
+    pub fn game_dir(&self, l: &Layout) -> std::path::PathBuf {
+        self.dir(l).join(l.instance_game_dir(&self.folder).file_name().expect("carpeta del juego"))
+    }
+}
+
+/// Reserva la carpeta de una instancia que se va a importar y crea su carpeta temporal.
+pub fn stage(l: &Layout, name: &str) -> Result<Staged, Error> {
+    let name = clean_name(name).ok_or(Error::BadName)?;
+    std::fs::create_dir_all(l.instances_dir())?;
+    let folder = folder_name(&name, &taken(l));
+    let s = Staged { folder, name };
+    std::fs::create_dir(s.dir(l))?;
+    std::fs::create_dir_all(s.game_dir(l))?;
+    Ok(s)
+}
+
+/// Termina la importación: guarda la configuración y le pone su nombre final a la carpeta.
+pub fn commit(l: &Layout, s: &Staged, version: &str, loader: Option<LoaderRef>, options: InstanceOptions, pack: Option<PackOrigin>, now: u64) -> Result<Instance, Error> {
+    if !valid_id(version) {
+        return Err(Error::BadVersion);
+    }
+    check_loader(version, loader.as_ref())?;
+    options.validate().map_err(Error::BadOptions)?;
+    let config = InstanceConfig { format: 1, name: s.name.clone(), version: version.to_string(), loader, created: now, options, pack };
+    let dir = s.dir(l);
+    let path = dir.join(l.instance_config(&s.folder).file_name().expect("instance.json"));
+    std::fs::write(&path, serde_json::to_vec_pretty(&config).map_err(|e| Error::BadData(e.to_string()))?)?;
+    std::fs::rename(&dir, l.instance_dir(&s.folder))?;
+    Ok(Instance { folder: s.folder.clone(), config })
+}
+
+/// Borra la carpeta temporal de una importación que falló o se canceló (no tiene nada de la persona).
+pub fn abort(l: &Layout, s: &Staged) {
+    let _ = std::fs::remove_dir_all(s.dir(l));
+}
+
+/// Al abrir la app no hay tareas: lo que quedó a medio armar (la app se cerró a la fuerza) se borra.
+pub fn clean_staging(l: &Layout) {
+    let Ok(dir) = std::fs::read_dir(l.instances_dir()) else { return };
+    for e in dir.filter_map(|e| e.ok()) {
+        let is_staging = e.file_name().to_str().is_some_and(|n| STAGING.iter().any(|p| n.starts_with(p)));
+        if is_staging && e.file_type().is_ok_and(|t| t.is_dir()) {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
 }
 
 fn save(l: &Layout, folder: &str, c: &InstanceConfig) -> Result<(), Error> {
@@ -116,7 +181,7 @@ pub fn create(l: &Layout, name: &str, version: &str, loader: Option<LoaderRef>, 
     check_loader(version, loader.as_ref())?;
     std::fs::create_dir_all(l.instances_dir())?;
     let folder = folder_name(&name, &taken(l));
-    let config = InstanceConfig { format: 1, name, version: version.to_string(), loader, created: now, options: InstanceOptions::default() };
+    let config = InstanceConfig { format: 1, name, version: version.to_string(), loader, created: now, options: InstanceOptions::default(), pack: None };
     std::fs::create_dir(l.instance_dir(&folder))?;
     let made = std::fs::create_dir_all(l.instance_game_dir(&folder)).map_err(Error::from).and_then(|_| save(l, &folder, &config));
     if let Err(e) = made {
@@ -164,7 +229,7 @@ pub fn duplicate(l: &Layout, folder: &str, new_name: &str, now: u64) -> Result<I
     let name = clean_name(new_name).ok_or(Error::BadName)?;
     let src = load(l, folder)?;
     let new_folder = folder_name(&name, &taken(l));
-    let tmp = l.instances_dir().join(format!(".copiando-{new_folder}"));
+    let tmp = l.instances_dir().join(format!("{}{new_folder}", STAGING[0]));
     if tmp.exists() {
         std::fs::remove_dir_all(&tmp)?;
     }
