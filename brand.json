@@ -2,6 +2,7 @@
   "name": "Decatron Launcher",
   "slug": "decatron-launcher",
   "domain": "launcher.decatron.net",
+  "downloads": "https://launcher.decatron.net/descargas",
   "repo": "https://github.com/decatrondev/decatron-launcher",
   "contact": "support@decatron.net",
   "org": "Decatron",

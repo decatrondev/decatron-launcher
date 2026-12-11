@@ -828,5 +828,48 @@
       "title": "Couldn't open the game",
       "body": "Try repairing the version in Instances → Versions. If it stays the same, check the chosen Java."
     }
+  },
+  "update": {
+    "title": "There's a new version: {{version}}",
+    "body": "You have {{current}}. It's already downloaded: the launcher closes and opens again in a few seconds.",
+    "forcedBody": "The version you have ({{current}}) can't be used anymore. The new one is already downloaded: the launcher closes and opens again in a few seconds.",
+    "whatsNew": "What's new",
+    "safe": "Your instances, worlds and accounts are not touched. If the new version doesn't open, the one you have comes back on its own.",
+    "now": "Update now",
+    "later": "Later",
+    "applyingTitle": "Updating",
+    "applyingBody": "The launcher will close and open on its own.",
+    "setting": "Updates",
+    "current": "You have version {{version}}.",
+    "disabled": "This copy wasn't set up by the installer, so it doesn't update itself. It's not an error.",
+    "channel": "Update channel",
+    "channelStable": "Stable",
+    "channelTest": "Testing",
+    "channelStableNote": "Finished versions only.",
+    "channelTestNote": "New versions before anyone else; they may have bugs.",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "downloading": "Downloading the new version",
+    "downloadingVersion": "Downloading version {{version}}: {{percent}}%",
+    "ready": "Version {{version}} is ready to install.",
+    "upToDate": "You have the latest version. Checked: {{when}}.",
+    "notYet": "Not checked yet. It checks on its own when opening and every 6 hours.",
+    "blocked": {
+      "playing": "Close the game to update.",
+      "busy": "Wait for downloads to finish to update."
+    },
+    "pausedTitle": "Version {{version}} didn't open on your computer",
+    "pausedBody": "We went back to the previous one. It will be tried again in 24 hours; you can keep playing.",
+    "errorTitle": "Couldn't update",
+    "errors": {
+      "network": "Can't reach the download server. It retries on its own.",
+      "no_releases": "There are no versions published on this channel yet. It's not an error.",
+      "server": "The download server is having problems. It retries on its own.",
+      "untrusted": "The published version didn't pass the security check, so it wasn't installed. Your launcher stays the same.",
+      "bad_download": "The download arrived damaged and was discarded. It retries on its own.",
+      "disk": "Check that there is free disk space.",
+      "apply_failed": "The program couldn't be replaced. Your launcher stays the same; check for updates to try again.",
+      "check_failed": "Something failed while checking. It retries on its own."
+    }
   }
 }

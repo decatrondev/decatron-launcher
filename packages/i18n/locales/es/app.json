@@ -828,5 +828,48 @@
       "title": "No se pudo abrir el juego",
       "body": "Prueba a reparar la versión en Instancias → Versiones. Si sigue igual, revisa el Java elegido."
     }
+  },
+  "update": {
+    "title": "Hay una versión nueva: {{version}}",
+    "body": "Tienes la {{current}}. Ya está descargada: el launcher se cierra y vuelve a abrirse en unos segundos.",
+    "forcedBody": "La versión que tienes ({{current}}) ya no se puede usar. La nueva ya está descargada: el launcher se cierra y vuelve a abrirse en unos segundos.",
+    "whatsNew": "Qué cambia",
+    "safe": "Tus instancias, mundos y cuentas no se tocan. Si la versión nueva no abre, vuelve sola la que tienes.",
+    "now": "Actualizar ahora",
+    "later": "Después",
+    "applyingTitle": "Actualizando",
+    "applyingBody": "El launcher se va a cerrar y abrir solo.",
+    "setting": "Actualizaciones",
+    "current": "Tienes la versión {{version}}.",
+    "disabled": "Esta copia no se puso con el instalador, así que no se actualiza sola. No es un error.",
+    "channel": "Canal de actualizaciones",
+    "channelStable": "Estable",
+    "channelTest": "Pruebas",
+    "channelStableNote": "Solo versiones terminadas.",
+    "channelTestNote": "Versiones nuevas antes que nadie; pueden tener errores.",
+    "check": "Buscar actualizaciones",
+    "checking": "Buscando…",
+    "downloading": "Descargando la versión nueva",
+    "downloadingVersion": "Descargando la versión {{version}}: {{percent}} %",
+    "ready": "La versión {{version}} está lista para instalar.",
+    "upToDate": "Tienes la última versión. Revisado: {{when}}.",
+    "notYet": "Todavía no se revisó. Se revisa solo al abrir y cada 6 horas.",
+    "blocked": {
+      "playing": "Cierra el juego para poder actualizar.",
+      "busy": "Espera a que terminen las descargas para actualizar."
+    },
+    "pausedTitle": "La versión {{version}} no abrió en tu equipo",
+    "pausedBody": "Volvimos a la anterior. Se probará de nuevo en 24 horas; puedes seguir jugando.",
+    "errorTitle": "No se pudo actualizar",
+    "errors": {
+      "network": "No hay conexión con el servidor de descargas. Se reintenta solo.",
+      "no_releases": "Todavía no hay versiones publicadas en este canal. No es un error.",
+      "server": "El servidor de descargas tiene problemas. Se reintenta solo.",
+      "untrusted": "La versión publicada no pasó la comprobación de seguridad, así que no se instaló. Tu launcher sigue igual.",
+      "bad_download": "La descarga llegó dañada y se descartó. Se reintenta sola.",
+      "disk": "Revisa que haya espacio en el disco.",
+      "apply_failed": "No se pudo reemplazar el programa. Tu launcher sigue igual; busca actualizaciones para reintentar.",
+      "check_failed": "Algo falló al buscar. Se reintenta solo."
+    }
   }
 }

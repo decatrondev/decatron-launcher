@@ -11,7 +11,7 @@ instances ([how they work](docs/app/instances.md)) and installs Minecraft versio
 checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
 NeoForge loaders ([loaders](docs/app/loaders.md)), mods from Modrinth ([mods](docs/app/mods.md)), and imports Modrinth modpacks and MultiMC/Prism instances ([import](docs/app/import.md)).
 It also launches the game ([playing](docs/app/playing.md)) with one or more Microsoft accounts ([accounts](docs/app/accounts.md)).
-There is no download yet: the installer is next.
+[Updates](docs/app/updates.md) are done. There is no download yet: the installer is next.
 
 [Español](README.es.md)
 
@@ -25,6 +25,8 @@ There is no download yet: the installer is next.
 | `crates/loaders` | Loaders: version lists, Fabric and Quilt profiles, and the official Forge and NeoForge installers (run without a window) |
 | `crates/mods` | Mods from Modrinth: search, install with required dependencies, recognize files by fingerprint, update, turn on/off and remove |
 | `crates/auth` | Microsoft accounts: sign-in with the browser or a code, Xbox and Minecraft, purchase check, and the session encrypted on the computer |
+| `crates/release` | The launcher's version list: format, signature and verification |
+| `crates/updater` | Updater: checked download, replacement, and going back if the new version doesn't open |
 | `crates/import` | Import: Modrinth modpacks (`.mrpack`) and MultiMC/Prism instances, with checked paths, allowed servers and fingerprints |
 | `crates/instances` | Instances on disk: create, rename, duplicate, delete to the trash and store their settings |
 | `packages/ui` | Design tokens and React components shared by the website and the launcher |
@@ -45,7 +47,7 @@ The API needs `services/web/.env` (see `.env.example`).
 ```sh
 npm run dev:app    # opens the app; the UI is served on http://localhost:5195
 npm run check:app  # translations, brand, types and UI build
-cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth
+cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater
 ```
 A separate test downloads a real version and its Java from Mojang (hundreds of MB), only when asked:
 `LAUNCHER_REAL_DIR=/temp/folder cargo test -p launcher-meta --test real_mojang -- --ignored`.

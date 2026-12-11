@@ -16,6 +16,9 @@ struct Brand {
     discord_app_id: String,
     #[serde(default)]
     repo: String,
+    /// De dónde se bajan las versiones nuevas del launcher.
+    #[serde(default)]
+    downloads: String,
     /// Correo de contacto del proyecto (para el `User-Agent` que pide Modrinth).
     #[serde(default)]
     contact: String,
@@ -41,6 +44,16 @@ pub fn slug() -> String {
 
 pub fn repo() -> String {
     brand().map(|b| b.repo).unwrap_or_default()
+}
+
+pub fn downloads() -> String {
+    brand().map(|b| b.downloads).unwrap_or_default()
+}
+
+/// Identificador de la app (el de tauri.conf.json), para lo que corre sin Tauri.
+pub fn identifier() -> String {
+    let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).expect("tauri.conf.json");
+    conf["identifier"].as_str().expect("identifier").into()
 }
 
 pub fn contact() -> String {

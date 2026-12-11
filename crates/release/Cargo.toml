@@ -1,0 +1,18 @@
+[package]
+name = "launcher-release"
+description = "Manifiesto de versiones del launcher: formato, firma ed25519 y verificación (lo usan el actualizador y la publicación)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+ed25519-dalek = { version = "2", features = ["pkcs8", "pem"] }
+base64 = "0.22"
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+hex = "0.4"
+thiserror = { workspace = true }
+semver = "1"

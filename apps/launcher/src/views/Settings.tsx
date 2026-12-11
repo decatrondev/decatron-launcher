@@ -5,6 +5,7 @@ import { LANGS, type Lang } from '@launcher/i18n'
 import { setLang } from '../i18n'
 import { setThemePref, themePref, type ThemePref } from '../theme'
 import { api, errorCode, onDiscordStatus, pickPath, type JavaMode, type Probe, type SettingsView } from '../api'
+import { UpdateSetting } from '../updates'
 import { FolderIcon } from '../shell/icons'
 
 /** Ajustes: cada uno entra con la fase que lo hace funcionar (idioma y tema en L0; carpeta, Java y Discord en L1). */
@@ -115,6 +116,7 @@ export function Settings() {
           </div>
         </>
       )}
+      <UpdateSetting />
       <p className="muted small">{t('settings.saved')}</p>
     </div>
   )

@@ -48,7 +48,7 @@
       },
       "updates": {
         "title": "Se actualiza solo",
-        "text": "Las versiones nuevas del launcher se instalan sin que tengas que hacer nada."
+        "text": "El launcher baja las versiones nuevas y te pregunta cuándo instalarlas."
       }
     }
   },

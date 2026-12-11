@@ -7,6 +7,7 @@ import { TasksProvider } from './tasks'
 import { StoreProvider, useStore } from './store'
 import { AccountsProvider } from './accounts'
 import { GamesProvider, useGames } from './games'
+import { UpdatesProvider } from './updates'
 import { loaderText } from './loaders'
 import { ImportModal } from './import'
 import { TitleBar } from './shell/TitleBar'
@@ -29,6 +30,7 @@ export function App() {
     <StoreProvider>
     <AccountsProvider>
     <GamesProvider>
+    <UpdatesProvider>
     <Presence />
     <Importer onGo={setView} />
     <div className="app">
@@ -47,6 +49,7 @@ export function App() {
         </div>
       </div>
     </div>
+    </UpdatesProvider>
     </GamesProvider>
     </AccountsProvider>
     </StoreProvider>

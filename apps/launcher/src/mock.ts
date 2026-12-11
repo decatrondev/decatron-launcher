@@ -3,10 +3,28 @@
 // ?demo=fresh, la instancia elegida con la carpeta del juego vacía; ?demo=import / ?demo=import-mmc, la vista previa
 // de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
 // ?demo=playing, jugando la elegida; ?demo=play-…, jugar falla con ese código.
+// ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused), actualizaciones del launcher.
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
+import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
+
+let channel: UpdateView['channel'] = 'pruebas'
+const update = (): UpdateView => {
+  const d = demo()?.startsWith('update-') ? demo()!.slice(7) : ''
+  const base: UpdateView = { stage: 'idle', channel, current: '0.1.0', version: null, notes: null, forced: false, percent: 0, error: null, checkedAt: 1765440000, paused: null }
+  const offer = { version: '0.2.0', notes: { es: 'El launcher abre más rápido\nArreglos al importar modpacks', en: 'The launcher opens faster\nFixes when importing modpacks' } }
+  switch (d) {
+    case 'ready': return { ...base, ...offer, stage: 'ready' }
+    case 'forced': return { ...base, ...offer, stage: 'ready', forced: true }
+    case 'downloading': return { ...base, ...offer, stage: 'downloading', percent: 42 }
+    case 'applying': return { ...base, ...offer, stage: 'applying' }
+    case 'disabled': return { ...base, stage: 'disabled' }
+    case 'error': return { ...base, error: 'network' }
+    case 'paused': return { ...base, paused: '0.2.0' }
+  }
+  return base
+}
 
 let settings: SettingsView = {
   dataDir: '/home/jugador/.local/share/net.decatron.launcher',
@@ -152,6 +170,9 @@ export function demoImport(): { path: string } | null {
 export async function mock<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const r = (v: unknown) => v as T
   switch (cmd) {
+    case 'update_status': case 'update_check': case 'update_apply': return r(update())
+    case 'update_set_channel': channel = args?.channel as UpdateView['channel']; return r(update())
+    case 'app_ready': return r(undefined)
     case 'settings_get': return r(settings)
     case 'settings_set_discord': settings = { ...settings, discord: Boolean(args?.on), discordStatus: args?.on ? 'unconfigured' : 'off' }; return r(settings)
     case 'settings_set_java': settings = { ...settings, javaMode: args?.mode as SettingsView['javaMode'] }; return r(settings)

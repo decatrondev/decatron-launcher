@@ -27,13 +27,15 @@ pub struct Settings {
     pub memory: Memory,
     /// Minimizar el launcher al abrir el juego (vuelve al cerrarlo).
     pub minimize_on_play: bool,
+    /// Canal de actualizaciones elegido (`None`: el de siempre).
+    pub update_channel: Option<String>,
     /// Carpeta de la instancia elegida (la que se muestra en Inicio y se abre con JUGAR).
     pub selected_instance: Option<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, minimize_on_play: true, selected_instance: None }
+        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, minimize_on_play: true, update_channel: None, selected_instance: None }
     }
 }
 
@@ -69,6 +71,7 @@ mod tests {
             discord: false,
             memory: Memory::Fixed { mb: 4096 },
             minimize_on_play: false,
+            update_channel: Some("estable".into()),
             selected_instance: Some("mi-serie".into()),
         };
         s.save(&p).unwrap();

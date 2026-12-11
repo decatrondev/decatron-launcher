@@ -13,6 +13,7 @@ mod mods;
 mod settings;
 mod play;
 mod state;
+mod update;
 
 use launcher_core::platform::Platform;
 use state::AppState;
@@ -25,6 +26,9 @@ const SIZE: (f64, f64) = (1280.0, 800.0);
 const MIN_SIZE: (f64, f64) = (960.0, 600.0);
 
 pub fn run() {
+    // El vigilante de una versión recién instalada no abre ventana (ver update.rs).
+    update::run_watch_if_asked();
+    update::wait_for_previous_instance();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -71,6 +75,9 @@ pub fn run() {
                 presence,
                 games: Default::default(),
             });
+            let updates = update::UpdateService::new(app.handle().clone());
+            app.manage(updates.clone());
+            tauri::async_runtime::spawn(updates.run());
 
             // La ventana se crea aquí y no en tauri.conf.json para que el título salga de brand.json.
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
@@ -137,6 +144,11 @@ pub fn run() {
             accounts::account_remove,
             accounts::account_login,
             accounts::account_login_cancel,
+            update::update_status,
+            update::update_check,
+            update::update_apply,
+            update::update_set_channel,
+            update::app_ready,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");

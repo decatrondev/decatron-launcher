@@ -27,6 +27,7 @@
           "stats": "It does not collect usage statistics.",
           "decatron": "If you link the launcher to your Decatron account to join series, what is needed to give you access will be shared. We will explain the details here before that feature exists.",
           "downloads": "The game and Java are downloaded straight from Mojang's servers; as with any download, Mojang sees your IP address. Those downloads don't go through our servers.",
+          "updates": "To know if there is a new version, the launcher asks our server when it opens and every 6 hours, and downloads it from there. The server sees your IP address, the version you have and your system, as with any visit to the website.",
           "discord": "If Discord is open, the launcher passes it what shows on your profile: that you're using it or playing, since when, and the instance's name, version and loader. It's a connection inside your computer and can be turned off in settings."
         }
       },

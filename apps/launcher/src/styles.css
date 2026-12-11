@@ -447,3 +447,6 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .game-log { margin: 0; max-height: 50vh; overflow: auto; padding: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: .625rem; font-family: ui-monospace, monospace; font-size: .75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); user-select: text; }
 .game-log:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .notice-actions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+
+/* Qué trae una versión nueva del launcher */
+.update-notes { margin: 0; padding-left: 1.25rem; }

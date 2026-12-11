@@ -156,6 +156,14 @@ export type LoginStep =
   | { step: 'code'; userCode: string; url: string; minutes: number }
   | { step: 'checking' }
 
+// Actualizaciones (L8)
+export type UpdateChannel = 'estable' | 'pruebas'
+export type UpdateView = {
+  stage: 'disabled' | 'idle' | 'checking' | 'downloading' | 'ready' | 'applying'
+  channel: UpdateChannel; current: string; version: string | null; notes: { es: string; en: string } | null
+  forced: boolean; percent: number; error: string | null; checkedAt: number | null; paused: string | null
+}
+
 // Jugar (L7)
 /** `startedAt`: segundos desde 1970. */
 export type Game = { id: string; state: 'starting' | 'running'; startedAt: number }
@@ -228,6 +236,12 @@ export const api = {
   /** Termina cuando la persona acaba de entrar (o cancela, o falla). */
   login: (method: LoginMethod, page: { doneTitle: string; failedTitle: string; body: string }) => call<AccountsView>('account_login', { method, page }),
   cancelLogin: () => call<void>('account_login_cancel'),
+  update: () => call<UpdateView>('update_status'),
+  checkUpdate: () => call<UpdateView>('update_check'),
+  applyUpdate: () => call<UpdateView>('update_apply'),
+  setUpdateChannel: (channel: UpdateChannel) => call<UpdateView>('update_set_channel', { channel }),
+  /** La ventana ya se dibujó. */
+  ready: () => call<void>('app_ready'),
   openInstanceDir: (id: string) => call<void>('instance_open_dir', { id }),
 }
 
@@ -314,3 +328,5 @@ function mockTasks(cb: (e: TaskEvent) => void): () => void {
   }, 50)
   return () => { clearTimeout(t); window.removeEventListener('mock-task', fromMock) }
 }
+
+export const onUpdate = (cb: (u: UpdateView) => void) => onEvent<UpdateView>('update', cb)

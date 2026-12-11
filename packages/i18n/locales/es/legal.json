@@ -27,6 +27,7 @@
           "stats": "No recopila estadísticas de uso.",
           "decatron": "Si vinculas el launcher con tu cuenta de Decatron para entrar a series, se compartirá lo necesario para darte acceso. Explicaremos el detalle aquí antes de que esa función exista.",
           "downloads": "El juego y Java se descargan directo de los servidores de Mojang; como en cualquier descarga, Mojang ve tu dirección IP. Esas descargas no pasan por nuestros servidores.",
+          "updates": "Para saber si hay una versión nueva, el launcher pregunta a nuestro servidor al abrirse y cada 6 horas, y la descarga de ahí. El servidor ve tu dirección IP, la versión que tienes y tu sistema, como en cualquier visita a la web.",
           "discord": "Si tienes Discord abierto, el launcher le pasa lo que se ve en tu perfil: que lo estás usando o jugando, desde cuándo, y el nombre, la versión y el loader de la instancia. Es una conexión dentro de tu equipo y se apaga en los ajustes."
         }
       },

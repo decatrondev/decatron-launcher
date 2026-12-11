@@ -71,10 +71,10 @@ jobs:
           shared-key: app
 
       - name: Clippy
-        run: cargo clippy -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth --all-targets --locked -- -D warnings
+        run: cargo clippy -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater --all-targets --locked -- -D warnings
 
       - name: Pruebas
-        run: cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth --locked
+        run: cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater --locked
 
   exe:
     name: exe de Windows para probar

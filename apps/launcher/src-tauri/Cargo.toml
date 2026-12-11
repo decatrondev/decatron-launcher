@@ -28,6 +28,8 @@ launcher-instances = { path = "../../../crates/instances" }
 launcher-loaders = { path = "../../../crates/loaders" }
 launcher-mods = { path = "../../../crates/mods" }
 launcher-auth = { path = "../../../crates/auth" }
+launcher-release = { path = "../../../crates/release" }
+launcher-updater = { path = "../../../crates/updater" }
 launcher-import = { path = "../../../crates/import" }
 trash = "5"
 chrono = { workspace = true }

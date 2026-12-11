@@ -12,7 +12,7 @@ de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además
 y NeoForge ([loaders](docs/es/app/loaders.md)), mods de Modrinth ([mods](docs/es/app/mods.md)) e importa modpacks de
 Modrinth e instancias de MultiMC/Prism ([importar](docs/es/app/importar.md)).
 También abre el juego ([jugar](docs/es/app/jugar.md)) con una o varias cuentas de Microsoft ([cuentas](docs/es/app/cuentas.md)).
-Todavía no se puede descargar: lo que sigue es el instalador.
+Las [actualizaciones](docs/es/app/actualizaciones.md) ya están hechas. Todavía no se puede descargar: lo que sigue es el instalador.
 
 [English](README.md)
 
@@ -26,6 +26,8 @@ Todavía no se puede descargar: lo que sigue es el instalador.
 | `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
 | `crates/mods` | Mods de Modrinth: buscar, instalar con dependencias obligatorias, reconocer archivos por huella, actualizar, encender/apagar y quitar |
 | `crates/auth` | Cuentas de Microsoft: entrar con el navegador o un código, Xbox y Minecraft, comprobar la compra, y la sesión cifrada en el equipo |
+| `crates/release` | Lista de versiones del launcher: formato, firma y verificación |
+| `crates/updater` | Actualizador: descarga verificada, reemplazo y vuelta atrás si la versión nueva no abre |
 | `crates/import` | Importar: modpacks de Modrinth (`.mrpack`) e instancias de MultiMC/Prism, con rutas, servidores y huellas revisados |
 | `crates/instances` | Instancias en disco: crear, renombrar, duplicar, borrar a la papelera y guardar sus ajustes |
 | `packages/ui` | Tokens de diseño y componentes React compartidos por la web y el launcher |
@@ -46,7 +48,7 @@ La API necesita `services/web/.env` (ver `.env.example`).
 ```sh
 npm run dev:app    # abre la app; la interfaz se sirve en http://localhost:5195
 npm run check:app  # traducciones, marca, tipos y build de la interfaz
-cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth
+cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater
 ```
 Una prueba aparte baja una versión y su Java reales desde Mojang (cientos de MB), solo si se pide:
 `LAUNCHER_REAL_DIR=/carpeta/temporal cargo test -p launcher-meta --test real_mojang -- --ignored`.

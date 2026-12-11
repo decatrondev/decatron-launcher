@@ -48,7 +48,7 @@
       },
       "updates": {
         "title": "Updates itself",
-        "text": "New launcher versions install without you having to do anything."
+        "text": "The launcher downloads new versions and asks you when to install them."
       }
     }
   },
