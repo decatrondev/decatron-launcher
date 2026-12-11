@@ -88,6 +88,10 @@ impl Layout {
     pub fn instance_game_dir(&self, folder: &str) -> PathBuf {
         self.instance_dir(folder).join("minecraft")
     }
+    /// Lo que escribió el juego la última vez que se abrió.
+    pub fn instance_log(&self, folder: &str) -> PathBuf {
+        self.instance_dir(folder).join("game.log")
+    }
     /// Se escribe al terminar bien una instalación de Java; guarda el nombre de la versión instalada.
     pub fn runtime_marker(&self, component: &str) -> PathBuf {
         self.runtimes_dir().join(format!("{component}.installed"))

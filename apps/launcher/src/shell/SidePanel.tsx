@@ -3,10 +3,11 @@ import { Badge, Button, IconButton, Progress } from '@launcher/ui/react'
 import type { View } from '../App'
 import { api, type TaskEvent } from '../api'
 import { formatBytes, javaLabel, javaMajor, taskName, useTasks } from '../tasks'
-import { useStore } from '../store'
+import { PlayButton, PlayProblem, useGames } from '../games'
+import { isReady, useStore } from '../store'
 import { Face, useAccounts } from '../accounts'
 import { loaderText } from '../loaders'
-import { CloseIcon, PlayIcon, UserIcon } from './icons'
+import { CloseIcon, UserIcon } from './icons'
 
 /** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. */
 export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
@@ -14,6 +15,10 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
   const tasks = useTasks()
   const { selected, setFocus } = useStore()
   const { active } = useAccounts()
+  const { games } = useGames()
+  const others = games.filter(g => g.id !== selected?.id).length
+  const hint = !selected ? 'panel.playBlocked' : games.some(g => g.id === selected.id) ? null
+    : !isReady(selected) ? 'panel.playInstall' : !active ? 'panel.playBlockedAccount' : null
   return (
     <aside className="side" aria-label={t('panel.label')}>
       <div className="side-account">
@@ -36,10 +41,10 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
         <b className="side-instance">{t('panel.noInstance')}</b>
       )}
 
-      <Button variant="primary" size="lg" block disabled aria-describedby="play-blocked">
-        <PlayIcon /> {t('panel.play')}
-      </Button>
-      <p id="play-blocked" className="side-hint">{t(!selected ? 'panel.playBlocked' : !active ? 'panel.playBlockedAccount' : 'panel.playSoon')}</p>
+      <PlayButton instance={selected} big onNeedAccount={() => onGo('accounts')} />
+      {hint && <p id="play-hint" className="side-hint">{t(hint)}</p>}
+      <PlayProblem onAccounts={() => onGo('accounts')} />
+      {others > 0 && <p className="side-hint">{t('play.others', { count: others })}</p>}
 
       <section className="side-downloads" aria-live="polite">
         <span className="ui-label">{t('panel.downloads')}</span>

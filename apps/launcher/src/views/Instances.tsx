@@ -53,7 +53,7 @@ export function Instances({ onGo }: { onGo: (v: View) => void }) {
       <TabPanel value={tab}>
         {tab === 'guide' && <Guide onGo={setTab} />}
         {tab === 'instances' && (current
-          ? <InstanceDetail instance={current} onBack={() => setOpen(null)} onExplore={() => { exploreFor(current.id); onGo('explore') }} />
+          ? <InstanceDetail instance={current} onBack={() => setOpen(null)} onAccounts={() => onGo('accounts')} onExplore={() => { exploreFor(current.id); onGo('explore') }} />
           : <InstanceList onOpen={setOpen} />)}
         {tab === 'versions' && <Versions />}
       </TabPanel>

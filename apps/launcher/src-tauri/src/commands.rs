@@ -59,6 +59,7 @@ pub struct SettingsView {
     discord: bool,
     discord_status: Status,
     memory: Memory,
+    minimize_on_play: bool,
     tasks_running: bool,
 }
 
@@ -74,6 +75,7 @@ fn view(s: &AppState) -> SettingsView {
         discord: set.discord,
         discord_status: s.presence.status(),
         memory: set.memory,
+        minimize_on_play: set.minimize_on_play,
         tasks_running: s.any_task(),
     }
 }
@@ -96,6 +98,9 @@ pub fn settings_get(s: State<AppState>) -> SettingsView {
 pub fn settings_set_data_dir(s: State<AppState>, path: Option<String>) -> R<SettingsView> {
     if s.any_task() {
         return Err(err("busy"));
+    }
+    if s.games.any() {
+        return Err(err("playing"));
     }
     let path = path.map(PathBuf::from);
     if let Some(p) = &path {
@@ -132,6 +137,13 @@ pub fn settings_set_discord(s: State<AppState>, on: bool) -> R<SettingsView> {
     s.settings.lock().unwrap().discord = on;
     save(&s)?;
     s.presence.set_enabled(on);
+    Ok(view(&s))
+}
+
+#[tauri::command]
+pub fn settings_set_minimize(s: State<AppState>, on: bool) -> R<SettingsView> {
+    s.settings.lock().unwrap().minimize_on_play = on;
+    save(&s)?;
     Ok(view(&s))
 }
 
@@ -317,6 +329,7 @@ pub async fn version_remove(s: State<'_, AppState>, id: String) -> R<()> {
     if s.busy(&format!("version:{id}")) {
         return Err(err("busy"));
     }
+    s.games.free_version(&id)?;
     install::remove_version(&s.layout(), &id).await.map_err(Into::into)
 }
 
@@ -439,6 +452,7 @@ pub fn version_install(app: AppHandle, s: State<AppState>, id: String) -> R<u64>
     if !valid_id(&id) {
         return Err(err("unknown_version"));
     }
+    s.games.free_version(&id)?;
     let target = id.clone();
     start_task(app, &s, "version", target, move |ctx, emit, cancel| async move {
         install::install_version(&ctx, &id, emit.as_ref(), &cancel).await.map(|_| ())

@@ -4,15 +4,18 @@
 use crate::commands::{err, CmdError, R};
 use crate::state::AppState;
 use launcher_auth::store::{Accounts, KeyIn, Store};
-use launcher_auth::{browser, Auth, Error, MicrosoftTokens};
+use launcher_auth::{browser, Auth, Error, MicrosoftTokens, Session};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio_util::sync::CancellationToken;
 
 /// Cada cuánto se vuelve a comprobar una cuenta al abrir la app (además de al jugar).
 const CHECK_EVERY: u64 = 24 * 60 * 60;
+/// Al jugar, el permiso de Minecraft tiene que durar al menos esto (lo que dura una partida larga).
+const PASS_MARGIN: Duration = Duration::from_secs(12 * 60 * 60);
 
 impl From<Error> for CmdError {
     fn from(e: Error) -> Self {
@@ -33,13 +36,15 @@ pub struct AccountsState {
     pub auth: Auth,
     store: Arc<Store>,
     book: tokio::sync::Mutex<Book>,
+    /// Permisos de Minecraft ya obtenidos (id de cuenta → permiso y hasta cuándo). Solo en memoria.
+    passes: Mutex<HashMap<String, (String, Instant)>>,
     /// El inicio de sesión en curso (solo uno a la vez).
     login: Mutex<Option<CancellationToken>>,
 }
 
 impl AccountsState {
     pub fn new(auth: Auth, store: Store) -> Self {
-        AccountsState { auth, store: Arc::new(store), book: Default::default(), login: Mutex::new(None) }
+        AccountsState { auth, store: Arc::new(store), book: Default::default(), passes: Default::default(), login: Mutex::new(None) }
     }
 
     /// Abre las cuentas la primera vez. Si el almacén está bloqueado, se vuelve a intentar en la próxima.
@@ -118,6 +123,7 @@ impl AccountsState {
         match self.auth.session(ms).await {
             // Si mientras tanto se quitó la cuenta, no vuelve a aparecer.
             Ok(s) => {
+                self.keep_pass(&s);
                 self.change(|a| {
                     if a.get(&s.profile.id).is_some() {
                         a.put(&s, now());
@@ -130,12 +136,43 @@ impl AccountsState {
         }
     }
 
+    fn keep_pass(&self, s: &Session) {
+        let until = Instant::now() + Duration::from_secs(s.minecraft.expires_in);
+        self.passes.lock().unwrap().insert(s.profile.id.clone(), (s.minecraft.access_token.clone(), until));
+    }
+
+    /// La cuenta en uso, lista para abrir el juego (renueva la sesión si hace falta).
+    pub async fn for_play(&self) -> R<launcher_core::args::Account> {
+        let id = {
+            let mut b = self.book.lock().await;
+            self.open(&mut b).await?;
+            b.accounts.active.clone().ok_or(err("no_account"))?
+        };
+        let pass = || self.passes.lock().unwrap().get(&id).filter(|p| p.1 > Instant::now() + PASS_MARGIN).map(|p| p.0.clone());
+        let mut token = pass();
+        if token.is_none() {
+            self.renew(&id).await?;
+            // Recién dado vale aunque Mojang lo diera por menos tiempo.
+            token = self.passes.lock().unwrap().get(&id).map(|p| p.0.clone());
+        }
+        let b = self.book.lock().await;
+        let (Some(a), Some(access_token)) = (b.accounts.get(&id), token) else { return Err(err("no_account")) };
+        Ok(launcher_core::args::Account {
+            name: a.name.clone(),
+            uuid: a.id.clone(),
+            access_token,
+            xuid: "0".into(),
+            client_id: launcher_auth::CLIENT_ID.into(),
+            user_type: "msa".into(),
+        })
+    }
+
+    /// Anota por qué no se puede usar la cuenta y devuelve ese mismo error.
     async fn note_problem(&self, id: &str, e: Error) -> Result<(), Error> {
         if passing(&e) {
             return Err(e);
         }
         let code = e.code();
-        eprintln!("cuentas: {e}");
         self.change(|a| {
             if let Some(x) = a.list.iter_mut().find(|x| x.id == id) {
                 x.problem = Some(code.into());
@@ -143,7 +180,8 @@ impl AccountsState {
             }
             Ok(())
         })
-        .await
+        .await?;
+        Err(e)
     }
 }
 
@@ -206,7 +244,11 @@ pub async fn accounts_check(s: State<'_, AppState>) -> R<AccountsView> {
 /// Comprueba una cuenta ahora (botón «Comprobar de nuevo»).
 #[tauri::command]
 pub async fn account_renew(s: State<'_, AppState>, id: String) -> R<AccountsView> {
-    s.accounts.renew(&id).await?;
+    match s.accounts.renew(&id).await {
+        // Un problema de la cuenta ya quedó anotado y se ve en la lista.
+        Err(e) if passing(&e) => return Err(e.into()),
+        _ => {}
+    }
     Ok(s.accounts.view().await)
 }
 
@@ -223,6 +265,7 @@ pub async fn account_remove(s: State<'_, AppState>, id: String) -> R<AccountsVie
             Ok(())
         })
         .await?;
+    s.accounts.passes.lock().unwrap().remove(&id);
     Ok(s.accounts.view().await)
 }
 
@@ -306,6 +349,7 @@ async fn login(app: &AppHandle, a: &AccountsState, method: Method, page: PageTex
         _ = cancel.cancelled() => return Err(Error::Cancelled),
         r = work => r?,
     };
+    a.keep_pass(&session);
     a.change(|x| {
         x.put(&session, now());
         x.select(&session.profile.id);

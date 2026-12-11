@@ -148,6 +148,21 @@ pub fn copy_named_assets(l: &Layout, idx: &AssetIndex, dest: &Path) -> Result<()
     Ok(())
 }
 
+/// Antes de jugar: ¿falta o está incompleto algún archivo? Solo mira tamaños (es rápido); las huellas
+/// se revisan al instalar o reparar.
+pub fn files_ready(l: &Layout, v: &VersionJson, p: &launcher_core::platform::Platform) -> bool {
+    let idx = std::fs::read(l.asset_index(&v.asset_index.id)).ok().and_then(|b| serde_json::from_slice::<AssetIndex>(&b).ok());
+    let Some(idx) = idx else { return false };
+    let f = Features::none();
+    let natives = plan::natives_to_extract(l, v, p, &f);
+    // El jar del juego se mira con el classpath: en un loader es el de la versión de Mojang.
+    let jar = l.version_jar(&v.id);
+    let ok = |path: &Path, size: Option<u64>| std::fs::metadata(path).is_ok_and(|m| m.is_file() && size.is_none_or(|s| s == m.len()));
+    plan::version_files(l, v, &idx, p, &f, "").iter().filter(|j| j.path != jar).all(|j| ok(&j.path, j.size))
+        && launcher_core::args::classpath(l, v, p, &f).iter().all(|c| ok(c, None))
+        && (natives.is_empty() || l.natives_dir(&v.id).is_dir())
+}
+
 /// Antes de abrir una versión anterior a 1.6: sus recursos van dentro de la carpeta del juego.
 pub fn prepare_game_dir(l: &Layout, v: &VersionJson, game_dir: &Path) -> Result<AssetMode, Error> {
     std::fs::create_dir_all(game_dir)?;

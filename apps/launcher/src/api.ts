@@ -19,6 +19,7 @@ export type SettingsView = {
   discord: boolean
   discordStatus: DiscordStatus
   memory: Memory
+  minimizeOnPlay: boolean
   tasksRunning: boolean
 }
 
@@ -155,8 +156,13 @@ export type LoginStep =
   | { step: 'code'; userCode: string; url: string; minutes: number }
   | { step: 'checking' }
 
+// Jugar (L7)
+/** `startedAt`: segundos desde 1970. */
+export type Game = { id: string; state: 'starting' | 'running'; startedAt: number }
+export type GameEnded = { id: string; how: 'closed' | 'stopped' | 'crashed'; code: number | null }
+
 export type Probe = { version: string; major: number }
-export type Activity = { details: string; state?: string; buttonLabel: string }
+export type Activity = { details: string; state?: string; start?: number; buttonLabel: string }
 
 /** Error de un comando: solo un código que se traduce en pantalla (errors.<código>). */
 export type CmdError = { code: string }
@@ -208,6 +214,12 @@ export const api = {
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),
   duplicateInstance: (id: string, name: string) => call<Instance>('instance_duplicate', { id, name }),
   deleteInstance: (id: string) => call<void>('instance_delete', { id }),
+  setMinimize: (on: boolean) => call<SettingsView>('settings_set_minimize', { on }),
+  /** Responde cuando el juego ya está abierto (o falla). */
+  play: (id: string) => call<void>('play', { id }),
+  stopGame: (id: string) => call<void>('game_stop', { id }),
+  games: () => call<Game[]>('games_list'),
+  gameLog: (id: string) => call<string>('game_log', { id }),
   accounts: () => call<AccountsView>('accounts_list'),
   checkAccounts: () => call<AccountsView>('accounts_check'),
   renewAccount: (id: string) => call<AccountsView>('account_renew', { id }),
@@ -234,6 +246,21 @@ export function onDiscordStatus(cb: (s: DiscordStatus) => void): () => void {
   listen<DiscordStatus>('discord-status', e => cb(e.payload)).then(u => { if (alive) stop = u; else u() })
   return () => { alive = false; stop?.() }
 }
+
+function onEvent<T>(name: string, cb: (v: T) => void): () => void {
+  if (!inTauri) {
+    const h = (e: Event) => { if (name === 'game-ended') cb((e as CustomEvent<T>).detail) }
+    window.addEventListener('mock-ended', h)
+    return () => window.removeEventListener('mock-ended', h)
+  }
+  let stop: (() => void) | undefined
+  let alive = true
+  listen<T>(name, e => cb(e.payload)).then(u => { if (alive) stop = u; else u() })
+  return () => { alive = false; stop?.() }
+}
+
+export const onGames = (cb: (g: Game[]) => void) => onEvent<Game[]>('games', cb)
+export const onGameEnded = (cb: (e: GameEnded) => void) => onEvent<GameEnded>('game-ended', cb)
 
 /** En qué va el inicio de sesión. */
 export function onLoginStep(cb: (s: LoginStep) => void): () => void {

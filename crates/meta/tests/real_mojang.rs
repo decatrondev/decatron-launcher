@@ -46,6 +46,7 @@ async fn installs_a_real_version_and_its_java() {
     for p in &cp {
         assert!(p.is_file(), "falta {}", p.display());
     }
+    assert!(install::files_ready(&ctx.layout, &v, &platform), "la revisión antes de jugar da un falso aviso");
     let game = std::path::Path::new(&root).join("juego-prueba");
     let mode = install::prepare_game_dir(&ctx.layout, &v, &game).unwrap();
     let acc = Account { name: "Prueba".into(), uuid: "0".into(), access_token: "0".into(), xuid: "0".into(), client_id: "0".into(), user_type: "msa".into() };

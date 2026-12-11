@@ -214,7 +214,9 @@
     },
     "memory": "Default memory",
     "memoryDesc": "Used by instances with «Automatic» memory.",
-    "memoryAutoNote": "The amount Mojang suggests for each version (2 GB for versions that don't suggest any)."
+    "memoryAutoNote": "The amount Mojang suggests for each version (2 GB for versions that don't suggest any).",
+    "minimize": "Minimize when playing",
+    "minimizeDesc": "The launcher minimizes when the game opens and comes back when you close it."
   },
   "panel": {
     "label": "Selected instance",
@@ -232,7 +234,7 @@
     "changeAccount": "Change",
     "changeAccountLabel": "Change account",
     "accountProblem": "Your account needs attention: see it in Accounts.",
-    "playSoon": "Your account is ready. The PLAY button is still under construction."
+    "playInstall": "What this instance uses isn't installed yet."
   },
   "guide": {
     "lead": "An instance is a copy of Minecraft with its own version, settings and worlds. You can have several (one per series, for example) and they don't mix. Game versions and Java are downloaded once and shared.",
@@ -247,8 +249,8 @@
     "safeBody": "The game and Java always download from Mojang's official servers, and loaders from each one's own (Fabric, Quilt, Forge and NeoForge). Every file is checked against its hash: if it arrives different, it's rejected and requested again.",
     "offlineTitle": "Offline",
     "offlineBody": "Without internet you'll see the last saved list and your installed versions. Installing something new needs a connection.",
-    "playTitle": "You need your account to play",
-    "playBody": "Add your Microsoft account in «Accounts».",
+    "playTitle": "How to play",
+    "playBody": "Add your Microsoft account in «Accounts», select the instance and press PLAY on the right. You can open several instances at once (not the same one twice). If something fails, see «Game log» in the instance.",
     "goInstances": "Go to My instances",
     "optionsTitle": "Per-instance settings",
     "optionsBody": "Each instance can have its own memory, Java, extra Java arguments and window size. If you don't change anything, it uses Settings: automatic memory (what Mojang suggests for the version) and the right Java without doing anything.",
@@ -388,12 +390,14 @@
     "mmc_format": "It is a very old MultiMC instance or an unknown format (mmc-pack.json is missing). Open it once in MultiMC or Prism so they update it, then try again.",
     "curseforge_needs_key": "It is a CurseForge modpack. It will come once CurseForge gives us access to its service: without it their mods cannot be downloaded.",
     "import_unknown": "It is not a modpack or instance that can be imported. Choose a .mrpack, a MultiMC or Prism .zip, or an instance folder.",
-    "loader_version_missing": "The loader does not publish the version it asks for."
+    "loader_version_missing": "The loader does not publish the version it asks for.",
+    "playing": "Close the game first: it's open."
   },
   "discord": {
     "inLauncher": "In the launcher",
     "button": "Download the launcher",
-    "instance": "{{name}} · Minecraft {{version}} · {{loader}}"
+    "instance": "{{name}} · Minecraft {{version}} · {{loader}}",
+    "playing": "Playing"
   },
   "create": {
     "title": "New instance",
@@ -459,7 +463,7 @@
     "save": "Save",
     "discard": "Undo changes",
     "saved": "Saved",
-    "playNote": "They apply when playing, once signing in with your account is possible.",
+    "playNote": "They apply the next time you play.",
     "argsPlaceholder": "Example: -XX:+UseG1GC",
     "loader": "Loader",
     "loaderDesc": "What lets you use mods. Vanilla is Minecraft without mods.",
@@ -757,6 +761,68 @@
     "bad_data": {
       "title": "Unexpected answer",
       "body": "Microsoft or Mojang answered something the launcher doesn't understand. Try later."
+    }
+  },
+  "play": {
+    "play": "Play",
+    "playLabel": "Play {{name}}",
+    "install": "Install",
+    "installing": "Installing…",
+    "starting": "Getting ready… (cancel)",
+    "cancelLabel": "Cancel opening {{name}}",
+    "stop": "Stop",
+    "stopLabel": "Stop {{name}}",
+    "stopTitle": "Stop {{name}}?",
+    "stopBody": "The game will close abruptly and you may lose anything unsaved. If it responds, it's better to quit from its menu.",
+    "stopConfirm": "Stop",
+    "keep": "Keep playing",
+    "others_one": "Another instance is open.",
+    "others_other": "{{count}} other instances are open.",
+    "crashTitle": "«{{name}}» closed because of an error",
+    "crashBody": "The log usually says what happened. If you use mods, try turning off the last ones you added.",
+    "crashCode": "Code {{code}}.",
+    "seeLog": "See the log",
+    "seeAccounts": "Go to Accounts",
+    "dismiss": "Dismiss",
+    "log": "Game log",
+    "logTitle": "Log · {{name}}",
+    "logCopy": "Copy",
+    "logClose": "Close",
+    "logEmpty": "There's no log yet: it appears when you play.",
+    "logNote": "The last things the game wrote. Your session isn't saved here, but check before sharing: it may contain your player name and paths on your computer."
+  },
+  "playErrors": {
+    "no_account": {
+      "title": "Your account is missing",
+      "body": "Add your Microsoft account in «Accounts» to play."
+    },
+    "network": {
+      "title": "No connection",
+      "body": "To play we need to check your account, and we couldn't reach Microsoft or Mojang. Check your internet."
+    },
+    "playing": {
+      "title": "It's already open",
+      "body": "This instance is already being played."
+    },
+    "files_missing": {
+      "title": "Game files are missing",
+      "body": "We're downloading them again. When it finishes, press PLAY."
+    },
+    "java_missing": {
+      "title": "Java is missing",
+      "body": "Install it and then press PLAY."
+    },
+    "java_broken": {
+      "title": "The chosen Java doesn't work",
+      "body": "Choose another or go back to «Automatic» in the instance's settings or in Settings."
+    },
+    "java_old": {
+      "title": "The chosen Java is too old",
+      "body": "This Minecraft version needs a newer one. Choose another or go back to «Automatic» in the instance's settings or in Settings."
+    },
+    "launch_failed": {
+      "title": "Couldn't open the game",
+      "body": "Try repairing the version in Instances → Versions. If it stays the same, check the chosen Java."
     }
   }
 }

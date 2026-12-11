@@ -11,6 +11,7 @@ mod javaprobe;
 mod loaders;
 mod mods;
 mod settings;
+mod play;
 mod state;
 
 use launcher_core::platform::Platform;
@@ -68,6 +69,7 @@ pub fn run() {
                 tasks: Mutex::new(Default::default()),
                 next_task: AtomicU64::new(0),
                 presence,
+                games: Default::default(),
             });
 
             // La ventana se crea aquí y no en tauri.conf.json para que el título salga de brand.json.
@@ -123,6 +125,11 @@ pub fn run() {
             import::modpacks_search,
             import::modpack_versions,
             import::modpack_fetch,
+            commands::settings_set_minimize,
+            play::play,
+            play::game_stop,
+            play::games_list,
+            play::game_log,
             accounts::accounts_list,
             accounts::accounts_check,
             accounts::account_renew,

@@ -6,6 +6,7 @@ import { inTauri } from './window'
 import { TasksProvider } from './tasks'
 import { StoreProvider, useStore } from './store'
 import { AccountsProvider } from './accounts'
+import { GamesProvider, useGames } from './games'
 import { loaderText } from './loaders'
 import { ImportModal } from './import'
 import { TitleBar } from './shell/TitleBar'
@@ -27,6 +28,7 @@ export function App() {
     <TasksProvider>
     <StoreProvider>
     <AccountsProvider>
+    <GamesProvider>
     <Presence />
     <Importer onGo={setView} />
     <div className="app">
@@ -45,6 +47,7 @@ export function App() {
         </div>
       </div>
     </div>
+    </GamesProvider>
     </AccountsProvider>
     </StoreProvider>
     </TasksProvider>
@@ -63,16 +66,22 @@ function Importer({ onGo }: { onGo: (v: View) => void }) {
     onShow={id => { setImporting(null); setFocus(id); onGo('instances') }} />
 }
 
-/** Presencia en Discord, en el idioma elegido: «En el launcher» y la instancia elegida (nombre, versión y
- *  loader). Al jugar (fase L7) sumará el tiempo de juego. */
+/** Presencia en Discord, en el idioma elegido: jugando (con el tiempo de la partida) o en el launcher,
+ *  con la instancia (nombre, versión y loader). */
 function Presence() {
   const { t, i18n } = useTranslation()
-  const { selected } = useStore()
-  const state = selected
-    ? t('discord.instance', { name: selected.name, version: selected.version, loader: loaderText(t, selected.loader) })
+  const { instances, selected } = useStore()
+  const { games } = useGames()
+  // Con varias abiertas, la última.
+  const game = games.filter(g => g.state === 'running').sort((a, b) => b.startedAt - a.startedAt)[0]
+  const shown = game ? instances?.find(i => i.id === game.id) : selected
+  const state = shown
+    ? t('discord.instance', { name: shown.name, version: shown.version, loader: loaderText(t, shown.loader) })
     : undefined
+  const details = t(game ? 'discord.playing' : 'discord.inLauncher')
+  const start = game?.startedAt
   useEffect(() => {
-    api.setActivity({ details: t('discord.inLauncher'), state, buttonLabel: t('discord.button') }).catch(() => {})
-  }, [t, i18n.language, state])
+    api.setActivity({ details, state, start, buttonLabel: t('discord.button') }).catch(() => {})
+  }, [t, i18n.language, details, state, start])
   return null
 }

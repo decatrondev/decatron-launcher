@@ -81,6 +81,7 @@ pub fn mod_install(app: AppHandle, s: State<AppState>, folder: String, versions:
     if versions.is_empty() || versions.len() > 100 || s.busy(&format!("instance:{folder}")) {
         return Err(err("busy"));
     }
+    s.games.free(&folder)?;
     let m = s.modrinth.clone();
     let target = folder.clone();
     start_task(app, &s, "mod", target, move |_ctx, emit, cancel| async move {
@@ -111,7 +112,7 @@ fn idle(s: &AppState, folder: &str) -> R<()> {
     if s.busy(&format!("mod:{folder}")) || s.busy(&format!("instance:{folder}")) {
         return Err(err("busy"));
     }
-    Ok(())
+    s.games.free(folder)
 }
 
 #[tauri::command]

@@ -96,6 +96,15 @@ export function Settings() {
           <MemorySetting s={s} onSave={m => run(api.setMemory(m))} />
 
           <div className="setting setting--stack">
+            <span><b>{t('settings.minimize')}</b><small>{t('settings.minimizeDesc')}</small></span>
+            <Segmented<'on' | 'off'> label={t('settings.minimize')} value={s.minimizeOnPlay ? 'on' : 'off'} onChange={v => run(api.setMinimize(v === 'on'))}
+              options={[
+                { value: 'on', label: t('settings.on') },
+                { value: 'off', label: t('settings.off') },
+              ]} />
+          </div>
+
+          <div className="setting setting--stack">
             <span><b>{t('settings.discord')}</b><small>{t('settings.discordDesc')}</small></span>
             <Segmented<'on' | 'off'> label={t('settings.discord')} value={s.discord ? 'on' : 'off'} onChange={v => run(api.setDiscord(v === 'on'))}
               options={[

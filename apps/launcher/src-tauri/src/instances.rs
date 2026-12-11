@@ -99,7 +99,7 @@ fn guard(s: &AppState, id: &str) -> R<()> {
     if s.busy(&format!("instance:{id}")) || s.busy(&format!("mod:{id}")) || s.busy(&format!("import:{id}")) {
         return Err(err("busy"));
     }
-    Ok(())
+    s.games.free(id)
 }
 
 #[tauri::command]

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, Field, Modal, Notice, Segmented } from '@launcher/ui/react'
 import { api, errorCode, pickPath, type Instance, type InstanceOptions, type Probe } from '../../api'
 import { formatMb, isReady, useInstalling, useStore } from '../../store'
+import { PlayButton, useGames } from '../../games'
 import { useVersionInstall } from '../../install'
 import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
@@ -12,9 +13,10 @@ import { InstanceMods } from './Mods'
 type Ask = 'rename' | 'duplicate' | 'delete' | 'loader' | null
 
 /** Detalle de una instancia: acciones y ajustes propios (memoria, Java, argumentos y tamaño de ventana). */
-export function InstanceDetail({ instance, onBack, onExplore }: { instance: Instance; onBack: () => void; onExplore: () => void }) {
+export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { instance: Instance; onBack: () => void; onExplore: () => void; onAccounts: () => void }) {
   const { t, i18n } = useTranslation()
   const { reload } = useStore()
+  const { showLog } = useGames()
   const installer = useVersionInstall()
   const [ask, setAsk] = useState<Ask>(null)
   const [error, setError] = useState<string | null>(null)
@@ -46,10 +48,12 @@ export function InstanceDetail({ instance, onBack, onExplore }: { instance: Inst
       </header>
 
       <div className="setting-actions">
-        {!i.selected && <Button size="sm" variant="primary" onClick={() => act(api.selectInstance(i.id))}>{t('instances.select')}</Button>}
+        <PlayButton instance={i} onNeedAccount={onAccounts} />
+        {!i.selected && <Button size="sm" variant="soft" onClick={() => act(api.selectInstance(i.id))}>{t('instances.select')}</Button>}
         <Button size="sm" onClick={() => setAsk('rename')}>{t('detail.rename')}</Button>
         <Button size="sm" onClick={() => setAsk('duplicate')}>{t('detail.duplicate')}</Button>
         <Button size="sm" onClick={() => act(api.openInstanceDir(i.id))}><FolderIcon /> {t('detail.openFolder')}</Button>
+        <Button size="sm" onClick={() => showLog(i.id)}>{t('play.log')}</Button>
         <Button size="sm" variant="ghost" className="danger-text" onClick={() => setAsk('delete')}>{t('detail.delete')}</Button>
       </div>
 

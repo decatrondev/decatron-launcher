@@ -98,13 +98,16 @@ pub struct ActivityText {
     pub details: String,
     #[serde(default)]
     pub state: Option<String>,
+    /// Desde cuándo (segundos desde 1970). Sin esto, desde que se abrió el launcher.
+    #[serde(default)]
+    pub start: Option<u64>,
     pub button_label: String,
 }
 
 pub fn activity_payload(a: &ActivityText, start: u64, button_url: &str, image_text: &str, nonce: u64) -> Value {
     let mut activity = json!({
         "details": a.details,
-        "timestamps": { "start": start },
+        "timestamps": { "start": a.start.unwrap_or(start) },
         "assets": { "large_image": "logo", "large_text": image_text },
         "buttons": [{ "label": a.button_label, "url": button_url }],
     });
@@ -247,7 +250,7 @@ mod tests {
 
     #[test]
     fn payload_has_button_and_optional_state() {
-        let a = ActivityText { details: "En el launcher".into(), state: None, button_label: "Descargar".into() };
+        let a = ActivityText { details: "En el launcher".into(), state: None, start: None, button_label: "Descargar".into() };
         let p = activity_payload(&a, 100, "https://ejemplo", "Nombre", 7);
         assert_eq!(p["cmd"], "SET_ACTIVITY");
         assert_eq!(p["nonce"], "7");
@@ -256,6 +259,8 @@ mod tests {
         assert!(act.get("state").is_none());
         assert_eq!(act["buttons"][0]["url"], "https://ejemplo");
         assert_eq!(act["timestamps"]["start"], 100);
+        let c = ActivityText { start: Some(500), ..a.clone() };
+        assert_eq!(activity_payload(&c, 100, "u", "n", 1)["args"]["activity"]["timestamps"]["start"], 500);
         let b = ActivityText { state: Some("1.21.4 · Fabric".into()), ..a };
         assert_eq!(activity_payload(&b, 1, "u", "n", 1)["args"]["activity"]["state"], "1.21.4 · Fabric");
     }
@@ -279,7 +284,7 @@ mod tests {
         });
         let missing = dir.path().join("discord-ipc-9");
         let mut c = connect("123", &[missing, sock]).await.unwrap();
-        let a = ActivityText { details: "Hola".into(), state: None, button_label: "B".into() };
+        let a = ActivityText { details: "Hola".into(), state: None, start: None, button_label: "B".into() };
         write_frame(&mut c, OP_FRAME, &activity_payload(&a, 1, "https://x", "n", 1)).await.unwrap();
         read_frame(&mut c).await.unwrap();
         let got = server.await.unwrap();

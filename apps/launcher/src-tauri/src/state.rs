@@ -29,6 +29,7 @@ pub struct AppState {
     pub tasks: Mutex<HashMap<u64, Task>>,
     pub next_task: AtomicU64,
     pub presence: Presence,
+    pub games: crate::play::Games,
 }
 
 impl AppState {

@@ -1,0 +1,419 @@
+//! Abrir el juego (L7): comprueba la cuenta, los archivos y Java, arma el comando, guarda el registro
+//! (sin datos de la sesión) y avisa cuándo se cierra. Se pueden jugar varias instancias a la vez, pero
+//! no la misma dos veces.
+
+use crate::commands::{err, CmdError, R};
+use crate::javaprobe::probe;
+use crate::settings::JavaMode;
+use crate::state::AppState;
+use launcher_core::args::{self, LaunchCommand, LaunchInput};
+use launcher_core::gamelog;
+use launcher_core::instance::{effective_memory, split_args, suggested_jvm, user_jvm};
+use launcher_core::java::{self as jrules, JavaFit};
+use launcher_core::model::VersionJson;
+use launcher_core::rules::Features;
+use launcher_instances::{self as inst, Instance};
+use launcher_meta::{install, java};
+use serde::Serialize;
+use std::collections::BTreeMap;
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio_util::sync::CancellationToken;
+
+/// Tope del registro guardado, para que un juego que escribe sin parar no llene el disco.
+const LOG_MAX: u64 = 20 * 1024 * 1024;
+/// Cuánto del final del registro se muestra en pantalla.
+const LOG_VIEW: u64 = 256 * 1024;
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Game {
+    /// Carpeta de la instancia.
+    id: String,
+    /// «starting» o «running».
+    state: &'static str,
+    /// Segundos desde 1970.
+    started_at: u64,
+    #[serde(skip)]
+    version: String,
+    #[serde(skip)]
+    profile: String,
+    #[serde(skip)]
+    stop: CancellationToken,
+}
+
+#[derive(Default)]
+pub struct Games(Mutex<BTreeMap<String, Game>>);
+
+impl Games {
+    pub fn any(&self) -> bool {
+        !self.0.lock().unwrap().is_empty()
+    }
+
+    /// Error si esa instancia se está jugando.
+    pub fn free(&self, id: &str) -> R<()> {
+        if self.0.lock().unwrap().contains_key(id) {
+            return Err(err("playing"));
+        }
+        Ok(())
+    }
+
+    /// Error si alguna instancia abierta usa esa versión de Minecraft o ese loader.
+    pub fn free_version(&self, id: &str) -> R<()> {
+        if self.0.lock().unwrap().values().any(|g| g.version == id || g.profile == id) {
+            return Err(err("playing"));
+        }
+        Ok(())
+    }
+
+    fn list(&self) -> Vec<Game> {
+        self.0.lock().unwrap().values().cloned().collect()
+    }
+}
+
+/// Cómo terminó una partida.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Ended {
+    id: String,
+    /// closed · stopped · crashed
+    how: &'static str,
+    code: Option<i32>,
+}
+
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+#[tauri::command]
+pub fn games_list(s: State<AppState>) -> Vec<Game> {
+    s.games.list()
+}
+
+fn announce(app: &AppHandle) {
+    let _ = app.emit("games", app.state::<AppState>().games.list());
+}
+
+/// Abre el juego. Responde cuando ya está abierto; el cierre llega con el evento «game-ended».
+#[tauri::command]
+pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<()> {
+    let i = inst::load(&s.layout(), &id)?;
+    let stop = CancellationToken::new();
+    let game = Game {
+        id: id.clone(),
+        state: "starting",
+        started_at: now(),
+        version: i.config.version.clone(),
+        profile: i.config.profile_id(),
+        stop: stop.clone(),
+    };
+    {
+        let mut games = s.games.0.lock().unwrap();
+        if games.contains_key(&id) {
+            return Err(err("playing"));
+        }
+        let (v, p) = (&game.version, &game.profile);
+        let keys = [format!("instance:{id}"), format!("mod:{id}"), format!("import:{id}"), format!("version:{v}"), format!("loader:{p}")];
+        if keys.iter().any(|k| s.busy(k)) {
+            return Err(err("busy"));
+        }
+        games.insert(id.clone(), game);
+    }
+    announce(&app);
+    let opened = tokio::select! {
+        _ = stop.cancelled() => Err(err("cancelled")),
+        r = open(&s, &i) => r,
+    };
+    let opened = match opened {
+        Ok(o) => o,
+        Err(e) => {
+            s.games.0.lock().unwrap().remove(&id);
+            announce(&app);
+            return Err(e);
+        }
+    };
+    if let Some(g) = s.games.0.lock().unwrap().get_mut(&id) {
+        g.state = "running";
+        g.started_at = now();
+    }
+    announce(&app);
+    let minimize = s.settings.lock().unwrap().minimize_on_play;
+    if minimize {
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.minimize();
+        }
+    }
+    tauri::async_runtime::spawn(async move {
+        let (how, code) = opened.wait(&stop).await;
+        let s = app.state::<AppState>();
+        s.games.0.lock().unwrap().remove(&id);
+        announce(&app);
+        let _ = app.emit("game-ended", Ended { id, how, code });
+        // Vuelve cuando se cierra el último juego, o si este falló.
+        if (minimize && !s.games.any()) || how == "crashed" {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }
+    });
+    Ok(())
+}
+
+async fn open(s: &AppState, i: &Instance) -> R<Running> {
+    let l = s.layout();
+    let mc = &i.config.version;
+    let loader = i.config.loader.as_ref();
+    // Primero lo del equipo (no necesita internet) y después la cuenta.
+    if !install::is_installed(&l, mc) || loader.is_some_and(|x| !launcher_loaders::is_installed(&l, mc, x)) {
+        return Err(err("files_missing"));
+    }
+    let v = match loader {
+        Some(x) => launcher_loaders::read_merged(&l, mc, x)?,
+        None => install::read_version(&l, mc)?,
+    };
+    let (l2, v2, p2) = (l.clone(), v.clone(), s.platform.clone());
+    let ready = tauri::async_runtime::spawn_blocking(move || install::files_ready(&l2, &v2, &p2)).await.unwrap_or(false);
+    if !ready {
+        return Err(err("files_missing"));
+    }
+    let java = find_java(s, i, &v).await?;
+    let account = s.accounts.for_play().await?;
+
+    let game_dir = l.instance_game_dir(&i.folder);
+    let (l2, v2, dir) = (l.clone(), v.clone(), game_dir.clone());
+    let asset_mode = tauri::async_runtime::spawn_blocking(move || install::prepare_game_dir(&l2, &v2, &dir)).await.map_err(|_| err("internal"))??;
+    let o = &i.config.options;
+    let memory = effective_memory(o.memory, s.settings.lock().unwrap().memory);
+    let extra = split_args(&o.jvm_args).map_err(|e| err(e.code()))?;
+    let mut features = Features::none();
+    if o.resolution.is_some() {
+        features = features.with("has_custom_resolution");
+    }
+    let name = crate::brand::slug();
+    let cmd = args::build(&LaunchInput {
+        layout: &l,
+        version: &v,
+        platform: &s.platform,
+        features: &features,
+        java,
+        game_dir,
+        asset_mode,
+        account: &account,
+        launcher_name: &name,
+        launcher_version: env!("CARGO_PKG_VERSION"),
+        resolution: o.resolution.map(|r| (r.width, r.height)),
+        user_jvm: user_jvm(memory, &extra, &suggested_jvm(&v, &s.platform)),
+    });
+    Running::start(&cmd, &l.instance_log(&i.folder), &account.access_token).map_err(|e| {
+        // Sin el comando: lleva datos de la sesión.
+        eprintln!("no se pudo abrir el juego: {e}");
+        err("launch_failed")
+    })
+}
+
+/// El Java con el que se abre: el de la instancia, el de Ajustes o el de Mojang que pide la versión.
+async fn find_java(s: &AppState, i: &Instance, v: &VersionJson) -> R<PathBuf> {
+    let req = jrules::required(v);
+    let chosen = match &i.config.options.java_path {
+        Some(p) => Some(p.clone()),
+        None => {
+            let set = s.settings.lock().unwrap();
+            match set.java_mode {
+                JavaMode::Manual => Some(set.java_path.clone().ok_or(err("java_broken"))?),
+                JavaMode::Auto => None,
+            }
+        }
+    };
+    if let Some(p) = chosen {
+        let found = probe(&p).await.ok_or(err("java_broken"))?;
+        return match jrules::fit(found.major, req.major) {
+            JavaFit::Older => Err(err("java_old")),
+            _ => Ok(p),
+        };
+    }
+    let l = s.layout();
+    java::installed(&l, &s.platform, &req.component).ok_or(err("java_missing"))?;
+    Ok(jrules::game_binary(&l.runtime_dir(&req.component), &s.platform))
+}
+
+/// El juego abierto.
+struct Running {
+    child: tokio::process::Child,
+    readers: Vec<tokio::task::JoinHandle<()>>,
+}
+
+struct Log {
+    file: std::fs::File,
+    written: u64,
+    secret: String,
+}
+
+impl Log {
+    fn line(&mut self, text: &str) {
+        if self.written > LOG_MAX {
+            return;
+        }
+        // Las versiones viejas escriben la sesión en su registro: nunca se guarda.
+        let clean = text.replace(&self.secret, "***");
+        self.written += clean.len() as u64 + 1;
+        let _ = writeln!(self.file, "{clean}");
+        if self.written > LOG_MAX {
+            let _ = writeln!(self.file, "[…]");
+        }
+    }
+}
+
+impl Running {
+    fn start(cmd: &LaunchCommand, log: &Path, secret: &str) -> std::io::Result<Running> {
+        let log = Arc::new(Mutex::new(Log { file: std::fs::File::create(log)?, written: 0, secret: secret.into() }));
+        let mut c = tokio::process::Command::new(&cmd.program);
+        c.args(&cmd.args).current_dir(&cmd.cwd).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        #[cfg(windows)]
+        {
+            // Sin abrir una ventana de consola.
+            c.creation_flags(0x0800_0000);
+        }
+        let mut child = c.spawn()?;
+        let mut readers = Vec::new();
+        if let Some(o) = child.stdout.take() {
+            readers.push(tokio::spawn(copy(o, log.clone())));
+        }
+        if let Some(e) = child.stderr.take() {
+            readers.push(tokio::spawn(copy(e, log)));
+        }
+        Ok(Running { child, readers })
+    }
+
+    async fn wait(mut self, stop: &CancellationToken) -> (&'static str, Option<i32>) {
+        let status = tokio::select! {
+            r = self.child.wait() => r,
+            _ = stop.cancelled() => {
+                let _ = self.child.kill().await;
+                return ("stopped", None);
+            }
+        };
+        // Que se termine de escribir el registro (si otro proceso dejó la salida abierta, no se espera más).
+        for r in self.readers {
+            let _ = tokio::time::timeout(Duration::from_secs(3), r).await;
+        }
+        match status {
+            Ok(st) if st.success() => ("closed", Some(0)),
+            Ok(st) => ("crashed", st.code()),
+            Err(_) => ("crashed", None),
+        }
+    }
+}
+
+async fn copy(from: impl AsyncRead + Unpin, log: Arc<Mutex<Log>>) {
+    let clock = |ms: i64| chrono::DateTime::from_timestamp_millis(ms).map(|t| t.with_timezone(&chrono::Local).format("%H:%M:%S").to_string()).unwrap_or_default();
+    let mut from = BufReader::new(from);
+    let mut reader = gamelog::Reader::default();
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        match from.read_until(b'\n', &mut buf).await {
+            Ok(n) if n > 0 => {}
+            _ => break,
+        }
+        let line = String::from_utf8_lossy(&buf);
+        if let Some(text) = reader.push(line.trim_end_matches(['\r', '\n']), clock) {
+            log.lock().unwrap().line(&text);
+        }
+    }
+    if let Some(text) = reader.finish() {
+        log.lock().unwrap().line(&text);
+    }
+}
+
+/// Cierra el juego (o cancela si todavía se estaba abriendo).
+#[tauri::command]
+pub fn game_stop(s: State<AppState>, id: String) {
+    if let Some(g) = s.games.0.lock().unwrap().get(&id) {
+        g.stop.cancel();
+    }
+}
+
+/// El final del registro de la última partida. Vacío si todavía no se jugó.
+#[tauri::command]
+pub fn game_log(s: State<AppState>, id: String) -> R<String> {
+    let l = s.layout();
+    inst::load(&l, &id)?;
+    tail(&l.instance_log(&id)).map_err(|_| CmdError { code: "disk" })
+}
+
+fn tail(path: &Path) -> std::io::Result<String> {
+    let mut f = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
+        Err(e) => return Err(e),
+    };
+    let len = f.metadata()?.len();
+    let from = len.saturating_sub(LOG_VIEW);
+    f.seek(SeekFrom::Start(from))?;
+    let mut b = Vec::new();
+    f.take(LOG_VIEW).read_to_end(&mut b)?;
+    let text = String::from_utf8_lossy(&b).into_owned();
+    // Si se cortó por la mitad de una línea, se empieza en la siguiente.
+    Ok(match (from, text.find('\n')) {
+        (1.., Some(n)) => text[n + 1..].to_string(),
+        _ => text,
+    })
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    fn sh(dir: &Path, script: &str) -> LaunchCommand {
+        LaunchCommand { program: "/bin/sh".into(), args: vec!["-c".into(), script.into()], cwd: dir.into() }
+    }
+
+    async fn run(script: &str, stop: &CancellationToken) -> ((&'static str, Option<i32>), String) {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("game.log");
+        let r = Running::start(&sh(dir.path(), script), &log, "SECRETO").unwrap();
+        let end = r.wait(stop).await;
+        (end, tail(&log).unwrap())
+    }
+
+    #[tokio::test]
+    async fn cierre_normal_y_registro_sin_la_sesion() {
+        let (end, log) = run("echo Hola; echo 'Session ID is token:SECRETO:x' >&2", &CancellationToken::new()).await;
+        assert_eq!(end, ("closed", Some(0)));
+        assert!(log.contains("Hola") && log.contains("token:***:x") && !log.contains("SECRETO"));
+    }
+
+    #[tokio::test]
+    async fn cierre_con_error() {
+        let (end, log) = run("echo mal; exit 3", &CancellationToken::new()).await;
+        assert_eq!(end, ("crashed", Some(3)));
+        assert_eq!(log, "mal\n");
+    }
+
+    #[tokio::test]
+    async fn detener() {
+        let stop = CancellationToken::new();
+        let s2 = stop.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            s2.cancel();
+        });
+        assert_eq!(run("exec sleep 30", &stop).await.0, ("stopped", None));
+    }
+
+    #[test]
+    fn la_misma_instancia_no_se_abre_dos_veces() {
+        let g = Games::default();
+        let one = Game { id: "a".into(), state: "running", started_at: 0, version: "1.21.4".into(), profile: "fabric-x".into(), stop: Default::default() };
+        g.0.lock().unwrap().insert("a".into(), one);
+        assert_eq!(g.free("a").unwrap_err().code, "playing");
+        assert!(g.free("b").is_ok());
+        assert!(g.free_version("1.21.4").is_err() && g.free_version("fabric-x").is_err() && g.free_version("1.20.1").is_ok());
+    }
+}

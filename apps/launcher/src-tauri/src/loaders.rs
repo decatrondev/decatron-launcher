@@ -63,6 +63,8 @@ pub fn loader_install(app: AppHandle, s: State<AppState>, mc: String, loader: Lo
     if !valid_id(&mc) || !loader.is_valid() || !valid_id(&id) {
         return Err(err("loader_unavailable"));
     }
+    // Minecraft también se revisa: si alguien lo está jugando, se espera.
+    s.games.free_version(&mc)?;
     let handle = app.clone();
     start_task(app, &s, "loader", id, move |ctx, emit, cancel| async move {
         let java_mc = mc.clone();
@@ -107,5 +109,6 @@ pub async fn loader_remove(s: State<'_, AppState>, id: String) -> R<()> {
     if s.busy(&format!("loader:{id}")) {
         return Err(err("busy"));
     }
+    s.games.free_version(&id)?;
     loaders::remove(&s.layout(), &id).await.map_err(Into::into)
 }

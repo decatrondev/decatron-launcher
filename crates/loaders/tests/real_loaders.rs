@@ -60,6 +60,7 @@ async fn installs_a_real_loader() {
     for p in &cp {
         assert!(p.is_file(), "falta {}", p.display());
     }
+    assert!(minstall::files_ready(&ctx.layout, &v, &platform), "la revisión antes de jugar da un falso aviso");
     println!("classpath: {} archivos, todos en disco", cp.len());
     let acc = Account { name: "Prueba".into(), uuid: "0".into(), access_token: "0".into(), xuid: "0".into(), client_id: "0".into(), user_type: "msa".into() };
     let game = std::path::Path::new(&root).join("juego-prueba");

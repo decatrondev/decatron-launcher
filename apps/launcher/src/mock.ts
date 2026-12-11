@@ -2,6 +2,7 @@
 // ?demo=offline muestra el aviso sin conexión; ?demo=downloads, descargas en curso; ?demo=empty, sin instancias;
 // ?demo=fresh, la instancia elegida con la carpeta del juego vacía; ?demo=import / ?demo=import-mmc, la vista previa
 // de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
+// ?demo=playing, jugando la elegida; ?demo=play-…, jugar falla con ese código.
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
 import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
 
@@ -17,6 +18,7 @@ let settings: SettingsView = {
   discord: true,
   discordStatus: 'unconfigured',
   memory: { mode: 'auto' },
+  minimizeOnPlay: true,
   tasksRunning: false,
 }
 
@@ -232,6 +234,11 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       instances = instances.map(i => i.id === args?.id ? { ...i, name: String(args?.name) } : i)
       return r(instances.find(i => i.id === args?.id))
     }
+    case 'settings_set_minimize': settings = { ...settings, minimizeOnPlay: Boolean(args?.on) }; return r(settings)
+    case 'games_list': return r(demo() === 'playing' ? [{ id: 'serie-de-invierno', state: 'running', startedAt: 0 }] : [])
+    case 'play': if (demo() === 'crash') { window.dispatchEvent(new CustomEvent('mock-ended', { detail: { id: args?.id, how: 'crashed', code: 1 } })); return r(undefined) }
+      throw { code: demo()?.startsWith('play-') ? demo()!.slice(5) : 'network' }
+    case 'game_log': return r(args?.id === 'serie-de-invierno' ? Array.from({ length: 40 }, (_, n) => `[18:0${n % 10}:12] [${n % 9 === 4 ? 'WARN' : 'INFO'}] Mensaje de ejemplo número ${n + 1} del juego`).join('\n') : '')
     case 'accounts_list': case 'accounts_check': case 'account_renew': return r(accounts)
     case 'account_select': accounts = { ...accounts, accounts: accounts.accounts.map(a => ({ ...a, active: a.id === args?.id })) }; return r(accounts)
     case 'account_remove': {

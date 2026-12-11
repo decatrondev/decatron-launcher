@@ -25,13 +25,15 @@ pub struct Settings {
     pub discord: bool,
     /// Memoria por defecto: «Automática» es la que sugiere Mojang para cada versión.
     pub memory: Memory,
+    /// Minimizar el launcher al abrir el juego (vuelve al cerrarlo).
+    pub minimize_on_play: bool,
     /// Carpeta de la instancia elegida (la que se muestra en Inicio y se abre con JUGAR).
     pub selected_instance: Option<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, selected_instance: None }
+        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, minimize_on_play: true, selected_instance: None }
     }
 }
 
@@ -66,6 +68,7 @@ mod tests {
             java_path: Some("/j".into()),
             discord: false,
             memory: Memory::Fixed { mb: 4096 },
+            minimize_on_play: false,
             selected_instance: Some("mi-serie".into()),
         };
         s.save(&p).unwrap();

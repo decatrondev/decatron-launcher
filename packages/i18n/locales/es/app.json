@@ -214,7 +214,9 @@
     },
     "memory": "Memoria por defecto",
     "memoryDesc": "La que usan las instancias con memoria «Automática».",
-    "memoryAutoNote": "La que sugiere Mojang para cada versión (2 GB en las que no sugieren nada)."
+    "memoryAutoNote": "La que sugiere Mojang para cada versión (2 GB en las que no sugieren nada).",
+    "minimize": "Minimizar al jugar",
+    "minimizeDesc": "El launcher se minimiza al abrir el juego y vuelve cuando lo cierras."
   },
   "panel": {
     "label": "Instancia elegida",
@@ -232,7 +234,7 @@
     "changeAccount": "Cambiar",
     "changeAccountLabel": "Cambiar de cuenta",
     "accountProblem": "Tu cuenta necesita atención: mírala en Cuentas.",
-    "playSoon": "Tu cuenta está lista. El botón JUGAR todavía está en construcción."
+    "playInstall": "Falta instalar lo que usa esta instancia."
   },
   "guide": {
     "lead": "Una instancia es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego y Java se bajan una sola vez y las comparten.",
@@ -247,8 +249,8 @@
     "safeBody": "El juego y Java se descargan siempre de los servidores oficiales de Mojang, y los loaders de los de cada uno (Fabric, Quilt, Forge y NeoForge). Cada archivo se comprueba con su huella: si llega distinto, se rechaza y se vuelve a pedir.",
     "offlineTitle": "Sin conexión",
     "offlineBody": "Sin internet verás la última lista guardada y tus versiones instaladas. Para instalar algo nuevo hace falta conexión.",
-    "playTitle": "Para jugar hace falta tu cuenta",
-    "playBody": "Agrega tu cuenta de Microsoft en «Cuentas».",
+    "playTitle": "Cómo jugar",
+    "playBody": "Agrega tu cuenta de Microsoft en «Cuentas», elige la instancia y pulsa JUGAR a la derecha. Puedes abrir varias instancias a la vez (no la misma dos veces). Si algo falla, mira «Registro del juego» en la instancia.",
     "goInstances": "Ir a Mis instancias",
     "optionsTitle": "Ajustes propios",
     "optionsBody": "Cada instancia puede tener su memoria, su Java, argumentos extra de Java y el tamaño de la ventana. Si no cambias nada, usa lo de Ajustes: memoria automática (la que sugiere Mojang para la versión) y el Java correcto sin hacer nada.",
@@ -388,12 +390,14 @@
     "mmc_format": "Es una instancia de MultiMC muy vieja o de un formato desconocido (falta mmc-pack.json). Ábrela una vez en MultiMC o Prism para que la actualicen y vuelve a probar.",
     "curseforge_needs_key": "Es un modpack de CurseForge. Llegará cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods.",
     "import_unknown": "No es un modpack ni una instancia que se pueda importar. Elige un .mrpack, un .zip de MultiMC o Prism, o la carpeta de una instancia.",
-    "loader_version_missing": "El loader no publica la versión que pide."
+    "loader_version_missing": "El loader no publica la versión que pide.",
+    "playing": "Primero cierra el juego: está abierto."
   },
   "discord": {
     "inLauncher": "En el launcher",
     "button": "Descargar el launcher",
-    "instance": "{{name}} · Minecraft {{version}} · {{loader}}"
+    "instance": "{{name}} · Minecraft {{version}} · {{loader}}",
+    "playing": "Jugando"
   },
   "create": {
     "title": "Nueva instancia",
@@ -459,7 +463,7 @@
     "save": "Guardar",
     "discard": "Deshacer cambios",
     "saved": "Guardado",
-    "playNote": "Se aplican al jugar, cuando se pueda entrar con tu cuenta.",
+    "playNote": "Se aplican la próxima vez que juegues.",
     "argsPlaceholder": "Ejemplo: -XX:+UseG1GC",
     "loader": "Loader",
     "loaderDesc": "Lo que permite usar mods. Vanilla es Minecraft sin mods.",
@@ -757,6 +761,68 @@
     "bad_data": {
       "title": "Respuesta inesperada",
       "body": "Microsoft o Mojang respondieron algo que el launcher no entiende. Prueba más tarde."
+    }
+  },
+  "play": {
+    "play": "Jugar",
+    "playLabel": "Jugar {{name}}",
+    "install": "Instalar",
+    "installing": "Instalando…",
+    "starting": "Preparando… (cancelar)",
+    "cancelLabel": "Cancelar la apertura de {{name}}",
+    "stop": "Detener",
+    "stopLabel": "Detener {{name}}",
+    "stopTitle": "¿Detener {{name}}?",
+    "stopBody": "El juego se cerrará de golpe y puedes perder lo que no se haya guardado. Si responde, es mejor salir desde su menú.",
+    "stopConfirm": "Detener",
+    "keep": "Seguir jugando",
+    "others_one": "Hay otra instancia abierta.",
+    "others_other": "Hay otras {{count}} instancias abiertas.",
+    "crashTitle": "«{{name}}» se cerró por un error",
+    "crashBody": "El registro suele decir qué pasó. Si usas mods, prueba a apagar los últimos que agregaste.",
+    "crashCode": "Código {{code}}.",
+    "seeLog": "Ver el registro",
+    "seeAccounts": "Ir a Cuentas",
+    "dismiss": "Cerrar aviso",
+    "log": "Registro del juego",
+    "logTitle": "Registro · {{name}}",
+    "logCopy": "Copiar",
+    "logClose": "Cerrar",
+    "logEmpty": "Todavía no hay registro: aparece al jugar.",
+    "logNote": "Lo último que escribió el juego. Tu sesión no se guarda aquí, pero revisa antes de compartirlo: puede tener tu nombre de jugador y rutas de tu equipo."
+  },
+  "playErrors": {
+    "no_account": {
+      "title": "Falta tu cuenta",
+      "body": "Agrega tu cuenta de Microsoft en «Cuentas» para jugar."
+    },
+    "network": {
+      "title": "Sin conexión",
+      "body": "Para jugar hay que comprobar tu cuenta, y no se pudo hablar con Microsoft o Mojang. Revisa tu internet."
+    },
+    "playing": {
+      "title": "Ya está abierta",
+      "body": "Esta instancia ya se está jugando."
+    },
+    "files_missing": {
+      "title": "Faltan archivos del juego",
+      "body": "Los estamos bajando de nuevo. Cuando termine, pulsa JUGAR."
+    },
+    "java_missing": {
+      "title": "Falta Java",
+      "body": "Instálalo y después pulsa JUGAR."
+    },
+    "java_broken": {
+      "title": "El Java elegido no funciona",
+      "body": "Elige otro o vuelve a «Automático» en los ajustes de la instancia o en Ajustes."
+    },
+    "java_old": {
+      "title": "El Java elegido es muy viejo",
+      "body": "Esta versión de Minecraft pide uno más nuevo. Elige otro o vuelve a «Automático» en los ajustes de la instancia o en Ajustes."
+    },
+    "launch_failed": {
+      "title": "No se pudo abrir el juego",
+      "body": "Prueba a reparar la versión en Instancias → Versiones. Si sigue igual, revisa el Java elegido."
     }
   }
 }
