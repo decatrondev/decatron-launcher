@@ -1,0 +1,38 @@
+[package]
+name = "launcher-setup"
+description = "Instalador y desinstalador propios del launcher (por usuario, sin permisos de administrador)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "launcher_setup_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "launcher-setup"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json = { workspace = true }
+flate2 = "1"
+sha2 = "0.10"
+hex = "0.4"
+
+[dependencies]
+# `custom-protocol`: la interfaz siempre va dentro del programa (no hay servidor de desarrollo).
+tauri = { version = "2", features = ["custom-protocol"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+sha2 = "0.10"
+hex = "0.4"
+flate2 = "1"
+trash = "5"
+launcher-auth = { path = "../../../crates/auth" }
+
+[dev-dependencies]
+tempfile = "3"

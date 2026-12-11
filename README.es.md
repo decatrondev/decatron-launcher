@@ -12,7 +12,7 @@ de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además
 y NeoForge ([loaders](docs/es/app/loaders.md)), mods de Modrinth ([mods](docs/es/app/mods.md)) e importa modpacks de
 Modrinth e instancias de MultiMC/Prism ([importar](docs/es/app/importar.md)).
 También abre el juego ([jugar](docs/es/app/jugar.md)) con una o varias cuentas de Microsoft ([cuentas](docs/es/app/cuentas.md)).
-Las [actualizaciones](docs/es/app/actualizaciones.md) ya están hechas. Todavía no se puede descargar: lo que sigue es el instalador.
+Las [actualizaciones](docs/es/app/actualizaciones.md) y el [instalador de Windows](docs/es/app/instalar.md) ya están hechos. Todavía no se puede descargar: lo que sigue es la versión para Linux y la página de descarga.
 
 [English](README.md)
 
@@ -21,6 +21,7 @@ Las [actualizaciones](docs/es/app/actualizaciones.md) ya están hechas. Todavía
 |------|--------|
 | `apps/landing` | Web (React + Vite) |
 | `apps/launcher` | App de escritorio: interfaz React en `src/`, programa Tauri + Rust en `src-tauri/` |
+| `apps/setup` | Instalador y desinstalador de Windows, con ventana propia |
 | `crates/core` | Reglas puras: archivos de Mojang, reglas por sistema, bibliotecas, Java y argumentos de arranque (sin red ni disco) |
 | `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
 | `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
@@ -48,7 +49,7 @@ La API necesita `services/web/.env` (ver `.env.example`).
 ```sh
 npm run dev:app    # abre la app; la interfaz se sirve en http://localhost:5195
 npm run check:app  # traducciones, marca, tipos y build de la interfaz
-cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater
+cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater -p launcher-setup
 ```
 Una prueba aparte baja una versión y su Java reales desde Mojang (cientos de MB), solo si se pide:
 `LAUNCHER_REAL_DIR=/carpeta/temporal cargo test -p launcher-meta --test real_mojang -- --ignored`.

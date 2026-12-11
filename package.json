@@ -15,6 +15,7 @@
     "check:i18n": "node packages/i18n/scripts/check.mjs",
     "check:brand": "node scripts/check-brand.mjs",
     "check": "npm run check:i18n && npm run check:brand && npm run typecheck && npm run build",
-    "check:app": "npm run check:i18n && npm run check:brand && npm run build:app"
+    "build:setup": "npm run build -w @launcher/setup",
+    "check:app": "npm run check:i18n && npm run check:brand && npm run build:app && npm run build:setup"
   }
 }

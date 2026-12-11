@@ -8,6 +8,8 @@ import docsEs from '../locales/es/docs.json'
 import docsEn from '../locales/en/docs.json'
 import appEs from '../locales/es/app.json'
 import appEn from '../locales/en/app.json'
+import setupEs from '../locales/es/setup.json'
+import setupEn from '../locales/en/setup.json'
 
 // Hoy salen es y en; sumar un idioma es una carpeta más en locales/ y una línea aquí.
 export const LANGS = { es: 'Español', en: 'English' } as const
@@ -20,3 +22,5 @@ export const admin = { es: adminEs, en: adminEn } satisfies Record<Lang, unknown
 export const docs = { es: docsEs, en: docsEn } satisfies Record<Lang, unknown>
 /** Textos de la app de escritorio (apps/launcher). */
 export const app = { es: appEs, en: appEn } satisfies Record<Lang, unknown>
+/** Textos del instalador y desinstalador (apps/setup). */
+export const setup = { es: setupEs, en: setupEn } satisfies Record<Lang, unknown>

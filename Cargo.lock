@@ -2730,6 +2730,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "launcher-setup"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "hex",
+ "launcher-auth",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "thiserror 2.0.21",
+ "trash",
+]
+
+[[package]]
 name = "launcher-updater"
 version = "0.1.0"
 dependencies = [

@@ -1,6 +1,6 @@
 # Comprueba que la app de escritorio compila en Windows y Linux. Solo corre si cambian archivos
 # de la app o de lo que usa, no arma instaladores y guarda lo compilado entre corridas para ir rápido.
-# Al correrlo a mano (Actions → app → Run workflow) solo arma el .exe de Windows para probar, sin instalador.
+# Al correrlo a mano (Actions → app → Run workflow) arma el instalador de Windows para probar y comprueba que instala y quita.
 name: app
 
 on:
@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "apps/launcher/**"
+      - "apps/setup/**"
       - "crates/**"
       - "packages/**"
       - "brand.json"
@@ -19,6 +20,7 @@ on:
   pull_request:
     paths:
       - "apps/launcher/**"
+      - "apps/setup/**"
       - "crates/**"
       - "packages/**"
       - "brand.json"
@@ -71,18 +73,18 @@ jobs:
           shared-key: app
 
       - name: Clippy
-        run: cargo clippy -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater --all-targets --locked -- -D warnings
+        run: cargo clippy -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater -p launcher-setup --all-targets --locked -- -D warnings
 
       - name: Pruebas
-        run: cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater --locked
+        run: cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater -p launcher-setup --locked
 
   exe:
-    name: exe de Windows para probar
+    name: instalador de Windows para probar
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      # Más rápido que el perfil de publicación (LTO); el .exe es solo para probar.
+      # Más rápido que el perfil de publicación (LTO); es solo para probar.
       CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
@@ -101,11 +103,31 @@ jobs:
         with:
           shared-key: app-exe
 
-      - name: Armar el .exe (interfaz incluida, sin instalador)
+      - name: Armar la app (interfaz incluida)
         run: npm run tauri -w @launcher/app -- build --no-bundle
+
+      - name: Armar el instalador (con la app adentro)
+        shell: pwsh
+        run: |
+          npm run build:setup
+          if ($LASTEXITCODE) { exit 1 }
+          $env:LAUNCHER_PAYLOAD = "$PWD\target\release\launcher-app.exe"
+          cargo build --release -p launcher-setup --locked
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Instalar y desinstalar de verdad (sin ventana)
+        shell: pwsh
+        run: scripts/test-setup-windows.ps1
+
+      - name: Ponerle el nombre del producto
+        shell: pwsh
+        run: |
+          $brand = Get-Content brand.json -Raw | ConvertFrom-Json
+          Copy-Item target\release\launcher-setup.exe "$($brand.name) Setup.exe"
 
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-windows-prueba
-          path: target/release/launcher-app.exe
+          path: "* Setup.exe"
+          if-no-files-found: error
           retention-days: 7

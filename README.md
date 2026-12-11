@@ -11,7 +11,7 @@ instances ([how they work](docs/app/instances.md)) and installs Minecraft versio
 checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
 NeoForge loaders ([loaders](docs/app/loaders.md)), mods from Modrinth ([mods](docs/app/mods.md)), and imports Modrinth modpacks and MultiMC/Prism instances ([import](docs/app/import.md)).
 It also launches the game ([playing](docs/app/playing.md)) with one or more Microsoft accounts ([accounts](docs/app/accounts.md)).
-[Updates](docs/app/updates.md) are done. There is no download yet: the installer is next.
+[Updates](docs/app/updates.md) and the [Windows installer](docs/app/installing.md) are done. There is no download yet: the Linux version and the download page are next.
 
 [Español](README.es.md)
 
@@ -20,6 +20,7 @@ It also launches the game ([playing](docs/app/playing.md)) with one or more Micr
 |------|------------|
 | `apps/landing` | Website (React + Vite) |
 | `apps/launcher` | Desktop app: React UI in `src/`, Tauri + Rust program in `src-tauri/` |
+| `apps/setup` | Windows installer and uninstaller, with its own window |
 | `crates/core` | Pure rules: Mojang files, per-system rules, libraries, Java and launch arguments (no network or disk) |
 | `crates/meta` | Downloads from Mojang with fingerprint checks, retries and cancelling; install, repair and remove versions and Java |
 | `crates/loaders` | Loaders: version lists, Fabric and Quilt profiles, and the official Forge and NeoForge installers (run without a window) |
@@ -47,7 +48,7 @@ The API needs `services/web/.env` (see `.env.example`).
 ```sh
 npm run dev:app    # opens the app; the UI is served on http://localhost:5195
 npm run check:app  # translations, brand, types and UI build
-cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater
+cargo test -p launcher-app -p launcher-core -p launcher-meta -p launcher-instances -p launcher-loaders -p launcher-mods -p launcher-import -p launcher-auth -p launcher-release -p launcher-updater -p launcher-setup
 ```
 A separate test downloads a real version and its Java from Mojang (hundreds of MB), only when asked:
 `LAUNCHER_REAL_DIR=/temp/folder cargo test -p launcher-meta --test real_mojang -- --ignored`.

@@ -12,6 +12,7 @@ members = [
     "crates/release",
     "crates/updater",
     "apps/launcher/src-tauri",
+    "apps/setup/src-tauri",
 ]
 
 [workspace.package]

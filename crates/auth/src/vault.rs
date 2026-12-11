@@ -25,6 +25,15 @@ impl System {
     }
 }
 
+impl System {
+    /// Quita la llave (al desinstalar). Sin ella, las cuentas guardadas ya no se pueden abrir.
+    pub fn forget(&self) {
+        if let Ok(e) = self.entry() {
+            let _ = e.delete_credential();
+        }
+    }
+}
+
 fn why(e: keyring::v1::Error) -> Unavailable {
     eprintln!("almacén seguro: {e}");
     Unavailable

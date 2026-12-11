@@ -1,0 +1,60 @@
+{
+  "window": {
+    "minimize": "Minimizar",
+    "close": "Cerrar"
+  },
+  "language": "Idioma",
+  "version": "Versión {{v}}",
+  "welcome": {
+    "title": "Instalar {{brand}}",
+    "text": "Juega Minecraft con tus mods y tus modpacks, sin complicarte. El launcher descarga lo que haga falta.",
+    "shortcut": "Crear un acceso directo en el escritorio",
+    "note": "Se instala solo para tu usuario. No pide permisos de administrador.",
+    "install": "Instalar"
+  },
+  "work": {
+    "installing": "Instalando…",
+    "copy": "Copiando el programa",
+    "shortcuts": "Creando los accesos directos",
+    "prepare": "Dejando todo listo",
+    "removing": "Desinstalando…",
+    "data": "Moviendo tus instancias a la papelera",
+    "keep": "Dejando tus instancias donde están",
+    "sessions": "Cerrando tus cuentas",
+    "app": "Quitando el programa"
+  },
+  "done": {
+    "title": "Listo para jugar",
+    "text": "{{brand}} ya está instalado. Cuando haya una versión nueva, te avisará.",
+    "open": "Abrir {{brand}}"
+  },
+  "uninstall": {
+    "title": "Desinstalar {{brand}}",
+    "text": "Se quita el programa y se cierran tus cuentas en este equipo.",
+    "remove": "Mover también mis instancias y mundos a la papelera",
+    "hintKeep": "Se quedan en tu equipo. Si vuelves a instalar el launcher, estarán ahí.",
+    "hintRemove": "También se borran los archivos del juego y los ajustes. Puedes recuperar tus mundos desde la papelera.",
+    "where": "Están en: {{path}}",
+    "go": "Desinstalar",
+    "cancel": "Cancelar",
+    "runningTitle": "{{brand}} está abierto",
+    "runningText": "Ciérralo y pulsa «Revisar de nuevo». No es un error.",
+    "recheck": "Revisar de nuevo",
+    "doneTitle": "Desinstalado",
+    "doneKeep": "{{brand}} ya no está en este equipo. Tus instancias y mundos siguen en: {{path}}",
+    "doneTrash": "{{brand}} ya no está en este equipo. Tus instancias y mundos están en la papelera.",
+    "doneAll": "{{brand}} ya no está en este equipo."
+  },
+  "error": {
+    "install": "No se pudo instalar",
+    "uninstall": "No se pudo desinstalar",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "APP_RUNNING": "{{brand}} está abierto. Ciérralo y vuelve a intentar.",
+    "PAYLOAD_CORRUPT": "El instalador está dañado. Descárgalo de nuevo.",
+    "IO": "No se pudo escribir en este equipo. Revisa que haya espacio en el disco, cierra el juego si está abierto y vuelve a intentar.",
+    "TRASH": "No se pudo mover tus instancias a la papelera, así que no se borró nada. Cierra el juego si está abierto y vuelve a intentar.",
+    "NOT_INSTALLED": "{{brand}} no está instalado en este equipo: no hay nada que quitar.",
+    "OTHER": "Pasó algo inesperado. Vuelve a intentar."
+  }
+}

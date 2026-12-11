@@ -1,0 +1,60 @@
+{
+  "window": {
+    "minimize": "Minimize",
+    "close": "Close"
+  },
+  "language": "Language",
+  "version": "Version {{v}}",
+  "welcome": {
+    "title": "Install {{brand}}",
+    "text": "Play Minecraft with your mods and modpacks, hassle-free. The launcher downloads whatever it needs.",
+    "shortcut": "Create a desktop shortcut",
+    "note": "Installs only for your user. No administrator permission needed.",
+    "install": "Install"
+  },
+  "work": {
+    "installing": "Installing…",
+    "copy": "Copying the program",
+    "shortcuts": "Creating the shortcuts",
+    "prepare": "Getting everything ready",
+    "removing": "Uninstalling…",
+    "data": "Moving your instances to the trash",
+    "keep": "Leaving your instances where they are",
+    "sessions": "Signing out of your accounts",
+    "app": "Removing the program"
+  },
+  "done": {
+    "title": "Ready to play",
+    "text": "{{brand}} is installed. When there is a new version, it will let you know.",
+    "open": "Open {{brand}}"
+  },
+  "uninstall": {
+    "title": "Uninstall {{brand}}",
+    "text": "The program is removed and your accounts are signed out on this computer.",
+    "remove": "Also move my instances and worlds to the trash",
+    "hintKeep": "They stay on your computer. If you install the launcher again, they will be there.",
+    "hintRemove": "The game files and settings are deleted too. You can get your worlds back from the trash.",
+    "where": "They are in: {{path}}",
+    "go": "Uninstall",
+    "cancel": "Cancel",
+    "runningTitle": "{{brand}} is open",
+    "runningText": "Close it and press “Check again”. It's not an error.",
+    "recheck": "Check again",
+    "doneTitle": "Uninstalled",
+    "doneKeep": "{{brand}} is no longer on this computer. Your instances and worlds are still in: {{path}}",
+    "doneTrash": "{{brand}} is no longer on this computer. Your instances and worlds are in the trash.",
+    "doneAll": "{{brand}} is no longer on this computer."
+  },
+  "error": {
+    "install": "Couldn't install",
+    "uninstall": "Couldn't uninstall",
+    "retry": "Try again",
+    "close": "Close",
+    "APP_RUNNING": "{{brand}} is open. Close it and try again.",
+    "PAYLOAD_CORRUPT": "The installer is damaged. Download it again.",
+    "IO": "Couldn't write to this computer. Check that there is disk space, close the game if it's open, and try again.",
+    "TRASH": "Couldn't move your instances to the trash, so nothing was deleted. Close the game if it's open and try again.",
+    "NOT_INSTALLED": "{{brand}} is not installed on this computer: there is nothing to remove.",
+    "OTHER": "Something unexpected happened. Try again."
+  }
+}

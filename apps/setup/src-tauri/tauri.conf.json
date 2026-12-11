@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "launcher-setup",
+  "identifier": "dev.placeholder.setup",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../../launcher/src-tauri/icons/32x32.png", "../../launcher/src-tauri/icons/128x128.png", "../../launcher/src-tauri/icons/icon.png", "../../launcher/src-tauri/icons/icon.ico"]
+  }
+}
