@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Modal, Notice, Progress, TabPanel, Tabs } from '@launcher/ui/react'
+import brand from '@brand'
 import { api, errorCode, openUrl, type Account } from '../api'
 import { Face, useAccounts } from '../accounts'
-import { CheckIcon, PlusIcon, UserIcon } from '../shell/icons'
+import { BookIcon, CheckIcon, PlusIcon, UserIcon } from '../shell/icons'
 import { LoginModal } from './accounts/LoginModal'
 import { useAccountError } from './accounts/errors'
 
@@ -30,7 +31,8 @@ export function Accounts() {
 }
 
 function Guide({ onGo }: { onGo: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const docs = (en: string, es: string) => `${brand.repo}/blob/main/docs/${i18n.language === 'en' ? `app/${en}` : `es/app/${es}`}`
   return (
     <div className="guide">
       <p className="guide-lead">{t('accounts.guideLead')}</p>
@@ -48,6 +50,10 @@ function Guide({ onGo }: { onGo: () => void }) {
       <Notice title={t('accounts.safeTitle')}>{t('accounts.safeBody')}</Notice>
       <Notice title={t('accounts.gamePassTitle')}>{t('accounts.gamePassBody')}</Notice>
       <Notice title={t('accounts.renewTitle')}>{t('accounts.renewBody')}</Notice>
+      <div className="setting-actions">
+        <Button variant="ghost" onClick={() => openUrl(docs('accounts.md', 'cuentas.md'))}><BookIcon size={18} /> {t('accounts.docs')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('playing.md', 'jugar.md'))}><BookIcon size={18} /> {t('accounts.docsPlay')}</Button>
+      </div>
     </div>
   )
 }

@@ -47,9 +47,9 @@ descargado se queda en la carpeta anterior. Dentro se usa el mismo orden de carp
 `versions/`, `libraries/`, `assets/` y `runtime/` (Java).
 
 ## Presencia en Discord
-Con Discord abierto en el mismo equipo, tu perfil muestra «En el launcher», la instancia elegida (nombre, versión de Minecraft y loader) y un botón para descargarlo.
+Con Discord abierto en el mismo equipo, tu perfil muestra «En el launcher» (o «Jugando», con el tiempo), la instancia (nombre, versión de Minecraft y loader) y un botón para descargarlo.
 Se apaga en **Ajustes → Presencia en Discord**. Si Discord no está abierto, el launcher espera y reintenta solo.
 
 ## Jugar
-Para abrir el juego falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión
-del launcher. Las versiones que instales ahora quedan listas para entonces.
+Para abrir el juego hacen falta una cuenta de Microsoft ([cuentas](cuentas.md)) y una instancia con esa versión
+([instancias](instancias.md)). Cómo se juega: [jugar](jugar.md).

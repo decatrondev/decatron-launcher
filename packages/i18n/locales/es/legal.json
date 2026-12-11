@@ -1,5 +1,5 @@
 {
-  "updated": "Última actualización: 8 de diciembre de 2026",
+  "updated": "Última actualización: 11 de diciembre de 2026",
   "back": "Volver al inicio",
   "privacy": {
     "title": "Privacidad",
@@ -16,21 +16,25 @@
       },
       "app": {
         "title": "El launcher",
-        "note": "El launcher todavía está en desarrollo. Esto es lo que hará; si cambia algo, actualizaremos esta página antes de publicarlo.",
+        "note": "El launcher está en pruebas. Lo que todavía no existe se dice en futuro; si cambia algo, actualizaremos esta página antes de publicarlo.",
         "items": {
           "login": "Inicias sesión con tu cuenta Microsoft en la página oficial de Microsoft. Nunca vemos tu contraseña.",
-          "session": "Los datos de tu sesión se guardan en tu equipo. No los enviamos a nuestros servidores.",
+          "session": "Tu sesión, tu nombre de jugador y tu skin se guardan cifrados en tu equipo. La llave está en el almacén seguro de tu sistema; si un Linux no tiene uno, queda en un archivo de tu usuario y el launcher te avisa. No los enviamos a nuestros servidores.",
+          "talks": "Para entrar y para renovar la sesión (al jugar y, como mucho una vez al día, al abrir el launcher), el launcher habla directo con Microsoft, Xbox y Mojang. La imagen de tu skin se baja del servidor de Mojang.",
+          "remove": "Al quitar una cuenta, el launcher borra su sesión de tu equipo. El permiso que le diste se retira en la página de Microsoft.",
+          "gamelog": "Lo que el juego escribe mientras juegas se guarda en un registro solo en tu equipo, sin el permiso de tu sesión. Puede tener tu nombre de jugador y rutas de tu equipo. No lo recibimos.",
           "crash": "Si el launcher falla, podrá enviarnos un informe de error para arreglarlo. Será opcional, se podrá desactivar en los ajustes y no incluirá datos personales.",
           "stats": "No recopila estadísticas de uso.",
           "decatron": "Si vinculas el launcher con tu cuenta de Decatron para entrar a series, se compartirá lo necesario para darte acceso. Explicaremos el detalle aquí antes de que esa función exista.",
           "downloads": "El juego y Java se descargan directo de los servidores de Mojang; como en cualquier descarga, Mojang ve tu dirección IP. Esas descargas no pasan por nuestros servidores.",
-          "discord": "Si tienes Discord abierto, el launcher le avisa que lo estás usando para mostrarlo en tu perfil. Es una conexión dentro de tu equipo y se apaga en los ajustes."
+          "discord": "Si tienes Discord abierto, el launcher le pasa lo que se ve en tu perfil: que lo estás usando o jugando, desde cuándo, y el nombre, la versión y el loader de la instancia. Es una conexión dentro de tu equipo y se apaga en los ajustes."
         }
       },
       "third": {
         "title": "Servicios de terceros",
         "items": {
-          "microsoft": "Microsoft y Mojang: inicio de sesión y descarga del juego, con sus propias políticas de privacidad.",
+          "microsoft": "Microsoft, Xbox y Mojang: inicio de sesión, skin y descarga del juego y de Java, con sus propias políticas de privacidad.",
+          "loaders": "Fabric, Quilt, Forge y NeoForge: si usas uno de estos loaders, se descarga directo de sus servidores.",
           "mods": "Modrinth y CurseForge: los mods y modpacks se descargan directo desde ellos. Algunos modpacks de Modrinth bajan archivos de GitHub o GitLab, que su formato permite.",
           "cloudflare": "Cloudflare: red por la que pasa el tráfico de esta web."
         }

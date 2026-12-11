@@ -22,7 +22,7 @@ the window): see [import](import.md).
 
 ## Choose which one to play
 **Select** marks the instance you are going to play: it shows on **Home** and in the right panel, and it is the one
-the **PLAY** button will open. The first instance you create is selected automatically.
+the **PLAY** button opens ([playing](playing.md)). The first instance you create is selected automatically.
 
 ## Rename, duplicate, open folder and delete
 From each instance's **Settings** (or by pressing its card):
@@ -50,7 +50,7 @@ They only change that instance and are stored with **Save**:
   an option, yours wins.
 - **Window size**: the game default or a manual one (from 320 to 16384).
 
-These settings apply when playing, once you can sign in with your Microsoft account (pending Mojang's approval).
+They apply the next time you launch the game ([playing](playing.md)).
 
 ## Where they are stored
 Inside the data folder (**Settings → Data folder**):
@@ -59,6 +59,7 @@ Inside the data folder (**Settings → Data folder**):
 instances/
   my-series/
     instance.json   name, version and own settings
+    game.log        log of the last time you played
     minecraft/      the game folder: worlds, game settings, screenshots
 ```
 

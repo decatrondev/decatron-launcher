@@ -52,6 +52,8 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
       <Notice title={t('guide.playTitle')}>{t('guide.playBody')}</Notice>
       <div className="setting-actions">
         <Button variant="ghost" onClick={() => openUrl(docs('instances.md', 'instancias.md'))}><BookIcon size={18} /> {t('guide.docsInstances')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('playing.md', 'jugar.md'))}><BookIcon size={18} /> {t('guide.docsPlay')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(docs('accounts.md', 'cuentas.md'))}><BookIcon size={18} /> {t('guide.docsAccounts')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('versions.md', 'versiones.md'))}><BookIcon size={18} /> {t('guide.docsVersions')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('loaders.md', 'loaders.md'))}><BookIcon size={18} /> {t('guide.docsLoaders')}</Button>
         <Button variant="ghost" onClick={() => openUrl(docs('import.md', 'importar.md'))}><BookIcon size={18} /> {t('guide.docsImport')}</Button>

@@ -22,7 +22,7 @@ sobre la ventana): ver [importar](importar.md).
 
 ## Elegir con cuál jugar
 **Elegir** marca la instancia con la que vas a jugar: se muestra en **Inicio** y en el panel de la derecha, y es
-la que abrirá el botón **JUGAR**. La primera instancia que crees queda elegida sola.
+la que abre el botón **JUGAR** ([jugar](jugar.md)). La primera instancia que crees queda elegida sola.
 
 ## Renombrar, duplicar, abrir carpeta y borrar
 Desde **Ajustes** de cada instancia (o pulsando su tarjeta):
@@ -50,8 +50,7 @@ Solo cambian esa instancia y se guardan con **Guardar**:
   que si repiten una opción, gana la tuya.
 - **Tamaño de la ventana**: el del juego o uno a mano (de 320 a 16384).
 
-Estos ajustes se aplican al jugar, cuando se pueda entrar con tu cuenta de Microsoft (falta la aprobación de
-Mojang).
+Se aplican la próxima vez que abras el juego ([jugar](jugar.md)).
 
 ## Dónde se guardan
 Dentro de la carpeta de datos (**Ajustes → Carpeta de datos**):
@@ -60,6 +59,7 @@ Dentro de la carpeta de datos (**Ajustes → Carpeta de datos**):
 instances/
   mi-serie/
     instance.json   nombre, versión y ajustes propios
+    game.log        registro de la última partida
     minecraft/      la carpeta del juego: mundos, ajustes del juego, capturas
 ```
 

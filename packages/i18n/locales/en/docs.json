@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Current status",
-      "note": "The launcher is in testing and cannot be downloaded yet. It already creates instances, installs Minecraft versions and their Java, the Fabric, Quilt, Forge and NeoForge loaders, mods from Modrinth, and imports Modrinth modpacks and MultiMC or Prism instances; to play, Microsoft sign-in is still missing, pending Mojang's approval.",
+      "note": "The launcher is in testing and cannot be downloaded yet. You can already play with it: it creates instances, installs Minecraft versions, Java and loaders, brings in mods and modpacks from Modrinth, and launches the game with your Microsoft account.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances.",
-        "next": "Next: accounts, CurseForge (once we get access) and updating modpacks."
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer). Playing: launch and stop the game, several instances at once and the game log.",
+        "next": "Next: the installer with updates, CurseForge (once we get access) and updating modpacks."
       }
     },
     "instances": {
@@ -22,6 +22,34 @@
         "s4": "In each instance's Settings you can rename it, duplicate it (everything is copied, worlds included), open its folder or delete it."
       }
     },
+    "accounts": {
+      "title": "Accounts",
+      "text": "To play you need a Microsoft account that owns Minecraft: Java Edition. You add it once and the launcher remembers it.",
+      "steps": {
+        "s1": "Open Accounts → My accounts and press Add account.",
+        "s2": "Press Sign in with the browser and sign in on Microsoft's page with the account you use for Minecraft.",
+        "s3": "Come back to the launcher: your player name shows in the list and on the right."
+      },
+      "items": {
+        "code": "If the browser doesn't work, Use a code lets you sign in from another computer or your phone. Don't share that code or type one someone else sends you.",
+        "many": "You can add several accounts. You play with the one marked In use; to change it, press Use on another.",
+        "session": "We never see your password. The session is stored encrypted on your computer and only used with Microsoft, Xbox and Mojang.",
+        "renew": "The session renews itself. If you don't open the launcher for a long time or change your password, Microsoft may ask you to sign in again: it's not an error.",
+        "gamepass": "With Game Pass, the first time you have to open the official Minecraft launcher and choose a player name."
+      }
+    },
+    "play": {
+      "title": "Playing",
+      "text": "With your account added and an instance selected, press PLAY in the right panel. The launcher checks the files, Java and your account, and launches the game.",
+      "items": {
+        "missing": "If files are missing, they are downloaded on their own; if Java is missing, it asks whether to install it.",
+        "minimize": "The launcher minimizes while you play and comes back when you close the game. Change it in Settings → Minimize when playing.",
+        "several": "You can open several instances at once, but not the same one twice.",
+        "stop": "Stop closes the game abruptly and you may lose anything unsaved. If it responds, it's better to quit from its menu.",
+        "log": "If the game closes because of an error, the app tells you. Game log, in the instance, shows what happened. Your session isn't saved there, but check it before sharing it.",
+        "offline": "Launching the game needs a connection, because your account has to be checked."
+      }
+    },
     "instanceOptions": {
       "title": "Per-instance settings",
       "items": {
@@ -29,7 +57,7 @@
         "java": "Java: the one from Settings or a specific one, which is checked before saving.",
         "args": "Extra Java arguments, separated by spaces (with quotes if a value has spaces). They go last.",
         "resolution": "Game window size: the game default or a manual one (from 320 to 16384).",
-        "when": "They apply when playing, once signing in with your account is possible."
+        "when": "They apply the next time you launch the game."
       }
     },
     "instanceDelete": {
@@ -118,11 +146,7 @@
     },
     "discord": {
       "title": "Discord presence",
-      "text": "With Discord open on the same computer, your profile shows you're in the launcher and the selected instance (name, version and loader), with a button to download it. Turn it off in Settings → Discord presence. If Discord isn't open, the launcher waits and tries again on its own."
-    },
-    "play": {
-      "title": "Playing",
-      "text": "Launching the game needs you to sign in with your Microsoft account, and Mojang hasn't approved the launcher's sign-in yet. Your instances and versions will be ready by then."
+      "text": "With Discord open on the same computer, your profile shows you're in the launcher or playing (with the time) and the instance (name, version and loader), with a button to download it. Turn it off in Settings → Discord presence. If Discord isn't open, the launcher waits and tries again on its own."
     },
     "more": {
       "title": "More detail",

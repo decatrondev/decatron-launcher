@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya crea instancias, instala versiones de Minecraft y su Java, los loaders Fabric, Quilt, Forge y NeoForge, mods de Modrinth, e importa modpacks de Modrinth e instancias de MultiMC o Prism; para jugar falta el inicio de sesión con Microsoft, que espera la aprobación de Mojang.",
+      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya se puede jugar: crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, y abre el juego con tu cuenta de Microsoft.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism.",
-        "next": "Lo próximo: cuentas, CurseForge (cuando nos den acceso) y actualizar modpacks."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo). Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
+        "next": "Lo próximo: el instalador con actualizaciones, CurseForge (cuando nos den acceso) y actualizar modpacks."
       }
     },
     "instances": {
@@ -22,6 +22,34 @@
         "s4": "En Ajustes de cada instancia puedes renombrarla, duplicarla (se copia todo, mundos incluidos), abrir su carpeta o borrarla."
       }
     },
+    "accounts": {
+      "title": "Cuentas",
+      "text": "Para jugar hace falta una cuenta de Microsoft con Minecraft: Java Edition comprado. Se agrega una vez y el launcher la recuerda.",
+      "steps": {
+        "s1": "Abre Cuentas → Mis cuentas y pulsa Agregar cuenta.",
+        "s2": "Pulsa Entrar con el navegador y entra en la página de Microsoft con la cuenta que usas para Minecraft.",
+        "s3": "Vuelve al launcher: tu nombre de jugador aparece en la lista y a la derecha."
+      },
+      "items": {
+        "code": "Si el navegador no sirve, Usar un código te deja entrar desde otro equipo o desde tu teléfono. No compartas ese código ni escribas uno que te mande otra persona.",
+        "many": "Puedes agregar varias cuentas. Se juega con la que dice En uso; para cambiarla, pulsa Usar en otra.",
+        "session": "Nunca vemos tu contraseña. La sesión se guarda cifrada en tu equipo y solo se usa con Microsoft, Xbox y Mojang.",
+        "renew": "La sesión se renueva sola. Si pasas mucho tiempo sin abrir el launcher o cambias tu contraseña, Microsoft puede pedirte entrar de nuevo: no es un error.",
+        "gamepass": "Con Game Pass, la primera vez hay que abrir el launcher oficial de Minecraft y elegir un nombre de jugador."
+      }
+    },
+    "play": {
+      "title": "Jugar",
+      "text": "Con tu cuenta agregada y una instancia elegida, pulsa JUGAR en el panel de la derecha. El launcher revisa los archivos, Java y tu cuenta, y abre el juego.",
+      "items": {
+        "missing": "Si faltan archivos, se bajan solos; si falta Java, te pregunta si lo instala.",
+        "minimize": "El launcher se minimiza mientras juegas y vuelve al cerrar el juego. Se cambia en Ajustes → Minimizar al jugar.",
+        "several": "Puedes abrir varias instancias a la vez, pero no la misma dos veces.",
+        "stop": "Detener cierra el juego de golpe y puedes perder lo que no se haya guardado. Si responde, es mejor salir desde su menú.",
+        "log": "Si el juego se cierra por un error, la app avisa. Registro del juego, en la instancia, muestra qué pasó. Tu sesión no se guarda ahí, pero revísalo antes de compartirlo.",
+        "offline": "Para abrir el juego hace falta conexión, porque hay que comprobar tu cuenta."
+      }
+    },
     "instanceOptions": {
       "title": "Ajustes de cada instancia",
       "items": {
@@ -29,7 +57,7 @@
         "java": "Java: el de Ajustes o uno propio, que se comprueba antes de guardar.",
         "args": "Argumentos extra de Java, separados por espacios (con comillas si un valor lleva espacios). Van al final.",
         "resolution": "Tamaño de la ventana del juego: el del juego o uno a mano (de 320 a 16384).",
-        "when": "Se aplican al jugar, cuando se pueda entrar con tu cuenta."
+        "when": "Se aplican la próxima vez que abras el juego."
       }
     },
     "instanceDelete": {
@@ -118,11 +146,7 @@
     },
     "discord": {
       "title": "Presencia en Discord",
-      "text": "Con Discord abierto en el mismo equipo, tu perfil muestra que estás en el launcher y la instancia elegida (nombre, versión y loader), con un botón para descargarlo. Se apaga en Ajustes → Presencia en Discord. Si Discord no está abierto, el launcher espera y vuelve a intentarlo solo."
-    },
-    "play": {
-      "title": "Jugar",
-      "text": "Para abrir el juego falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión del launcher. Tus instancias y versiones quedan listas para entonces."
+      "text": "Con Discord abierto en el mismo equipo, tu perfil muestra que estás en el launcher o jugando (con el tiempo) y la instancia (nombre, versión y loader), con un botón para descargarlo. Se apaga en Ajustes → Presencia en Discord. Si Discord no está abierto, el launcher espera y vuelve a intentarlo solo."
     },
     "more": {
       "title": "Más detalle",

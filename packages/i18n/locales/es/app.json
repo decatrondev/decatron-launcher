@@ -169,7 +169,9 @@
     "decatron": "Decatron · para las series del bot",
     "decatronWaitTitle": "Conectar con Decatron aún está en construcción",
     "decatronWaitBody": "Servirá para unirte a las series de tus streamers favoritos.",
-    "privacy": "Entras siempre en la página oficial de Microsoft. Nunca vemos tu contraseña."
+    "privacy": "Entras siempre en la página oficial de Microsoft. Nunca vemos tu contraseña.",
+    "docs": "Documentación de cuentas",
+    "docsPlay": "Documentación de jugar"
   },
   "settings": {
     "title": "Ajustes",
@@ -271,7 +273,9 @@
     "docsLoaders": "Documentación de loaders",
     "importTitle": "Importar",
     "importBody": "Con «Importar» traes un modpack de Modrinth (.mrpack) o una instancia de MultiMC o Prism (carpeta o .zip). También puedes soltar el archivo sobre la ventana. Antes de importar ves qué trae; si algo falla o cancelas, no queda nada a medias.",
-    "docsImport": "Importar"
+    "docsImport": "Importar",
+    "docsAccounts": "Documentación de cuentas",
+    "docsPlay": "Documentación de jugar"
   },
   "versions": {
     "search": "Buscar versión",
