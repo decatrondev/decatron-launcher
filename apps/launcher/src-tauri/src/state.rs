@@ -18,6 +18,7 @@ pub struct Task {
 }
 
 pub struct AppState {
+    pub accounts: crate::accounts::AccountsState,
     pub settings: Mutex<Settings>,
     pub settings_path: PathBuf,
     pub default_data_dir: PathBuf,

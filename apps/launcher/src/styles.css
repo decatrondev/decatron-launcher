@@ -414,3 +414,31 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .import-optional .ui-check span { overflow-wrap: anywhere; }
 .import-list { margin: 0; padding-left: 1.25rem; }
 .import-list code { overflow-wrap: anywhere; }
+
+/* Cuentas. La cara es un recorte de la skin (8×8 de una imagen de 64 de ancho), con el gorro encima. */
+.accounts { display: flex; flex-direction: column; gap: .75rem; max-width: 52rem; }
+.accounts > h2 { margin: .25rem 0 0; }
+.account-row[data-selected] { border-color: var(--accent); }
+.account-row p { margin: 0; }
+.face {
+  --face: 2.125rem;
+  width: var(--face);
+  height: var(--face);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: .375rem;
+  background-color: var(--chip);
+  background-size: calc(var(--face) * 8) auto;
+  background-position: calc(var(--face) * -5) calc(var(--face) * -1), calc(var(--face) * -1) calc(var(--face) * -1);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  color: var(--accent-text);
+  font-family: var(--head);
+  font-weight: 600;
+}
+.face--lg { --face: 2.75rem; }
+.side-account-text { overflow-wrap: anywhere; }
+.side-hint--warn { color: var(--warn); }
+.login-code { display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .75rem; background: var(--chip); border-radius: .75rem; }
+.login-code output { font-family: var(--mono, ui-monospace, monospace); font-size: 1.5rem; letter-spacing: .15em; color: var(--strong); user-select: all; }

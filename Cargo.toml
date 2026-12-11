@@ -8,6 +8,7 @@ members = [
     "crates/loaders",
     "crates/mods",
     "crates/import",
+    "crates/auth",
     "apps/launcher/src-tauri",
 ]
 

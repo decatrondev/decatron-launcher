@@ -1,8 +1,9 @@
 // Datos de muestra SOLO para ver la interfaz en el navegador (capturas). La app real nunca los usa.
 // ?demo=offline muestra el aviso sin conexión; ?demo=downloads, descargas en curso; ?demo=empty, sin instancias;
 // ?demo=fresh, la instancia elegida con la carpeta del juego vacía; ?demo=import / ?demo=import-mmc, la vista previa
-// de importar (con &blocked, un archivo de un servidor no permitido).
-import type { ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
+// de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
+// ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
+import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -17,6 +18,15 @@ let settings: SettingsView = {
   discordStatus: 'unconfigured',
   memory: { mode: 'auto' },
   tasksRunning: false,
+}
+
+let accounts: AccountsView = {
+  accounts: ['noaccount', 'vault'].includes(demo() ?? '') || demo()?.startsWith('login-') ? [] : [
+    { id: 'a1', name: 'Jugadora_01', skin: null, active: true, problem: null },
+    { id: 'a2', name: 'ElOtroJugador', skin: null, active: false, problem: 'sign_in_again' },
+  ],
+  storage: demo() === 'file' ? 'file' : 'vault',
+  problem: demo() === 'vault' ? 'vault_locked' : null,
 }
 
 const base = '/home/jugador/.local/share/net.decatron.launcher/instances'
@@ -221,6 +231,20 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     case 'instance_rename': {
       instances = instances.map(i => i.id === args?.id ? { ...i, name: String(args?.name) } : i)
       return r(instances.find(i => i.id === args?.id))
+    }
+    case 'accounts_list': case 'accounts_check': case 'account_renew': return r(accounts)
+    case 'account_select': accounts = { ...accounts, accounts: accounts.accounts.map(a => ({ ...a, active: a.id === args?.id })) }; return r(accounts)
+    case 'account_remove': {
+      const list = accounts.accounts.filter(a => a.id !== args?.id)
+      accounts = { ...accounts, accounts: list.map((a, i) => ({ ...a, active: list.some(x => x.active) ? a.active : i === 0 })) }
+      return r(accounts)
+    }
+    case 'account_login': {
+      if (demo()?.startsWith('login-')) throw { code: demo()!.slice(6) }
+      window.dispatchEvent(new CustomEvent('mock-login', { detail: args?.method === 'code'
+        ? { step: 'code', userCode: 'ABCD1234', url: 'https://www.microsoft.com/link', minutes: 15 }
+        : { step: 'browser', url: 'https://login.microsoftonline.com/' } }))
+      return new Promise<T>(() => {})
     }
     case 'instance_delete': instances = instances.filter(i => i.id !== args?.id); return r(undefined)
     default: return r(undefined)

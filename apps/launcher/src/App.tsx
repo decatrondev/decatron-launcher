@@ -5,6 +5,7 @@ import { demoImport } from './mock'
 import { inTauri } from './window'
 import { TasksProvider } from './tasks'
 import { StoreProvider, useStore } from './store'
+import { AccountsProvider } from './accounts'
 import { loaderText } from './loaders'
 import { ImportModal } from './import'
 import { TitleBar } from './shell/TitleBar'
@@ -25,6 +26,7 @@ export function App() {
   return (
     <TasksProvider>
     <StoreProvider>
+    <AccountsProvider>
     <Presence />
     <Importer onGo={setView} />
     <div className="app">
@@ -43,6 +45,7 @@ export function App() {
         </div>
       </div>
     </div>
+    </AccountsProvider>
     </StoreProvider>
     </TasksProvider>
   )

@@ -126,13 +126,50 @@
   },
   "accounts": {
     "title": "Cuentas",
+    "tabsLabel": "Secciones de cuentas",
+    "tabGuide": "Guía",
+    "tabMine": "Mis cuentas",
     "microsoft": "Microsoft · para jugar",
-    "microsoftWaitTitle": "Mojang aún no aprueba el inicio de sesión",
-    "microsoftWaitBody": "Pedimos permiso a Mojang para que el launcher pueda entrar con tu cuenta de Microsoft. Mientras responden no se puede jugar. No es un error y no tienes que hacer nada.",
+    "loading": "Abriendo tus cuentas",
+    "retry": "Reintentar",
+    "emptyTitle": "Aún no agregaste una cuenta",
+    "emptyBody": "Para jugar hace falta la cuenta de Microsoft con la que compraste Minecraft: Java Edition.",
+    "add": "Agregar cuenta",
+    "addOther": "Agregar otra cuenta",
+    "active": "En uso",
+    "ready": "Lista para jugar",
+    "use": "Usar",
+    "useLabel": "Usar la cuenta {{name}}",
+    "check": "Comprobar de nuevo",
+    "checking": "Comprobando…",
+    "signInAgain": "Entrar de nuevo",
+    "remove": "Quitar",
+    "removeLabel": "Quitar la cuenta {{name}}",
+    "removeTitle": "¿Quitar la cuenta {{name}}?",
+    "cancel": "Cancelar",
+    "removeBody": "El launcher olvidará la sesión en este equipo. Tus instancias y mundos no se tocan, y puedes volver a agregarla cuando quieras.",
+    "removeConsent": "Si además quieres que el launcher deje de tener permiso, retíralo en la página de Microsoft.",
+    "removeConsentLink": "Abrir los permisos en Microsoft",
+    "fileTitle": "Este equipo no tiene un almacén seguro",
+    "fileBody": "Tus cuentas se guardan cifradas, pero la llave queda en un archivo de tu usuario en vez del llavero del sistema. Funciona igual; si instalas un llavero (por ejemplo GNOME Keyring o KWallet), el launcher lo usará solo.",
+    "guideLead": "Para jugar hace falta una cuenta de Microsoft con Minecraft: Java Edition comprado. Se agrega una vez y el launcher la recuerda.",
+    "guideTitle": "Cómo agregar tu cuenta",
+    "g1": "Abre «Mis cuentas» y pulsa «Agregar cuenta».",
+    "g2": "Entra en la página de Microsoft que se abre en tu navegador, con la cuenta que usas para Minecraft.",
+    "g3": "Vuelve al launcher: tu nombre de jugador aparece en la lista y a la derecha.",
+    "guideGo": "Ir a Mis cuentas",
+    "manyTitle": "Varias cuentas",
+    "manyBody": "Puedes agregar todas las que quieras. Se juega con la que dice «En uso»; para cambiarla, pulsa «Usar» en otra.",
+    "safeTitle": "Tu sesión queda en tu equipo",
+    "safeBody": "Tu contraseña solo la escribes en la página de Microsoft. El launcher guarda la sesión cifrada, con la llave en el almacén seguro de tu sistema, y solo la usa con Microsoft, Xbox y Mojang.",
+    "gamePassTitle": "Si juegas con Game Pass",
+    "gamePassBody": "La primera vez hay que abrir el launcher oficial de Minecraft y elegir un nombre de jugador. Después ya puedes agregar la cuenta aquí.",
+    "renewTitle": "La sesión se renueva sola",
+    "renewBody": "Si pasas mucho tiempo sin abrir el launcher o cambias tu contraseña, Microsoft puede pedirte entrar de nuevo. No es un error.",
     "decatron": "Decatron · para las series del bot",
     "decatronWaitTitle": "Conectar con Decatron aún está en construcción",
     "decatronWaitBody": "Servirá para unirte a las series de tus streamers favoritos.",
-    "privacy": "Los dos inicios de sesión se harán en su página oficial, en tu navegador. Nunca vemos tus contraseñas."
+    "privacy": "Entras siempre en la página oficial de Microsoft. Nunca vemos tu contraseña."
   },
   "settings": {
     "title": "Ajustes",
@@ -190,8 +227,12 @@
     "downloads": "Descargas",
     "noDownloads": "No hay descargas en curso.",
     "goAccountsLabel": "Agregar una cuenta",
-    "playBlockedAccount": "Para jugar falta entrar con tu cuenta de Microsoft (Mojang todavía no aprueba el inicio de sesión del launcher).",
-    "instanceLabel": "Ver la instancia {{name}}"
+    "playBlockedAccount": "Para jugar falta entrar con tu cuenta de Microsoft.",
+    "instanceLabel": "Ver la instancia {{name}}",
+    "changeAccount": "Cambiar",
+    "changeAccountLabel": "Cambiar de cuenta",
+    "accountProblem": "Tu cuenta necesita atención: mírala en Cuentas.",
+    "playSoon": "Tu cuenta está lista. El botón JUGAR todavía está en construcción."
   },
   "guide": {
     "lead": "Una instancia es una copia de Minecraft con su propia versión, sus ajustes y sus mundos. Puedes tener varias (una por serie, por ejemplo) y no se mezclan. Las versiones del juego y Java se bajan una sola vez y las comparten.",
@@ -206,8 +247,8 @@
     "safeBody": "El juego y Java se descargan siempre de los servidores oficiales de Mojang, y los loaders de los de cada uno (Fabric, Quilt, Forge y NeoForge). Cada archivo se comprueba con su huella: si llega distinto, se rechaza y se vuelve a pedir.",
     "offlineTitle": "Sin conexión",
     "offlineBody": "Sin internet verás la última lista guardada y tus versiones instaladas. Para instalar algo nuevo hace falta conexión.",
-    "playTitle": "Jugar llega después",
-    "playBody": "Para jugar falta entrar con tu cuenta de Microsoft, y Mojang todavía no aprueba el inicio de sesión del launcher. Tus instancias quedan listas para cuando se pueda.",
+    "playTitle": "Para jugar hace falta tu cuenta",
+    "playBody": "Agrega tu cuenta de Microsoft en «Cuentas».",
     "goInstances": "Ir a Mis instancias",
     "optionsTitle": "Ajustes propios",
     "optionsBody": "Cada instancia puede tener su memoria, su Java, argumentos extra de Java y el tamaño de la ventana. Si no cambias nada, usa lo de Ajustes: memoria automática (la que sugiere Mojang para la versión) y el Java correcto sin hacer nada.",
@@ -600,5 +641,122 @@
     "doneBlocked_one": "{{count}} archivo del pack no se bajó (venía de un sitio no permitido o sin huella).",
     "doneBlocked_other": "{{count}} archivos del pack no se bajaron (venían de un sitio no permitido o sin huella).",
     "doneBlocked_many": "{{count}} archivos del pack no se bajaron (venían de un sitio no permitido o sin huella)."
+  },
+  "login": {
+    "title": "Entrar con Microsoft",
+    "body": "Se abrirá la página de Microsoft en tu navegador. Cuando termines, vuelve aquí.",
+    "which": "Usa la cuenta con la que compraste Minecraft: Java Edition.",
+    "useBrowser": "Entrar con el navegador",
+    "useCode": "Usar un código",
+    "back": "Volver",
+    "openAgain": "Abrir el navegador otra vez",
+    "openPage": "Abrir la página",
+    "starting": "Preparando…",
+    "waiting": "Esperando a que entres…",
+    "checking": "Comprobando tu cuenta con Xbox y Minecraft…",
+    "browserBody": "Termina de entrar en la página que se abrió en tu navegador.",
+    "codeBody": "En cualquier navegador (también el de tu teléfono), abre {{url}} y escribe este código. Vence en {{minutes}} minutos.",
+    "codeLabel": "Código",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "codeWarnTitle": "No compartas este código",
+    "codeWarnBody": "Quien lo reciba podría engañarte para entrar con tu cuenta. Y no escribas nunca un código que te mande otra persona.",
+    "pageDone": "Listo, ya puedes volver a {{brand}}",
+    "pageFailed": "No se completó la entrada",
+    "pageBody": "Puedes cerrar esta pestaña y seguir en {{brand}}."
+  },
+  "accountErrors": {
+    "other": {
+      "title": "No se pudo entrar",
+      "body": "Algo falló. Inténtalo de nuevo."
+    },
+    "network": {
+      "title": "Sin conexión",
+      "body": "No se pudo hablar con Microsoft o Mojang. Revisa tu internet e inténtalo de nuevo."
+    },
+    "cancelled": {
+      "title": "Cancelado",
+      "body": "No se agregó ninguna cuenta."
+    },
+    "declined": {
+      "title": "No diste el permiso",
+      "body": "Para jugar hay que aceptar el permiso en la página de Microsoft. Puedes intentarlo de nuevo."
+    },
+    "code_expired": {
+      "title": "Se acabó el tiempo",
+      "body": "Pasó demasiado tiempo sin terminar de entrar. Inténtalo de nuevo."
+    },
+    "sign_in_again": {
+      "title": "Hay que entrar de nuevo",
+      "body": "Microsoft dio por terminada la sesión (pasa tras mucho tiempo sin usarla o al cambiar la contraseña). No es un error."
+    },
+    "app_rejected_microsoft": {
+      "title": "Microsoft no aceptó el launcher",
+      "body": "No es un problema de tu cuenta. Inténtalo más tarde y, si sigue, escríbenos a {{contact}}."
+    },
+    "app_rejected_mojang": {
+      "title": "Mojang no aceptó el launcher",
+      "body": "No es un problema de tu cuenta. Inténtalo más tarde y, si sigue, escríbenos a {{contact}}."
+    },
+    "xbox_banned": {
+      "title": "Xbox suspendió esta cuenta",
+      "body": "Xbox no la deja usar. Revisa el estado en tu cuenta de Xbox."
+    },
+    "xbox_no_account": {
+      "title": "Esta cuenta no tiene perfil de Xbox",
+      "body": "Puede que hayas entrado con otra cuenta: usa la de Minecraft. Si es la correcta, entra una vez en xbox.com para crear el perfil y vuelve a probar."
+    },
+    "xbox_country": {
+      "title": "Xbox no está en tu país",
+      "body": "Xbox no permite usar esta cuenta desde su país o región."
+    },
+    "xbox_adult_check": {
+      "title": "Falta verificar la edad",
+      "body": "Xbox pide verificar que eres mayor de edad. Hazlo en xbox.com y vuelve a probar."
+    },
+    "xbox_child": {
+      "title": "Es una cuenta de menor",
+      "body": "Un adulto tiene que agregarla a su familia de Microsoft y permitirle jugar. Se hace en account.microsoft.com/family."
+    },
+    "xbox_other": {
+      "title": "Xbox no aceptó la cuenta",
+      "body": "Entra una vez en xbox.com con esta cuenta para ver qué pide y vuelve a probar."
+    },
+    "no_game": {
+      "title": "Esta cuenta no tiene Minecraft: Java Edition",
+      "body": "Puede que hayas entrado con otra cuenta. Si es la correcta, hay que comprar el juego en minecraft.net."
+    },
+    "no_profile": {
+      "title": "Falta elegir tu nombre de jugador",
+      "body": "La cuenta tiene el juego, pero aún no un nombre. Abre una vez el launcher oficial de Minecraft (en Game Pass es obligatorio) y vuelve a probar."
+    },
+    "too_many": {
+      "title": "Demasiados intentos",
+      "body": "Microsoft o Mojang piden esperar. Prueba de nuevo en unos minutos."
+    },
+    "service": {
+      "title": "El servicio no responde",
+      "body": "Microsoft, Xbox o Mojang tienen problemas en este momento. Prueba más tarde."
+    },
+    "disk": {
+      "title": "No se pudieron guardar las cuentas",
+      "body": "Revisa que haya espacio en el disco y permiso para escribir."
+    },
+    "vault_locked": {
+      "title": "El almacén seguro está bloqueado",
+      "body": "Tus cuentas están guardadas, pero el sistema no dejó abrirlas. Desbloquea el llavero de tu equipo y reintenta."
+    },
+    "accounts_lost": {
+      "title": "Hay que volver a agregar tus cuentas",
+      "body": "No se pudieron leer las guardadas en este equipo (se perdió su llave o el archivo se dañó). Tus instancias y mundos están bien."
+    },
+    "login_busy": {
+      "title": "Ya hay un inicio de sesión en curso",
+      "body": "Espera un momento e inténtalo de nuevo."
+    },
+    "bad_data": {
+      "title": "Respuesta inesperada",
+      "body": "Microsoft o Mojang respondieron algo que el launcher no entiende. Prueba más tarde."
+    }
   }
 }

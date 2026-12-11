@@ -4,6 +4,7 @@ import type { View } from '../App'
 import { api, type TaskEvent } from '../api'
 import { formatBytes, javaLabel, javaMajor, taskName, useTasks } from '../tasks'
 import { useStore } from '../store'
+import { Face, useAccounts } from '../accounts'
 import { loaderText } from '../loaders'
 import { CloseIcon, PlayIcon, UserIcon } from './icons'
 
@@ -12,13 +13,17 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
   const tasks = useTasks()
   const { selected, setFocus } = useStore()
+  const { active } = useAccounts()
   return (
     <aside className="side" aria-label={t('panel.label')}>
       <div className="side-account">
-        <span className="side-avatar" aria-hidden="true"><UserIcon size={18} /></span>
-        <b className="side-account-text">{t('panel.noAccount')}</b>
-        <Button variant="soft" size="sm" aria-label={t('panel.goAccountsLabel')} onClick={() => onGo('accounts')}>{t('panel.goAccounts')}</Button>
+        {active ? <Face account={active} /> : <span className="side-avatar" aria-hidden="true"><UserIcon size={18} /></span>}
+        <b className="side-account-text">{active ? active.name : t('panel.noAccount')}</b>
+        <Button variant="soft" size="sm" aria-label={t(active ? 'panel.changeAccountLabel' : 'panel.goAccountsLabel')} onClick={() => onGo('accounts')}>
+          {t(active ? 'panel.changeAccount' : 'panel.goAccounts')}
+        </Button>
       </div>
+      {active?.problem && <p className="side-hint side-hint--warn">{t('panel.accountProblem')}</p>}
 
       <span className="ui-label">{t('panel.instance')}</span>
       {selected ? (
@@ -34,7 +39,7 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
       <Button variant="primary" size="lg" block disabled aria-describedby="play-blocked">
         <PlayIcon /> {t('panel.play')}
       </Button>
-      <p id="play-blocked" className="side-hint">{selected ? t('panel.playBlockedAccount') : t('panel.playBlocked')}</p>
+      <p id="play-blocked" className="side-hint">{t(!selected ? 'panel.playBlocked' : !active ? 'panel.playBlockedAccount' : 'panel.playSoon')}</p>
 
       <section className="side-downloads" aria-live="polite">
         <span className="ui-label">{t('panel.downloads')}</span>

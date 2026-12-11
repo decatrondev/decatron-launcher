@@ -1,0 +1,27 @@
+[package]
+name = "launcher-auth"
+description = "Cuentas del launcher: entrar con Microsoft, pasar por Xbox y Minecraft, y comprobar que se compró el juego."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = "0.7"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2"] }
+uuid = { workspace = true }
+url = "2"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+keyring = "4"
+
+[dev-dependencies]
+axum = { workspace = true }
+tempfile = "3"

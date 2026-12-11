@@ -146,6 +146,15 @@ export type TaskEvent = {
   error: string | null
 }
 
+// Cuentas (L7)
+export type Account = { id: string; name: string; skin: string | null; active: boolean; /** Por qué no se puede usar. */ problem: string | null }
+export type AccountsView = { accounts: Account[]; storage: 'vault' | 'file' | null; problem: 'vault_locked' | 'accounts_lost' | 'disk' | null }
+export type LoginMethod = 'browser' | 'code'
+export type LoginStep =
+  | { step: 'browser'; url: string }
+  | { step: 'code'; userCode: string; url: string; minutes: number }
+  | { step: 'checking' }
+
 export type Probe = { version: string; major: number }
 export type Activity = { details: string; state?: string; buttonLabel: string }
 
@@ -199,6 +208,14 @@ export const api = {
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),
   duplicateInstance: (id: string, name: string) => call<Instance>('instance_duplicate', { id, name }),
   deleteInstance: (id: string) => call<void>('instance_delete', { id }),
+  accounts: () => call<AccountsView>('accounts_list'),
+  checkAccounts: () => call<AccountsView>('accounts_check'),
+  renewAccount: (id: string) => call<AccountsView>('account_renew', { id }),
+  selectAccount: (id: string) => call<AccountsView>('account_select', { id }),
+  removeAccount: (id: string) => call<AccountsView>('account_remove', { id }),
+  /** Termina cuando la persona acaba de entrar (o cancela, o falla). */
+  login: (method: LoginMethod, page: { doneTitle: string; failedTitle: string; body: string }) => call<AccountsView>('account_login', { method, page }),
+  cancelLogin: () => call<void>('account_login_cancel'),
   openInstanceDir: (id: string) => call<void>('instance_open_dir', { id }),
 }
 
@@ -215,6 +232,19 @@ export function onDiscordStatus(cb: (s: DiscordStatus) => void): () => void {
   let stop: (() => void) | undefined
   let alive = true
   listen<DiscordStatus>('discord-status', e => cb(e.payload)).then(u => { if (alive) stop = u; else u() })
+  return () => { alive = false; stop?.() }
+}
+
+/** En qué va el inicio de sesión. */
+export function onLoginStep(cb: (s: LoginStep) => void): () => void {
+  if (!inTauri) {
+    const h = (e: Event) => cb((e as CustomEvent<LoginStep>).detail)
+    window.addEventListener('mock-login', h)
+    return () => window.removeEventListener('mock-login', h)
+  }
+  let stop: (() => void) | undefined
+  let alive = true
+  listen<LoginStep>('login', e => cb(e.payload)).then(u => { if (alive) stop = u; else u() })
   return () => { alive = false; stop?.() }
 }
 

@@ -1,6 +1,7 @@
 //! App de escritorio. Ventana propia sin marco del sistema (la barra de título la dibuja la interfaz),
-//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2), loaders (L3), mods (L4), importar (L6) y presencia en Discord.
+//! versiones de Minecraft y Java con descarga verificada (L1), instancias (L2), loaders (L3), mods (L4), importar (L6), cuentas (L7) y presencia en Discord.
 
+mod accounts;
 mod brand;
 mod commands;
 mod discord;
@@ -49,7 +50,15 @@ pub fn run() {
                 launcher_import::clean_imports(&l);
             }
             let version = app.package_info().version.to_string();
+            let accounts = accounts::AccountsState::new(
+                launcher_auth::Auth::new(&format!("{}/{version}", brand::slug()), Default::default()),
+                launcher_auth::store::Store {
+                    path: paths.app_config_dir()?.join("accounts.json"),
+                    vault: Box::new(launcher_auth::vault::System { service: app.config().identifier.clone() }),
+                },
+            );
             app.manage(AppState {
+                accounts,
                 settings: Mutex::new(settings),
                 settings_path,
                 default_data_dir,
@@ -114,6 +123,13 @@ pub fn run() {
             import::modpacks_search,
             import::modpack_versions,
             import::modpack_fetch,
+            accounts::accounts_list,
+            accounts::accounts_check,
+            accounts::account_renew,
+            accounts::account_select,
+            accounts::account_remove,
+            accounts::account_login,
+            accounts::account_login_cancel,
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar la app");

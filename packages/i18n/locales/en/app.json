@@ -126,13 +126,50 @@
   },
   "accounts": {
     "title": "Accounts",
+    "tabsLabel": "Account sections",
+    "tabGuide": "Guide",
+    "tabMine": "My accounts",
     "microsoft": "Microsoft · to play",
-    "microsoftWaitTitle": "Mojang has not approved sign-in yet",
-    "microsoftWaitBody": "We asked Mojang for permission so the launcher can sign in with your Microsoft account. Until they answer, playing is not possible. This is not an error and you don't need to do anything.",
+    "loading": "Opening your accounts",
+    "retry": "Retry",
+    "emptyTitle": "You haven't added an account yet",
+    "emptyBody": "To play you need the Microsoft account you bought Minecraft: Java Edition with.",
+    "add": "Add account",
+    "addOther": "Add another account",
+    "active": "In use",
+    "ready": "Ready to play",
+    "use": "Use",
+    "useLabel": "Use the account {{name}}",
+    "check": "Check again",
+    "checking": "Checking…",
+    "signInAgain": "Sign in again",
+    "remove": "Remove",
+    "removeLabel": "Remove the account {{name}}",
+    "removeTitle": "Remove the account {{name}}?",
+    "cancel": "Cancel",
+    "removeBody": "The launcher will forget the session on this computer. Your instances and worlds are not touched, and you can add it again whenever you want.",
+    "removeConsent": "If you also want to take away the launcher's permission, do it on Microsoft's page.",
+    "removeConsentLink": "Open permissions on Microsoft",
+    "fileTitle": "This computer has no secure storage",
+    "fileBody": "Your accounts are saved encrypted, but the key is kept in a file of your user instead of the system keyring. It works the same; if you install a keyring (GNOME Keyring or KWallet, for example), the launcher will use it on its own.",
+    "guideLead": "To play you need a Microsoft account that owns Minecraft: Java Edition. You add it once and the launcher remembers it.",
+    "guideTitle": "How to add your account",
+    "g1": "Open «My accounts» and press «Add account».",
+    "g2": "Sign in on the Microsoft page that opens in your browser, with the account you use for Minecraft.",
+    "g3": "Come back to the launcher: your player name shows in the list and on the right.",
+    "guideGo": "Go to My accounts",
+    "manyTitle": "Several accounts",
+    "manyBody": "You can add as many as you want. You play with the one marked «In use»; to change it, press «Use» on another.",
+    "safeTitle": "Your session stays on your computer",
+    "safeBody": "You only type your password on Microsoft's page. The launcher saves the session encrypted, with the key in your system's secure storage, and only uses it with Microsoft, Xbox and Mojang.",
+    "gamePassTitle": "If you play with Game Pass",
+    "gamePassBody": "The first time, open the official Minecraft launcher and choose a player name. After that you can add the account here.",
+    "renewTitle": "The session renews itself",
+    "renewBody": "If you don't open the launcher for a long time or change your password, Microsoft may ask you to sign in again. It's not an error.",
     "decatron": "Decatron · for the bot's series",
     "decatronWaitTitle": "Connecting to Decatron is still under construction",
     "decatronWaitBody": "It will let you join your favorite streamers' series.",
-    "privacy": "Both sign-ins will happen on their official page, in your browser. We never see your passwords."
+    "privacy": "You always sign in on Microsoft's official page. We never see your password."
   },
   "settings": {
     "title": "Settings",
@@ -190,8 +227,12 @@
     "downloads": "Downloads",
     "noDownloads": "No downloads in progress.",
     "goAccountsLabel": "Add an account",
-    "playBlockedAccount": "To play you need to sign in with your Microsoft account (Mojang has not approved the launcher's sign-in yet).",
-    "instanceLabel": "Open instance {{name}}"
+    "playBlockedAccount": "To play you need to sign in with your Microsoft account.",
+    "instanceLabel": "Open instance {{name}}",
+    "changeAccount": "Change",
+    "changeAccountLabel": "Change account",
+    "accountProblem": "Your account needs attention: see it in Accounts.",
+    "playSoon": "Your account is ready. The PLAY button is still under construction."
   },
   "guide": {
     "lead": "An instance is a copy of Minecraft with its own version, settings and worlds. You can have several (one per series, for example) and they don't mix. Game versions and Java are downloaded once and shared.",
@@ -206,8 +247,8 @@
     "safeBody": "The game and Java always download from Mojang's official servers, and loaders from each one's own (Fabric, Quilt, Forge and NeoForge). Every file is checked against its hash: if it arrives different, it's rejected and requested again.",
     "offlineTitle": "Offline",
     "offlineBody": "Without internet you'll see the last saved list and your installed versions. Installing something new needs a connection.",
-    "playTitle": "Playing comes later",
-    "playBody": "To play you need to sign in with your Microsoft account, and Mojang has not approved the launcher's sign-in yet. Your instances stay ready for when it's possible.",
+    "playTitle": "You need your account to play",
+    "playBody": "Add your Microsoft account in «Accounts».",
     "goInstances": "Go to My instances",
     "optionsTitle": "Per-instance settings",
     "optionsBody": "Each instance can have its own memory, Java, extra Java arguments and window size. If you don't change anything, it uses Settings: automatic memory (what Mojang suggests for the version) and the right Java without doing anything.",
@@ -600,5 +641,122 @@
     "doneBlocked_one": "{{count}} pack file was not downloaded (it came from a site that is not allowed or had no checksum).",
     "doneBlocked_other": "{{count}} pack files were not downloaded (they came from a site that is not allowed or had no checksum).",
     "doneBlocked_many": "{{count}} pack files were not downloaded (they came from a site that is not allowed or had no checksum)."
+  },
+  "login": {
+    "title": "Sign in with Microsoft",
+    "body": "Microsoft's page will open in your browser. When you finish, come back here.",
+    "which": "Use the account you bought Minecraft: Java Edition with.",
+    "useBrowser": "Sign in with the browser",
+    "useCode": "Use a code",
+    "back": "Back",
+    "openAgain": "Open the browser again",
+    "openPage": "Open the page",
+    "starting": "Getting ready…",
+    "waiting": "Waiting for you to sign in…",
+    "checking": "Checking your account with Xbox and Minecraft…",
+    "browserBody": "Finish signing in on the page that opened in your browser.",
+    "codeBody": "In any browser (your phone's too), open {{url}} and type this code. It expires in {{minutes}} minutes.",
+    "codeLabel": "Code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeWarnTitle": "Don't share this code",
+    "codeWarnBody": "Whoever gets it could trick you into signing in for them. And never type a code someone else sends you.",
+    "pageDone": "Done, you can go back to {{brand}}",
+    "pageFailed": "Sign-in wasn't completed",
+    "pageBody": "You can close this tab and continue in {{brand}}."
+  },
+  "accountErrors": {
+    "other": {
+      "title": "Couldn't sign in",
+      "body": "Something failed. Try again."
+    },
+    "network": {
+      "title": "No connection",
+      "body": "Couldn't reach Microsoft or Mojang. Check your internet and try again."
+    },
+    "cancelled": {
+      "title": "Cancelled",
+      "body": "No account was added."
+    },
+    "declined": {
+      "title": "You didn't give permission",
+      "body": "To play you need to accept the permission on Microsoft's page. You can try again."
+    },
+    "code_expired": {
+      "title": "Time ran out",
+      "body": "It took too long to finish signing in. Try again."
+    },
+    "sign_in_again": {
+      "title": "You need to sign in again",
+      "body": "Microsoft ended the session (it happens after a long time without use or when you change your password). It's not an error."
+    },
+    "app_rejected_microsoft": {
+      "title": "Microsoft didn't accept the launcher",
+      "body": "It's not a problem with your account. Try later and, if it continues, write to {{contact}}."
+    },
+    "app_rejected_mojang": {
+      "title": "Mojang didn't accept the launcher",
+      "body": "It's not a problem with your account. Try later and, if it continues, write to {{contact}}."
+    },
+    "xbox_banned": {
+      "title": "Xbox suspended this account",
+      "body": "Xbox doesn't allow using it. Check the status in your Xbox account."
+    },
+    "xbox_no_account": {
+      "title": "This account has no Xbox profile",
+      "body": "You may have signed in with another account: use the Minecraft one. If it's the right one, go to xbox.com once to create the profile and try again."
+    },
+    "xbox_country": {
+      "title": "Xbox isn't in your country",
+      "body": "Xbox doesn't allow using this account from its country or region."
+    },
+    "xbox_adult_check": {
+      "title": "Age verification needed",
+      "body": "Xbox asks you to verify that you're an adult. Do it on xbox.com and try again."
+    },
+    "xbox_child": {
+      "title": "It's a child account",
+      "body": "An adult has to add it to their Microsoft family and allow it to play. It's done at account.microsoft.com/family."
+    },
+    "xbox_other": {
+      "title": "Xbox didn't accept the account",
+      "body": "Go to xbox.com once with this account to see what it asks for, and try again."
+    },
+    "no_game": {
+      "title": "This account doesn't own Minecraft: Java Edition",
+      "body": "You may have signed in with another account. If it's the right one, the game has to be bought at minecraft.net."
+    },
+    "no_profile": {
+      "title": "You need to choose a player name",
+      "body": "The account owns the game, but doesn't have a name yet. Open the official Minecraft launcher once (required with Game Pass) and try again."
+    },
+    "too_many": {
+      "title": "Too many attempts",
+      "body": "Microsoft or Mojang ask to wait. Try again in a few minutes."
+    },
+    "service": {
+      "title": "The service isn't responding",
+      "body": "Microsoft, Xbox or Mojang are having problems right now. Try later."
+    },
+    "disk": {
+      "title": "Couldn't save the accounts",
+      "body": "Check that there's disk space and permission to write."
+    },
+    "vault_locked": {
+      "title": "The secure storage is locked",
+      "body": "Your accounts are saved, but the system didn't let us open them. Unlock your computer's keyring and retry."
+    },
+    "accounts_lost": {
+      "title": "You need to add your accounts again",
+      "body": "The ones saved on this computer couldn't be read (their key was lost or the file was damaged). Your instances and worlds are fine."
+    },
+    "login_busy": {
+      "title": "A sign-in is already in progress",
+      "body": "Wait a moment and try again."
+    },
+    "bad_data": {
+      "title": "Unexpected answer",
+      "body": "Microsoft or Mojang answered something the launcher doesn't understand. Try later."
+    }
   }
 }
