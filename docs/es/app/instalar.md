@@ -3,7 +3,7 @@
 [English](../../app/installing.md)
 
 ## Windows
-Abre el instalador, elige si quieres un acceso directo en el escritorio y pulsa **Instalar**. Se instala solo para tu
+Descárgalo de la página `/descargar` de la web. Ábrelo, elige si quieres un acceso directo en el escritorio y pulsa **Instalar**. Se instala solo para tu
 usuario y no pide permisos de administrador. Se puede ver en español o en inglés.
 
 Como el instalador aún no lleva firma digital, Windows puede mostrar «Windows protegió su PC». Pulsa **Más información →
@@ -29,7 +29,11 @@ Si algo no se puede mover a la papelera, se avisa y no se quita el programa.
 
 ## Linux
 El launcher viene como Flatpak y se instala, actualiza y desinstala con el sistema: desde tu tienda de apps
-(GNOME Software, Discover) o con `flatpak`. La dirección para instalarlo se publicará en la página de descarga.
+(GNOME Software, Discover) o con `flatpak`. Las instrucciones están en la página de descarga, `/descargar`. La versión de prueba se instala con:
+
+```
+flatpak install --user https://launcher.decatron.net/flatpak/net.decatron.launcher-beta.flatpakref
+```
 
 Para desinstalarlo: `flatpak uninstall net.decatron.launcher`. Tus instancias y mundos se quedan en
 `~/.var/app/net.decatron.launcher/`; para borrarlos también, agrega `--delete-data`.

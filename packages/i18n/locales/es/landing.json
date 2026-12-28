@@ -93,5 +93,21 @@
     "responsible": "Hecho y mantenido por {{org}}. {{org}}, y no Mojang ni Microsoft, es responsable de {{brand}}.",
     "docs": "Documentación",
     "docsHref": "/documentacion"
+  },
+  "download": {
+    "title": "Descargar",
+    "back": "Volver",
+    "loading": "Buscando la última versión…",
+    "none": "Todavía no hay una versión publicada. Vuelve pronto.",
+    "version": "Versión {{version}}, del {{date}}.",
+    "testing": "Es una versión de prueba: puede tener errores.",
+    "windowsText": "Windows 10 u 11. Se instala solo para tu usuario y no pide permisos de administrador.",
+    "windowsButton": "Descargar el instalador ({{size}} MB)",
+    "smartscreen": "El instalador todavía no lleva firma digital: si Windows muestra «Windows protegió su PC», pulsa «Más información» y luego «Ejecutar de todas formas».",
+    "linuxText": "Como Flatpak, en cualquier distribución. Copia esto en una terminal:",
+    "linuxNote": "Después se actualiza con tu sistema, desde tu tienda de apps o con «flatpak update».",
+    "notYet": "Todavía no está lista para este sistema.",
+    "whatsNew": "Qué trae",
+    "guide": "Cómo instalar y desinstalar →"
   }
 }

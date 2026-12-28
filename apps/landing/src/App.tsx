@@ -7,6 +7,7 @@ import { Account } from './sections/Account'
 import { Footer } from './sections/Footer'
 import { Legal, type LegalKind } from './sections/Legal'
 import { Docs } from './sections/Docs'
+import { Download } from './sections/Download'
 
 // El panel /admin se carga aparte: la portada no descarga su código.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -20,6 +21,7 @@ const ROUTES: Record<string, LegalKind> = {
 }
 
 const DOCS = new Set(['/documentacion', '/docs'])
+const DOWNLOAD = new Set(['/descargar', '/download'])
 
 export function App() {
   if (/^\/admin(\/|$)/.test(window.location.pathname)) {
@@ -31,7 +33,7 @@ export function App() {
     <div className="page">
       <Header />
       <main>
-        {DOCS.has(path) ? <Docs /> : legal ? <Legal kind={legal} /> : (
+        {DOCS.has(path) ? <Docs /> : DOWNLOAD.has(path) ? <Download /> : legal ? <Legal kind={legal} /> : (
           <>
             <Hero />
             <Features />

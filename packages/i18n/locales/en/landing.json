@@ -93,5 +93,21 @@
     "responsible": "Made and maintained by {{org}}. {{org}}, not Mojang or Microsoft, is responsible for {{brand}}.",
     "docs": "Documentation",
     "docsHref": "/docs"
+  },
+  "download": {
+    "title": "Download",
+    "back": "Back",
+    "loading": "Looking for the latest version…",
+    "none": "There is no published version yet. Come back soon.",
+    "version": "Version {{version}}, from {{date}}.",
+    "testing": "This is a testing version: it may have bugs.",
+    "windowsText": "Windows 10 or 11. It installs only for your user and doesn't ask for administrator permission.",
+    "windowsButton": "Download the installer ({{size}} MB)",
+    "smartscreen": "The installer is not digitally signed yet: if Windows shows “Windows protected your PC”, press “More info” and then “Run anyway”.",
+    "linuxText": "As a Flatpak, on any distribution. Copy this into a terminal:",
+    "linuxNote": "After that it updates with your system, from your app store or with “flatpak update”.",
+    "notYet": "Not ready for this system yet.",
+    "whatsNew": "What's in it",
+    "guide": "How to install and uninstall →"
   }
 }

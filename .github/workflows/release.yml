@@ -1,0 +1,60 @@
+# Arma una versión para publicar (Actions → release → Run workflow, con la versión). Solo Windows: el
+# Flatpak de Linux se arma en el servidor. Comprueba que la versión pedida es la del código, arma la app
+# con el perfil de publicación, el instalador con la app adentro, y prueba instalar y desinstalar.
+# Después, en el servidor: scripts/publish-release.sh <versión> <canal> --ci <id de esta corrida>.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión (la de Cargo.toml y tauri.conf.json)"
+        required: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: La versión pedida es la del código
+        shell: pwsh
+        run: |
+          $app = (Get-Content apps/launcher/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          if ($app -ne "${{ inputs.version }}" -or $cargo -ne "${{ inputs.version }}") { throw "tauri.conf.json dice $app y Cargo.toml dice $cargo" }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Armar la app
+        run: npm run tauri -w @launcher/app -- build --no-bundle
+
+      - name: Armar el instalador (con la app adentro)
+        shell: pwsh
+        run: |
+          npm run build:setup
+          if ($LASTEXITCODE) { exit 1 }
+          $env:LAUNCHER_PAYLOAD = "$PWD\target\release\launcher-app.exe"
+          cargo build --release -p launcher-setup --locked
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Instalar y desinstalar de verdad (sin ventana)
+        shell: pwsh
+        run: scripts/test-setup-windows.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-release-windows
+          path: |
+            target/release/launcher-app.exe
+            target/release/launcher-setup.exe
+          if-no-files-found: error
+          retention-days: 30

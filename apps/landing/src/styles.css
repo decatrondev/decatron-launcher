@@ -74,3 +74,9 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 .docs-toc ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }
 .docs-toc a { color: var(--accent-text); text-decoration: none; }
 .docs-toc a:hover { text-decoration: underline; }
+
+/* /descargar */
+.download .cards { margin-top: 12px; }
+.download .card h2 { margin: 0; }
+.download .card .btn { align-self: flex-start; }
+.command { display: block; padding: 12px 14px; border-radius: 10px; background: var(--panel-2, var(--bg)); border: 1px solid var(--line); font: .875rem/1.5 ui-monospace, monospace; color: var(--strong); overflow-wrap: anywhere; user-select: all; }

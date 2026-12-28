@@ -3,7 +3,7 @@
 [Español](../es/app/instalar.md)
 
 ## Windows
-Open the installer, choose whether you want a desktop shortcut and press **Install**. It installs only for your user and
+Download it from the `/download` page of the website. Open it, choose whether you want a desktop shortcut and press **Install**. It installs only for your user and
 doesn't ask for administrator permission. It comes in Spanish and English.
 
 The installer is not digitally signed yet, so Windows may show “Windows protected your PC”. Press **More info → Run anyway**.
@@ -28,7 +28,11 @@ If something can't be moved to the trash, you are told and the program is not re
 
 ## Linux
 The launcher comes as a Flatpak and is installed, updated and uninstalled with your system: from your app store
-(GNOME Software, Discover) or with `flatpak`. The address to install it will be published on the download page.
+(GNOME Software, Discover) or with `flatpak`. The instructions are on the download page, `/download`. The testing version is installed with:
+
+```
+flatpak install --user https://launcher.decatron.net/flatpak/net.decatron.launcher-beta.flatpakref
+```
 
 To uninstall it: `flatpak uninstall net.decatron.launcher`. Your instances and worlds stay in
 `~/.var/app/net.decatron.launcher/`; to delete them too, add `--delete-data`.
