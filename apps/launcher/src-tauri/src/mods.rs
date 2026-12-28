@@ -131,7 +131,7 @@ pub async fn mod_remove(s: State<'_, AppState>, folder: String, file: String) ->
     let l = s.layout();
     inst::load(&l, &folder)?;
     idle(&s, &folder)?;
-    tauri::async_runtime::spawn_blocking(move || mods::remove_with(&l, &folder, &file, |p| trash::delete(p).map_err(|e| Error::Trash(e.to_string()))))
+    tauri::async_runtime::spawn_blocking(move || mods::remove_with(&l, &folder, &file, |p| launcher_instances::to_trash(p).map_err(Error::Trash)))
         .await
         .map_err(|_| err("internal"))?
         .map_err(Into::into)

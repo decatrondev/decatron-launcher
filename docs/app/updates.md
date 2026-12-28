@@ -27,6 +27,10 @@ If an old version stops being usable, the update is required and the notice does
 - Every download is checked against its size and fingerprint (SHA-256), when downloaded and again before installing.
 
 ## Which copies update
-Only those set up by the installer. A loose copy, or one you compiled, shows a notice in Settings: it's not an error.
+On Windows, those set up by the installer. On Linux (Flatpak) the launcher only lets you know about the new
+version: you install it from your app store or with `flatpak update net.decatron.launcher`, and the channel is
+the one you installed.
+
+ A loose copy, or one you compiled, shows a notice in Settings: it's not an error.
 
 Each step is written to `logs/updates.log`, inside the default data folder.

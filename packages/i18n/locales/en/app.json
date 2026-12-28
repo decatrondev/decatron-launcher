@@ -870,6 +870,13 @@
       "disk": "Check that there is free disk space.",
       "apply_failed": "The program couldn't be replaced. Your launcher stays the same; check for updates to try again.",
       "check_failed": "Something failed while checking. It retries on its own."
-    }
+    },
+    "understood": "Got it",
+    "systemBody": "You have {{current}}. On Linux the launcher updates along with your system: open the updates in your app store (GNOME Software, Discover) or type in a terminal:",
+    "systemForcedBody": "The version you have ({{current}}) can no longer be used. Update it from your app store (GNOME Software, Discover) or type in a terminal:",
+    "systemCommand": "flatpak update {{id}}",
+    "systemHow": "Update it from your app store or in a terminal with",
+    "systemStable": "This copy is a Flatpak: it updates with your system, from your app store. We'll let you know here when there's a new version.",
+    "systemTest": "This copy is a Flatpak (testing version): it updates with your system, from your app store. We'll let you know here when there's a new version."
   }
 }

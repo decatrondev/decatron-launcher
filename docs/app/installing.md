@@ -26,6 +26,22 @@ The box starts unchecked. If you chose your own data folder, only the folders th
 
 If something can't be moved to the trash, you are told and the program is not removed.
 
+## Linux
+The launcher comes as a Flatpak and is installed, updated and uninstalled with your system: from your app store
+(GNOME Software, Discover) or with `flatpak`. The address to install it will be published on the download page.
+
+To uninstall it: `flatpak uninstall net.decatron.launcher`. Your instances and worlds stay in
+`~/.var/app/net.decatron.launcher/`; to delete them too, add `--delete-data`.
+
+What the Flatpak asks for, and why:
+- Network: downloading Minecraft, Java and mods, and signing in with Microsoft.
+- Display, sound and graphics card: the launcher and the game.
+- Home folder: importing from other launchers and choosing another data folder.
+- System keyring: storing the key for your accounts.
+- Discord: the presence on your profile.
+
+The trash is your computer's: what you delete from the launcher can be recovered there.
+
 ## Without a window
 ```
 "<installer>.exe" --silent [--no-desktop]
@@ -36,4 +52,5 @@ If something can't be moved to the trash, you are told and the program is not re
 ```sh
 npm run build:setup
 LAUNCHER_PAYLOAD=/full/path/to/the/app cargo build --release -p launcher-setup
+packaging/flatpak/build.sh beta     # Flatpak in packaging/flatpak/repo
 ```

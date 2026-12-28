@@ -264,7 +264,21 @@ fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
 
 /// Manda la carpeta de la instancia a la papelera del sistema (se puede recuperar desde ahí).
 pub fn delete(l: &Layout, folder: &str) -> Result<(), Error> {
-    delete_with(l, folder, |p| trash::delete(p).map_err(|e| Error::Trash(e.to_string())))
+    delete_with(l, folder, |p| to_trash(p).map_err(Error::Trash))
+}
+
+/// A la papelera del sistema. Dentro de un Flatpak la papelera normal quedaría escondida en la carpeta
+/// de la app: ahí se usa la del sistema por medio de `gio`, que pasa por el portal.
+pub fn to_trash(p: &Path) -> Result<(), String> {
+    if !Path::new("/.flatpak-info").exists() {
+        return trash::delete(p).map_err(|e| e.to_string());
+    }
+    let out = std::process::Command::new("gio").arg("trash").arg("--").arg(p).output().map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    }
 }
 
 /// Igual que `delete`, con otra forma de quitar la carpeta (para las pruebas).

@@ -3,7 +3,7 @@
 // ?demo=fresh, la instancia elegida con la carpeta del juego vacía; ?demo=import / ?demo=import-mmc, la vista previa
 // de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
 // ?demo=playing, jugando la elegida; ?demo=play-…, jugar falla con ese código.
-// ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused), actualizaciones del launcher.
+// ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused, system, available), actualizaciones del launcher.
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
 import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
 
@@ -12,7 +12,7 @@ const demo = () => new URLSearchParams(location.search).get('demo')
 let channel: UpdateView['channel'] = 'pruebas'
 const update = (): UpdateView => {
   const d = demo()?.startsWith('update-') ? demo()!.slice(7) : ''
-  const base: UpdateView = { stage: 'idle', channel, current: '0.1.0', version: null, notes: null, forced: false, percent: 0, error: null, checkedAt: 1765440000, paused: null }
+  const base: UpdateView = { stage: 'idle', channel, current: '0.1.0', version: null, notes: null, forced: false, percent: 0, error: null, checkedAt: 1765440000, paused: null, system: false }
   const offer = { version: '0.2.0', notes: { es: 'El launcher abre más rápido\nArreglos al importar modpacks', en: 'The launcher opens faster\nFixes when importing modpacks' } }
   switch (d) {
     case 'ready': return { ...base, ...offer, stage: 'ready' }
@@ -22,6 +22,8 @@ const update = (): UpdateView => {
     case 'disabled': return { ...base, stage: 'disabled' }
     case 'error': return { ...base, error: 'network' }
     case 'paused': return { ...base, paused: '0.2.0' }
+    case 'system': return { ...base, system: true }
+    case 'available': return { ...base, ...offer, stage: 'available', system: true }
   }
   return base
 }

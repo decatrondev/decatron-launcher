@@ -5,6 +5,10 @@ import { Button, Modal, Notice, Progress, Segmented } from '@launcher/ui/react'
 import { api, errorCode, onUpdate, type UpdateChannel, type UpdateView } from './api'
 import { useGames } from './games'
 import { useTasks } from './tasks'
+import tauriConf from '../src-tauri/tauri.conf.json'
+
+/** Identificador de la app (el del Flatpak), para el comando de actualizar. */
+const APP_ID = tauriConf.identifier
 
 type State = {
   u: UpdateView | null
@@ -69,6 +73,17 @@ function UpdateNotice({ u, run }: { u: UpdateView | null; run: State['run'] }) {
       </Modal>
     )
   }
+  if (u.stage === 'available' && u.version && later !== u.version) {
+    const close = () => setLater(u.version)
+    return (
+      <Modal title={t('update.title', { version: u.version })} onClose={close}
+        actions={<Button variant="primary" onClick={close}>{t('update.understood')}</Button>}>
+        <p>{t(u.forced ? 'update.systemForcedBody' : 'update.systemBody', { current: u.current })}</p>
+        <code className="update-command">{t('update.systemCommand', { id: APP_ID })}</code>
+        <Notes u={u} />
+      </Modal>
+    )
+  }
   if (u.stage !== 'ready' || blocked || !u.version || (later === u.version && !u.forced)) return null
   const close = () => { if (!u.forced) setLater(u.version) }
   return (
@@ -84,6 +99,29 @@ function UpdateNotice({ u, run }: { u: UpdateView | null; run: State['run'] }) {
   )
 }
 
+/** Copia de Flatpak: la instala el sistema; aquí solo se avisa y se busca. */
+function SystemSetting() {
+  const { t, i18n } = useTranslation()
+  const { u, run } = useUpdates()
+  if (!u) return null
+  const when = u.checkedAt && new Date(u.checkedAt * 1000).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    <>
+      <small className="muted">{t(u.channel === 'pruebas' ? 'update.systemTest' : 'update.systemStable')}</small>
+      {u.error && <Notice tone="warn" title={t('update.errorTitle')}>{t(`update.errors.${u.error}`, { defaultValue: t('update.errors.check_failed') })}</Notice>}
+      {u.stage === 'available' && u.version && (
+        <Notice title={t('update.title', { version: u.version })}>{t('update.systemHow')} <code className="update-command">{t('update.systemCommand', { id: APP_ID })}</code></Notice>
+      )}
+      <small className="muted" role="status">
+        {u.stage === 'checking' ? t('update.checking') : u.stage === 'available' || u.error ? '' : when ? t('update.upToDate', { when }) : t('update.notYet')}
+      </small>
+      <div className="setting-actions">
+        <Button size="sm" disabled={u.stage === 'checking'} onClick={() => run(api.checkUpdate())}>{t('update.check')}</Button>
+      </div>
+    </>
+  )
+}
+
 /** Sección «Actualizaciones» de Ajustes. */
 export function UpdateSetting() {
   const { t, i18n } = useTranslation()
@@ -95,7 +133,7 @@ export function UpdateSetting() {
   return (
     <div className="setting setting--stack">
       <span><b>{t('update.setting')}</b><small>{t('update.current', { version: u.current })}</small></span>
-      {u.stage === 'disabled' ? <small className="muted">{t('update.disabled')}</small> : (
+      {u.stage === 'disabled' ? <small className="muted">{t('update.disabled')}</small> : u.system ? <SystemSetting /> : (
         <>
           <Segmented<UpdateChannel> label={t('update.channel')} value={u.channel} onChange={c => run(api.setUpdateChannel(c))}
             options={[{ value: 'estable', label: t('update.channelStable') }, { value: 'pruebas', label: t('update.channelTest') }]} />

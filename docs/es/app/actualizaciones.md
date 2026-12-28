@@ -28,6 +28,9 @@ Si una versión vieja deja de servir, la actualización es obligatoria y el avis
 - Cada descarga se comprueba con su tamaño y su huella (SHA-256), al bajarla y otra vez antes de instalarla.
 
 ## Qué copias se actualizan
-Solo las que puso el instalador. Una copia suelta o compilada por ti muestra un aviso en Ajustes: no es un error.
+En Windows, las que puso el instalador. En Linux (Flatpak) el launcher solo avisa de la versión nueva:
+se instala desde tu tienda de apps o con `flatpak update net.decatron.launcher`, y el canal es el que instalaste.
+
+Una copia suelta o compilada por ti muestra un aviso en Ajustes: no es un error.
 
 Cada paso queda anotado en `logs/updates.log`, dentro de la carpeta de datos de siempre.

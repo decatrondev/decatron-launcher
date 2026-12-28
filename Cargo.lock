@@ -2598,7 +2598,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-util",
- "trash",
 ]
 
 [[package]]

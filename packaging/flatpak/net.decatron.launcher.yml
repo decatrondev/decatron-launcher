@@ -1,0 +1,71 @@
+# Flatpak del launcher para Linux. Lo arma `packaging/flatpak/build.sh`, que antes escribe el acceso y la
+# ficha de la app con el nombre de brand.json (carpeta `gen/`). La compilación baja dependencias de npm y
+# Cargo, así que usa red; para Flathub habría que pasar a fuentes fijas.
+id: net.decatron.launcher
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: decatron-launcher
+finish-args:
+  # Ventana (Wayland o X11) y Minecraft, que usa X11 aun en Wayland.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  # Descargas (Mojang, Modrinth) y entrar con Microsoft.
+  - --share=network
+  # Carpeta personal: importar de otros launchers (MultiMC, Prism) y elegir otra carpeta de datos.
+  - --filesystem=home
+  # Llave de las cuentas en el llavero del sistema.
+  - --talk-name=org.freedesktop.secrets
+  # Presencia en Discord (app normal y la de Flatpak).
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  - --filesystem=xdg-run/discord-ipc-0
+  - --filesystem=xdg-run/discord-ipc-1
+  - --filesystem=xdg-run/discord-ipc-2
+  - --filesystem=xdg-run/discord-ipc-3
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+  build-args:
+    - --share=network
+  env:
+    CARGO_HOME: /run/build/launcher/cargo
+    npm_config_cache: /run/build/launcher/npm-cache
+    CARGO_PROFILE_RELEASE_LTO: thin
+modules:
+  - name: launcher
+    buildsystem: simple
+    build-commands:
+      - npm ci --no-audit --no-fund
+      - npm run tauri -w @launcher/app -- build --no-bundle
+      - install -Dm755 target/release/launcher-app /app/bin/decatron-launcher
+      - install -Dm644 apps/launcher/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/${FLATPAK_ID}.png
+      - install -Dm644 apps/launcher/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
+      - install -Dm644 apps/launcher/src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+      - install -Dm644 packaging/flatpak/gen/${FLATPAK_ID}.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 packaging/flatpak/gen/${FLATPAK_ID}.metainfo.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/${FLATPAK_ID}/LICENSE
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - target
+          - node_modules
+          - .dev
+          - .git
+          - packaging/flatpak/build
+          - packaging/flatpak/repo
+          - packaging/flatpak/.flatpak-builder
+          - apps/landing/node_modules
+          - apps/launcher/node_modules
+          - apps/setup/node_modules
+          - packages/ui/node_modules
+          - packages/i18n/node_modules
+          - apps/landing/dist
+          - apps/launcher/dist
+          - apps/setup/dist

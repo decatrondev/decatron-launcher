@@ -104,6 +104,18 @@ impl Updater {
 
     /// Revisa el canal. `Ok(None)` = ya está al día.
     pub async fn check(&self) -> Result<Option<Offer>, UpdateError> {
+        let (bytes, sig) = self.fetch().await?;
+        self.offer_from(&bytes, &sig)
+    }
+
+    /// Solo la versión más nueva del canal, sin archivos (una copia que actualiza el sistema, como Flatpak).
+    pub async fn newest(&self) -> Result<Option<Manifest>, UpdateError> {
+        let (bytes, sig) = self.fetch().await?;
+        let m = launcher_release::verify_and_parse(&bytes, &sig, &self.key, &self.cfg.channel).map_err(|e| UpdateError::Untrusted(e.to_string()))?;
+        Ok(m.is_newer_than(&self.cfg.installed).then_some(m))
+    }
+
+    async fn fetch(&self) -> Result<(Vec<u8>, String), UpdateError> {
         let base = format!("{}/{}", self.cfg.base_url.trim_end_matches('/'), self.cfg.channel);
         let t = Duration::from_secs(20);
         let manifest_bytes = self.get(&format!("{base}/manifest.json"), t).await?.bytes().await.map_err(|_| UpdateError::Network)?;
@@ -115,7 +127,7 @@ impl Updater {
             return Err(UpdateError::Untrusted("manifiesto demasiado grande".into()));
         }
         let sig = self.get(&format!("{base}/manifest.json.sig"), t).await?.text().await.map_err(|_| UpdateError::Network)?;
-        self.offer_from(&manifest_bytes, &sig)
+        Ok((manifest_bytes.to_vec(), sig))
     }
 
     /// Verifica y decide (separado de la red para probarlo).

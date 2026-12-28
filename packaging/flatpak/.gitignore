@@ -1,0 +1,5 @@
+# Lo que arma build.sh
+/build/
+/repo/
+/gen/
+/.flatpak-builder/

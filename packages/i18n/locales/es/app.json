@@ -870,6 +870,13 @@
       "disk": "Revisa que haya espacio en el disco.",
       "apply_failed": "No se pudo reemplazar el programa. Tu launcher sigue igual; busca actualizaciones para reintentar.",
       "check_failed": "Algo falló al buscar. Se reintenta solo."
-    }
+    },
+    "understood": "Entendido",
+    "systemBody": "Tienes la {{current}}. En Linux el launcher se actualiza con las actualizaciones de tu sistema: ábrelas en tu tienda de apps (GNOME Software, Discover) o escribe en una terminal:",
+    "systemForcedBody": "La versión que tienes ({{current}}) ya no se puede usar. Actualízala desde tu tienda de apps (GNOME Software, Discover) o escribe en una terminal:",
+    "systemCommand": "flatpak update {{id}}",
+    "systemHow": "Actualízala desde tu tienda de apps o en una terminal con",
+    "systemStable": "Esta copia es de Flatpak: se actualiza con tu sistema, desde tu tienda de apps. Aquí te avisamos cuando haya una versión nueva.",
+    "systemTest": "Esta copia es de Flatpak (versión de pruebas): se actualiza con tu sistema, desde tu tienda de apps. Aquí te avisamos cuando haya una versión nueva."
   }
 }

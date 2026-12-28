@@ -159,9 +159,11 @@ export type LoginStep =
 // Actualizaciones (L8)
 export type UpdateChannel = 'estable' | 'pruebas'
 export type UpdateView = {
-  stage: 'disabled' | 'idle' | 'checking' | 'downloading' | 'ready' | 'applying'
+  stage: 'disabled' | 'idle' | 'available' | 'checking' | 'downloading' | 'ready' | 'applying'
   channel: UpdateChannel; current: string; version: string | null; notes: { es: string; en: string } | null
   forced: boolean; percent: number; error: string | null; checkedAt: number | null; paused: string | null
+  /** La instala y actualiza el sistema (Flatpak): el launcher solo avisa. */
+  system: boolean
 }
 
 // Jugar (L7)

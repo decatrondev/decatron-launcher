@@ -71,6 +71,8 @@ pub enum Stage {
     /// Esta copia no se actualiza sola (no la puso el instalador).
     Disabled,
     Idle,
+    /// Hay una versión nueva que instala el sistema (Flatpak): solo se avisa.
+    Available,
     Checking,
     Downloading,
     Ready,
@@ -91,6 +93,8 @@ struct Inner {
 pub struct UpdateService {
     app: AppHandle,
     install: Option<Install>,
+    /// Rama del Flatpak (`stable`, `beta`) si esta copia es un Flatpak: la actualiza el sistema.
+    flatpak: Option<String>,
     inner: Mutex<Inner>,
 }
 
@@ -107,6 +111,8 @@ pub struct UpdateView {
     forced: bool,
     percent: u8,
     error: Option<&'static str>,
+    /// La instala y actualiza el sistema (Flatpak): el launcher solo avisa.
+    system: bool,
     /// Segundos desde 1970.
     checked_at: Option<u64>,
     paused: Option<String>,
@@ -152,13 +158,18 @@ fn pick_channel(saved: Option<&str>) -> &str {
 impl UpdateService {
     pub fn new(app: AppHandle) -> Arc<Self> {
         let install = std::env::current_exe().ok().and_then(|e| apply::detect_install(&e));
-        let stage = if install.is_some() { Stage::Idle } else { Stage::Disabled };
+        let flatpak = flatpak_branch();
+        let stage = if install.is_some() || flatpak.is_some() { Stage::Idle } else { Stage::Disabled };
         let paused = install.as_ref().and_then(trial::skipped);
         let inner = Inner { stage, offer: None, staged: None, percent: 0, error: None, checked_at: None, paused };
-        Arc::new(UpdateService { app, install, inner: Mutex::new(inner) })
+        Arc::new(UpdateService { app, install, flatpak, inner: Mutex::new(inner) })
     }
 
     fn channel(&self) -> String {
+        // En Flatpak el canal es la rama que se instaló.
+        if let Some(b) = &self.flatpak {
+            return if b == "stable" { "estable" } else { DEFAULT_CHANNEL }.into();
+        }
         pick_channel(self.app.state::<AppState>().settings.lock().unwrap().update_channel.as_deref()).to_string()
     }
 
@@ -188,6 +199,7 @@ impl UpdateService {
             forced: o.is_some_and(|o| o.forced),
             percent: i.percent,
             error: i.error,
+            system: self.flatpak.is_some(),
             checked_at: i.checked_at,
             paused: i.paused.clone(),
         }
@@ -203,7 +215,7 @@ impl UpdateService {
     async fn check_now(self: &Arc<Self>) -> Duration {
         {
             let mut i = self.inner.lock().unwrap();
-            if self.install.is_none() || !matches!(i.stage, Stage::Idle | Stage::Ready) {
+            if !matches!(i.stage, Stage::Idle | Stage::Ready | Stage::Available) {
                 return CHECK_EVERY;
             }
             i.stage = Stage::Checking;
@@ -216,7 +228,13 @@ impl UpdateService {
             i.error = error;
             if error.is_some() {
                 // Lo que ya estaba bajado sigue sirviendo.
-                i.stage = if i.staged.is_some() { Stage::Ready } else { Stage::Idle };
+                i.stage = if i.staged.is_some() {
+                    Stage::Ready
+                } else if i.offer.is_some() && self.flatpak.is_some() {
+                    Stage::Available
+                } else {
+                    Stage::Idle
+                };
             }
         });
         if error.is_some() {
@@ -227,6 +245,9 @@ impl UpdateService {
     }
 
     async fn check(self: &Arc<Self>) -> Result<(), &'static str> {
+        if self.flatpak.is_some() {
+            return self.check_system().await;
+        }
         let install = self.install.clone().ok_or("check_failed")?;
         let updater = self.updater();
         let offer = updater.check().await.map_err(|e| {
@@ -268,6 +289,26 @@ impl UpdateService {
         self.set(|i| {
             i.stage = Stage::Ready;
             i.staged = Some(path);
+        });
+        Ok(())
+    }
+
+    /// Flatpak: solo se mira si hay una versión más nueva, para avisar.
+    async fn check_system(self: &Arc<Self>) -> Result<(), &'static str> {
+        let newest = self.updater().newest().await.map_err(|e| {
+            log(&format!("revisión fallida: {e}"));
+            error_code(&e)
+        })?;
+        let offer = newest.map(|m| Offer {
+            forced: m.requires_update(VERSION),
+            version: m.version,
+            min_version: m.min_version,
+            notes: m.notes,
+            app: launcher_release::Artifact { url: String::new(), sha256: String::new(), size: 0 },
+        });
+        self.set(|i| {
+            i.stage = if offer.is_some() { Stage::Available } else { Stage::Idle };
+            i.offer = offer;
         });
         Ok(())
     }
@@ -333,6 +374,13 @@ impl UpdateService {
     }
 
     pub async fn run(self: Arc<Self>) {
+        if self.flatpak.is_some() {
+            tokio::time::sleep(dev_ms("LAUNCHER_UPDATE_FIRST_MS", Duration::from_secs(5))).await;
+            loop {
+                let wait = self.check_now().await;
+                tokio::time::sleep(wait).await;
+            }
+        }
         let Some(install) = self.install.clone() else { return };
         // Lo que dejó una actualización se limpia antes de revisar (después se borraría lo recién bajado)
         // y solo cuando la versión nueva ya demostró andar: el vigilante usa esos archivos.
@@ -348,6 +396,26 @@ impl UpdateService {
             tokio::time::sleep(wait).await;
         }
     }
+}
+
+/// La rama si esta copia corre dentro de un Flatpak (lo dice `/.flatpak-info`).
+fn flatpak_branch() -> Option<String> {
+    let info = std::fs::read_to_string("/.flatpak-info").ok()?;
+    Some(flatpak_branch_from(&info))
+}
+
+fn flatpak_branch_from(info: &str) -> String {
+    let mut section = "";
+    for line in info.lines().map(str::trim) {
+        if line.starts_with('[') {
+            section = line;
+        } else if let Some(v) = line.strip_prefix("branch=") {
+            if section == "[Instance]" || section == "[Application]" {
+                return v.trim().to_string();
+            }
+        }
+    }
+    String::new()
 }
 
 /// Abre un programa aparte de esta app (sigue vivo aunque esta se cierre).
@@ -474,7 +542,8 @@ pub async fn update_apply(u: State<'_, Arc<UpdateService>>) -> R<UpdateView> {
 /// Cambia de canal. Lo bajado del otro se descarta.
 #[tauri::command]
 pub fn update_set_channel(u: State<Arc<UpdateService>>, s: State<AppState>, channel: String) -> R<UpdateView> {
-    if !CHANNELS.contains(&channel.as_str()) {
+    // En Flatpak el canal es la rama instalada: se cambia desde el sistema.
+    if !CHANNELS.contains(&channel.as_str()) || u.flatpak.is_some() {
         return Err(err("internal"));
     }
     if matches!(u.view().stage, Stage::Checking | Stage::Downloading | Stage::Applying) {
@@ -503,6 +572,14 @@ pub fn app_ready(u: State<Arc<UpdateService>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rama_del_flatpak() {
+        let info = "[Application]\nname=net.decatron.launcher\n\n[Instance]\nbranch=beta\narch=x86_64\n";
+        assert_eq!(flatpak_branch_from(info), "beta");
+        assert_eq!(flatpak_branch_from("[Instance]\nbranch=stable\n"), "stable");
+        assert_eq!(flatpak_branch_from(""), "");
+    }
 
     #[test]
     fn canal() {

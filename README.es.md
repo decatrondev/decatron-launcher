@@ -12,7 +12,7 @@ de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además
 y NeoForge ([loaders](docs/es/app/loaders.md)), mods de Modrinth ([mods](docs/es/app/mods.md)) e importa modpacks de
 Modrinth e instancias de MultiMC/Prism ([importar](docs/es/app/importar.md)).
 También abre el juego ([jugar](docs/es/app/jugar.md)) con una o varias cuentas de Microsoft ([cuentas](docs/es/app/cuentas.md)).
-Las [actualizaciones](docs/es/app/actualizaciones.md) y el [instalador de Windows](docs/es/app/instalar.md) ya están hechos. Todavía no se puede descargar: lo que sigue es la versión para Linux y la página de descarga.
+Las [actualizaciones](docs/es/app/actualizaciones.md) el [instalador de Windows](docs/es/app/instalar.md) y el Flatpak para Linux ya están hechos. Todavía no se puede descargar: lo que sigue es la página de descarga.
 
 [English](README.md)
 
@@ -22,6 +22,7 @@ Las [actualizaciones](docs/es/app/actualizaciones.md) y el [instalador de Window
 | `apps/landing` | Web (React + Vite) |
 | `apps/launcher` | App de escritorio: interfaz React en `src/`, programa Tauri + Rust en `src-tauri/` |
 | `apps/setup` | Instalador y desinstalador de Windows, con ventana propia |
+| `packaging/flatpak` | Flatpak para Linux (`build.sh`) |
 | `crates/core` | Reglas puras: archivos de Mojang, reglas por sistema, bibliotecas, Java y argumentos de arranque (sin red ni disco) |
 | `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
 | `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
