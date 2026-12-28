@@ -7,7 +7,7 @@ p { margin: 0; }
 
 .win { height: 100%; display: flex; flex-direction: column; border: 1px solid var(--line); }
 .bar { display: flex; align-items: center; gap: .25rem; height: 2.75rem; padding: 0 .375rem 0 1rem; background: var(--panel-2); border-bottom: 1px solid var(--line); flex: none; }
-.logo { width: 1.125rem; height: 1.125rem; border-radius: .3125rem; background: var(--accent); margin-right: .375rem; pointer-events: none; }
+.logo { width: 1.125rem; height: 1.125rem; border-radius: .3125rem; background: url("../../../packages/ui/src/assets/logo.svg") center / cover no-repeat; margin-right: .375rem; pointer-events: none; }
 .bar-name { flex: 1; align-self: stretch; display: flex; align-items: center; font: 600 .8125rem var(--head); letter-spacing: .04em; text-transform: uppercase; color: var(--strong); }
 
 .body { flex: 1; min-height: 0; display: flex; padding: 1.75rem 2rem 1.25rem; }

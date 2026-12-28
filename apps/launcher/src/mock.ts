@@ -9,7 +9,7 @@ import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, Lo
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
-let channel: UpdateView['channel'] = 'pruebas'
+let channel: UpdateView['channel'] = 'estable'
 const update = (): UpdateView => {
   const d = demo()?.startsWith('update-') ? demo()!.slice(7) : ''
   const base: UpdateView = { stage: 'idle', channel, current: '0.1.0', version: null, notes: null, forced: false, percent: 0, error: null, checkedAt: 1765440000, paused: null, system: false }

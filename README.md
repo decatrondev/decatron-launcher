@@ -11,7 +11,7 @@ instances ([how they work](docs/app/instances.md)) and installs Minecraft versio
 checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
 NeoForge loaders ([loaders](docs/app/loaders.md)), mods from Modrinth ([mods](docs/app/mods.md)), and imports Modrinth modpacks and MultiMC/Prism instances ([import](docs/app/import.md)).
 It also launches the game ([playing](docs/app/playing.md)) with one or more Microsoft accounts ([accounts](docs/app/accounts.md)).
-[Updates](docs/app/updates.md) the [Windows installer](docs/app/installing.md) and the Linux Flatpak are done. There is no download yet: the download page is next.
+[Updates](docs/app/updates.md) the [Windows installer](docs/app/installing.md) and the Linux Flatpak are done. Download it from the [download page](https://launcher.decatron.net/descargar).
 
 [Español](README.es.md)
 

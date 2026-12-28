@@ -27,7 +27,7 @@ const TRIAL_LIMIT: Duration = Duration::from_secs(120);
 const WATCH_FLAG: &str = "--update-watch";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// El canal de quien no eligió ninguno. Mientras no haya versiones públicas, el de pruebas.
-pub const DEFAULT_CHANNEL: &str = "pruebas";
+pub const DEFAULT_CHANNEL: &str = "estable";
 
 /// Esta instancia es una versión recién instalada, abierta a prueba por el vigilante.
 fn is_trial() -> bool {
@@ -168,7 +168,7 @@ impl UpdateService {
     fn channel(&self) -> String {
         // En Flatpak el canal es la rama que se instaló.
         if let Some(b) = &self.flatpak {
-            return if b == "stable" { "estable" } else { DEFAULT_CHANNEL }.into();
+            return if b == "stable" { "estable" } else { "pruebas" }.into();
         }
         pick_channel(self.app.state::<AppState>().settings.lock().unwrap().update_channel.as_deref()).to_string()
     }

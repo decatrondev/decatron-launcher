@@ -11,14 +11,15 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "lang": "Language",
-    "docs": "Docs"
+    "docs": "Docs",
+    "download": "Download"
   },
   "hero": {
-    "badge": "In development",
+    "badge": "Testing version",
     "title": "Play your streamer's series in one click",
     "lead": "{{brand}} is a launcher for Minecraft: Java Edition with instances, mods and modpacks, multiple Microsoft accounts and series connected to Decatron.",
-    "download": "Download · coming soon",
-    "downloadNote": "There is no version to download yet. We are building it.",
+    "download": "Download",
+    "downloadNote": "Free, for Windows 10 or 11 and Linux. It updates itself.",
     "more": "See what it does",
     "platforms": "Windows and Linux · Open source (AGPL-3.0)"
   },
@@ -108,6 +109,7 @@
     "linuxNote": "After that it updates with your system, from your app store or with “flatpak update”.",
     "notYet": "Not ready for this system yet.",
     "whatsNew": "What's in it",
-    "guide": "How to install and uninstall →"
+    "guide": "How to install and uninstall →",
+    "href": "/download"
   }
 }

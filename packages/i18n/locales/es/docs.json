@@ -6,10 +6,10 @@
   "sections": {
     "status": {
       "title": "Estado actual",
-      "note": "El launcher está en pruebas y todavía no se puede descargar. Ya se puede jugar: crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, y abre el juego con tu cuenta de Microsoft.",
+      "note": "El launcher está en pruebas y ya se puede descargar desde la página de descarga. Crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, abre el juego con tu cuenta de Microsoft y se actualiza solo.",
       "items": {
         "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo). Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
-        "next": "Lo próximo: el instalador con actualizaciones, CurseForge (cuando nos den acceso) y actualizar modpacks."
+        "next": "Después: CurseForge (cuando nos den acceso), actualizar modpacks, la cuenta de Decatron y cambiar la skin."
       }
     },
     "instances": {

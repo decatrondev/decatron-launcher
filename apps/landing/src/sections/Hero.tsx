@@ -9,8 +9,7 @@ export function Hero() {
         <h1>{t('hero.title')}</h1>
         <p className="lead">{t('hero.lead')}</p>
         <div className="actions">
-          {/* Sin versión publicada: el botón queda desactivado y la nota explica por qué. */}
-          <button type="button" className="btn primary" disabled aria-describedby="download-note">{t('hero.download')}</button>
+          <a className="btn primary" href={t('download.href')} aria-describedby="download-note">{t('hero.download')}</a>
           <a className="btn ghost" href="#funciones">{t('hero.more')}</a>
         </div>
         <p id="download-note" className="note">{t('hero.downloadNote')}</p>

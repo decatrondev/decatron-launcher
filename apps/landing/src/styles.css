@@ -13,7 +13,7 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 
 .bar { padding-block: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
 .logo { display: flex; align-items: center; gap: 12px; color: var(--strong); text-decoration: none; font-family: var(--head); font-weight: 700; font-size: 1.125rem; margin-right: auto; }
-.mark { width: 2.25rem; height: 2.25rem; border-radius: 10px; background: var(--accent); flex: none; }
+.mark { width: 2.25rem; height: 2.25rem; border-radius: 10px; background: url("../../../packages/ui/src/assets/logo.svg") center / cover no-repeat; flex: none; }
 .nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .nav a { color: var(--fg); text-decoration: none; padding-block: 10px; }
 .nav a:hover { color: var(--strong); }

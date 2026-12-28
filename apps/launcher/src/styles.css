@@ -37,7 +37,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
   background: var(--panel-2);
   border-right: 1px solid var(--line);
 }
-.rail-logo { width: 2.375rem; height: 2.375rem; border-radius: .625rem; background: var(--accent); margin-bottom: .625rem; }
+.rail-logo { width: 2.375rem; height: 2.375rem; border-radius: .625rem; background: url("../../../packages/ui/src/assets/logo.svg") center / cover no-repeat; margin-bottom: .625rem; }
 .rail-spacer { flex: 1; align-self: stretch; }
 .rail-item {
   width: 3.875rem;

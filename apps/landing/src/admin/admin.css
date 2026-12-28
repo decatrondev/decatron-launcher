@@ -12,7 +12,7 @@
 }
 .adm-brand { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); text-decoration: none; font-family: var(--head); }
 .adm-brand b { color: var(--strong); font-weight: 700; }
-.adm-mark { width: 1.5rem; height: 1.5rem; border-radius: 7px; background: var(--accent); flex: none; }
+.adm-mark { width: 1.5rem; height: 1.5rem; border-radius: 7px; background: url("../../../packages/ui/src/assets/logo.svg") center / cover no-repeat; flex: none; }
 .adm-bar-user { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-index-btn { display: none; }
 
