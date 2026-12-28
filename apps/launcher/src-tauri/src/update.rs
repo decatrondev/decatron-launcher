@@ -116,7 +116,7 @@ fn error_code(e: &UpdateError) -> &'static str {
     match e {
         UpdateError::Network => "network",
         // El servidor sí contestó: no es falta de internet.
-        UpdateError::Http(404) => "no_releases",
+        UpdateError::Http(404) | UpdateError::NotPublished => "no_releases",
         UpdateError::Http(_) => "server",
         UpdateError::Untrusted(_) => "untrusted",
         UpdateError::BadDownload(_) => "bad_download",

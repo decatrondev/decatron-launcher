@@ -409,3 +409,16 @@ fn la_version_nueva_que_se_cierra_sin_avisar_falla() {
     let mut child = shell("exit 3");
     assert_eq!(trial::supervise(&mut child, &i, "1.2.0", Duration::from_secs(10)), trial::Outcome::Exited);
 }
+
+#[tokio::test]
+async fn una_pagina_web_en_lugar_del_manifiesto_es_que_no_hay_nada_publicado() {
+    let app = axum::Router::new().fallback(|| async { axum::response::Html("<!doctype html><html></html>") });
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}/descargas", l.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+    let u = Updater::new(
+        Config { base_url: base, channel: "pruebas".into(), platform: platform_name().into(), installed: "0.1.0".into(), user_agent: "t".into() },
+        key().verifying_key(),
+    );
+    assert!(matches!(u.check().await, Err(UpdateError::NotPublished)));
+}

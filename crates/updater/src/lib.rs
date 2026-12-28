@@ -28,6 +28,9 @@ pub enum UpdateError {
     Network,
     #[error("el servidor de descargas respondió {0}")]
     Http(u16),
+    /// Lo que contestó no es una lista de versiones (por ejemplo, una página web): no hay nada publicado.
+    #[error("el servidor de descargas no tiene versiones publicadas")]
+    NotPublished,
     #[error("manifiesto no confiable: {0}")]
     Untrusted(String),
     #[error("este manifiesto no trae la plataforma {0}")]
@@ -104,6 +107,10 @@ impl Updater {
         let base = format!("{}/{}", self.cfg.base_url.trim_end_matches('/'), self.cfg.channel);
         let t = Duration::from_secs(20);
         let manifest_bytes = self.get(&format!("{base}/manifest.json"), t).await?.bytes().await.map_err(|_| UpdateError::Network)?;
+        // Sin nada publicado, un servidor web suele contestar con su página de inicio y no con un 404.
+        if serde_json::from_slice::<serde_json::Value>(&manifest_bytes).is_err() {
+            return Err(UpdateError::NotPublished);
+        }
         if manifest_bytes.len() > 256 * 1024 {
             return Err(UpdateError::Untrusted("manifiesto demasiado grande".into()));
         }
