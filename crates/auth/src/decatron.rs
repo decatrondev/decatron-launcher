@@ -15,15 +15,15 @@ use url::Url;
 
 /// Número público de la app en Decatron (no es un secreto).
 pub const CLIENT_ID: &str = "deca_UHW321Lk9DzXGwj9Lhe5";
-const SCOPE: &str = "read:profile";
+const SCOPE: &str = "read:profile action:series";
 /// De dónde puede venir el avatar (Twitch, Kick y Discord). De otro sitio no se carga.
 const AVATARS: [&str; 3] = ["static-cdn.jtvnw.net", "files.kick.com", "cdn.discordapp.com"];
 
 #[derive(Clone)]
 pub struct Decatron {
-    client: reqwest::Client,
+    pub(crate) client: reqwest::Client,
     /// `https://decatron.net` (en las pruebas, un servidor falso).
-    site: String,
+    pub(crate) site: String,
     /// La página de la web que devuelve al launcher; tiene que ser la registrada en el bot.
     redirect: String,
 }
@@ -32,6 +32,13 @@ pub struct Decatron {
 pub struct Tokens {
     pub access_token: String,
     pub refresh_token: String,
+    /// Segundos que dura el permiso.
+    #[serde(default = "an_hour")]
+    pub expires_in: u64,
+}
+
+fn an_hour() -> u64 {
+    3600
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

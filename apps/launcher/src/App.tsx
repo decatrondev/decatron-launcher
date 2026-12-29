@@ -16,10 +16,11 @@ import { SidePanel } from './shell/SidePanel'
 import { Home } from './views/Home'
 import { Instances } from './views/Instances'
 import { Explore } from './views/Explore'
+import { Series } from './views/Series'
 import { Accounts } from './views/Accounts'
 import { Settings } from './views/Settings'
 
-export type View = 'home' | 'instances' | 'explore' | 'accounts' | 'settings'
+export type View = 'home' | 'instances' | 'explore' | 'series' | 'accounts' | 'settings'
 
 /** Diseño F: barra de iconos, barra de título propia, vista al centro y panel fijo a la derecha. */
 export function App() {
@@ -42,6 +43,7 @@ export function App() {
             {view === 'home' && <Home onGo={setView} />}
             {view === 'instances' && <Instances onGo={setView} />}
             {view === 'explore' && <Explore onGo={setView} />}
+            {view === 'series' && <Series onGo={setView} />}
             {view === 'accounts' && <Accounts />}
             {view === 'settings' && <Settings />}
           </main>

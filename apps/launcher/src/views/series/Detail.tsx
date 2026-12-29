@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, Card, Checkbox, Modal, Notice, Progress } from '@launcher/ui/react'
+import { api, errorCode, type SeriesDetail } from '../../api'
+import { Face, useAccounts } from '../../accounts'
+import { LOADER_NAMES } from '../../loaders'
+import { BackIcon, CheckIcon } from '../../shell/icons'
+import { SeriesProblem } from '../Series'
+import { SeriesImage, StatusBadges, useDate, useSeriesError } from './parts'
+
+/** Mientras se espera una respuesta, cada cuánto se vuelve a mirar. */
+const WAIT_MS = 60_000
+
+/** Una serie: sus datos, la situación de la persona y pedir entrar o salir. */
+export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; onBack: () => void; onAccounts: () => void }) {
+  const { t } = useTranslation()
+  const date = useDate()
+  const explain = useSeriesError()
+  const [detail, setDetail] = useState<SeriesDetail | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [open, setOpen] = useState<'join' | 'leave' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const load = useCallback(() => {
+    api.getSeries(code).then(d => { setDetail(d); setError(null) }).catch(e => setError(errorCode(e)))
+  }, [code])
+  useEffect(load, [load])
+  // La lista pudo quedar a media página: la ficha se lee desde arriba.
+  const top = useRef<HTMLSpanElement>(null)
+  useEffect(() => { top.current?.closest('.view')?.scrollIntoView() }, [])
+  const waiting = detail?.me.status === 'pending'
+  useEffect(() => {
+    if (!waiting) return
+    const h = setInterval(load, WAIT_MS)
+    return () => clearInterval(h)
+  }, [waiting, load])
+  // Al volver a la ventana, por si el streamer ya respondió.
+  useEffect(() => { window.addEventListener('focus', load); return () => window.removeEventListener('focus', load) }, [load])
+
+  const back = <span ref={top}><Button size="sm" variant="ghost" onClick={onBack}><BackIcon /> {t('series.back')}</Button></span>
+  if (!detail) return <div className="series">{back}{error ? <SeriesProblem code={error} onRetry={load} /> : <Progress label={t('series.loading')} />}</div>
+
+  const { series: s, me } = detail
+  const full = s.accepted >= s.maxPlayers
+  const leave = () => {
+    setOpen(null)
+    setBusy(true)
+    setActionError(null)
+    api.leaveSeries(s.code).then(load).catch(e => setActionError(errorCode(e))).finally(() => setBusy(false))
+  }
+  const copy = (text: string) => { navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }).catch(() => {}) }
+  const r = s.requirement
+  const need = t(`series.need.${r.mode}`, { tier: r.minSubTier })
+    + (r.mode === 'followers' && r.minFollowDays > 0 ? ` ${t('series.needDays', { count: r.minFollowDays })}` : '')
+  const situation = me.blocked ? 'blocked' : s.status === 'ended' ? 'ended' : me.status ?? (s.status !== 'open' ? 'closed' : full ? 'full' : 'can')
+
+  return (
+    <div className="series">
+      {back}
+      {/* Lo que se ve es de antes: se avisa sin quitarlo. */}
+      {error && <SeriesProblem code={error} onRetry={load} />}
+      <SeriesImage url={s.imageUrl} large />
+      <div className="detail-title">
+        <h2>{s.name}</h2>
+        <span className="version-meta">
+          <span>{t('series.by', { name: s.host.displayName })}</span>
+          <StatusBadges status={s.status} me={me.blocked ? null : me.status} full={full} />
+        </span>
+      </div>
+      {s.description && <p className="series-text">{s.description}</p>}
+
+      <Card className="series-me">
+        <h2>{t(`series.now.${situation}.title`)}</h2>
+        <p className="muted small">{t(`series.now.${situation}.body`, { name: me.mcName ?? '', host: s.host.displayName })}</p>
+        {situation === 'accepted' && (me.serverAddress
+          ? <div className="setting-actions"><code className="series-address">{me.serverAddress}</code>
+            <Button size="sm" variant="soft" onClick={() => copy(me.serverAddress!)}>{copied ? <><CheckIcon /> {t('series.copied')}</> : t('series.copy')}</Button></div>
+          : <p className="muted small">{t('series.noAddress')}</p>)}
+        {actionError && <Notice tone="warn" title={explain(actionError).title}>{explain(actionError).body}</Notice>}
+        <div className="setting-actions">
+          {situation === 'can' && <Button variant="primary" onClick={() => setOpen('join')}>{t('series.join')}</Button>}
+          {(situation === 'pending' || situation === 'accepted') && <Button variant="ghost" disabled={busy} onClick={() => setOpen('leave')}>{t(situation === 'pending' ? 'series.withdraw' : 'series.leave')}</Button>}
+        </div>
+      </Card>
+
+      <Card>
+        <h2>{t('series.dataTitle')}</h2>
+        <dl className="series-facts">
+          <dt>{t('series.factPlayers')}</dt><dd>{t('series.players', { n: s.accepted, max: s.maxPlayers })}</dd>
+          <dt>{t('series.factNeed')}</dt><dd>{need} {t(`series.approval.${r.approval}`)}</dd>
+          <dt>{t('series.factGame')}</dt>
+          <dd>Minecraft {s.mcVersion}{s.loader !== 'vanilla' && ` · ${LOADER_NAMES[s.loader]}`}{s.packTitle && ` · ${s.packTitle}${s.packVersionName ? ` (${s.packVersionName})` : ''}`}</dd>
+          {s.startsAt && <><dt>{t('series.factStarts')}</dt><dd>{date(s.startsAt)}</dd></>}
+          {s.endsAt && <><dt>{t('series.factEnds')}</dt><dd>{date(s.endsAt)}</dd></>}
+        </dl>
+      </Card>
+      {s.rules && <Card><h2>{t('series.rules')}</h2><p className="series-text">{s.rules}</p></Card>}
+
+      {open === 'join' && <JoinModal detail={detail} onClose={() => setOpen(null)} onAccounts={onAccounts} onDone={d => { setDetail(d); setOpen(null) }} />}
+      {open === 'leave' && (
+        <Modal title={t(waiting ? 'series.withdrawTitle' : 'series.leaveTitle')} onClose={() => setOpen(null)}
+          actions={<>
+            <Button data-autofocus onClick={() => setOpen(null)}>{t('accounts.cancel')}</Button>
+            <Button variant="primary" onClick={leave}>{t(waiting ? 'series.withdraw' : 'series.leave')}</Button>
+          </>}>
+          <p>{t(waiting ? 'series.withdrawBody' : 'series.leaveBody')}</p>
+        </Modal>
+      )}
+    </div>
+  )
+}
+
+/** Pedir entrar: con qué cuenta de Minecraft, las reglas, la pregunta y qué datos se envían. */
+function JoinModal({ detail, onClose, onAccounts, onDone }: { detail: SeriesDetail; onClose: () => void; onAccounts: () => void; onDone: (d: SeriesDetail) => void }) {
+  const { t } = useTranslation()
+  const { active } = useAccounts()
+  const explain = useSeriesError()
+  const { series: s } = detail
+  const [answer, setAnswer] = useState('')
+  const [accepted, setAccepted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const send = () => {
+    setBusy(true)
+    setError(null)
+    api.joinSeries(s.code, answer, accepted).then(onDone).catch(e => { setError(errorCode(e)); setBusy(false) })
+  }
+  return (
+    <Modal title={t('series.joinTitle', { name: s.name })} onClose={onClose}
+      actions={<>
+        <Button variant="ghost" onClick={onClose}>{t('accounts.cancel')}</Button>
+        <Button variant="primary" disabled={busy || !active || (s.rules !== '' && !accepted)} onClick={send}>{t(busy ? 'series.sending' : 'series.send')}</Button>
+      </>}>
+      {error && <Notice tone="warn" title={explain(error).title}>{explain(error).body}</Notice>}
+      {active ? (
+        <div className="series-player">
+          <Face account={active} />
+          <span><b>{active.name}</b><small className="muted">{t('series.joinAs')}</small></span>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={onAccounts}>{t('panel.changeAccount')}</Button>
+        </div>
+      ) : (
+        <Notice tone="warn" title={t('series.needMinecraft')}>{t('series.needMinecraftBody')} <Button size="sm" variant="soft" onClick={onAccounts}>{t('panel.goAccounts')}</Button></Notice>
+      )}
+      {s.question && (
+        <label className="ui-field-wrap">
+          <span className="ui-field-label">{s.question}</span>
+          <textarea className="series-answer" rows={3} maxLength={300} value={answer} disabled={busy} onChange={e => setAnswer(e.target.value)} />
+        </label>
+      )}
+      {s.rules && (
+        <>
+          <p className="series-rules" tabIndex={0}>{s.rules}</p>
+          <Checkbox label={t('series.acceptRules')} checked={accepted} onChange={setAccepted} />
+        </>
+      )}
+      <p className="muted small">{t('series.privacy', { host: s.host.displayName })}</p>
+    </Modal>
+  )
+}

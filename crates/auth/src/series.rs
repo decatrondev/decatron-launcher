@@ -1,0 +1,184 @@
+//! Las series de Minecraft de Decatron: verlas, pedir entrar y salir, en nombre de la cuenta conectada.
+//! La dirección del servidor solo llega si la persona fue aceptada y la serie está activa.
+
+use crate::decatron::Decatron;
+use crate::{parse, send, service, Error};
+use reqwest::{RequestBuilder, StatusCode};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+/// Las imágenes de las series salen solo de aquí.
+const IMAGES: &str = "/api/public/series/assets/";
+const MAX_CODE: usize = 16;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Host {
+    pub login: String,
+    pub display_name: String,
+    /// twitch | kick | other
+    pub platform: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Card {
+    pub code: String,
+    pub name: String,
+    pub image_url: Option<String>,
+    pub status: String,
+    pub max_players: u32,
+    pub accepted: u32,
+    pub mc_version: String,
+    pub loader: String,
+    pub pack_title: Option<String>,
+    pub starts_at: Option<String>,
+    pub ends_at: Option<String>,
+    pub host: Host,
+    /// Situación de la persona: pending | accepted | rejected | removed.
+    pub me: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct List {
+    pub mine: Vec<Card>,
+    pub open: Vec<Card>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Requirement {
+    pub mode: String,
+    pub min_sub_tier: u32,
+    pub min_follow_days: u32,
+    pub approval: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Series {
+    pub code: String,
+    pub name: String,
+    pub description: String,
+    pub image_url: Option<String>,
+    pub status: String,
+    pub max_players: u32,
+    pub accepted: u32,
+    pub mc_version: String,
+    pub loader: String,
+    pub pack_project_id: Option<String>,
+    pub pack_version_id: Option<String>,
+    pub pack_title: Option<String>,
+    pub pack_version_name: Option<String>,
+    pub starts_at: Option<String>,
+    pub ends_at: Option<String>,
+    pub rules: String,
+    pub question: String,
+    pub host: Host,
+    pub requirement: Requirement,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Me {
+    pub is_owner: bool,
+    pub blocked: bool,
+    pub status: Option<String>,
+    /// Con qué cuenta de Minecraft pidió entrar.
+    pub mc_name: Option<String>,
+    pub mc_uuid: Option<String>,
+    pub can_play: bool,
+    pub server_address: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Detail {
+    pub series: Series,
+    pub me: Me,
+}
+
+/// Lo que se escribe para abrir una serie: el código solo, o un enlace que termina en él.
+pub fn read_code(text: &str) -> Option<String> {
+    let t = text.trim();
+    let t = t.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
+    let code = t.rsplit('/').next()?.trim().to_ascii_lowercase();
+    let good = (6..=MAX_CODE).contains(&code.len()) && code.bytes().all(|b| b.is_ascii_alphanumeric());
+    good.then_some(code)
+}
+
+impl Decatron {
+    pub async fn series(&self, pass: &str) -> Result<List, Error> {
+        let mut l: List = self.ask(self.client.get(self.at("")), pass).await?;
+        for c in l.mine.iter_mut().chain(l.open.iter_mut()) {
+            c.image_url = self.image(c.image_url.take());
+        }
+        Ok(l)
+    }
+
+    pub async fn series_get(&self, pass: &str, code: &str) -> Result<Detail, Error> {
+        let code = checked(code)?;
+        self.detail(self.client.get(self.at(&format!("/{code}"))), pass).await
+    }
+
+    /// El número que hay que presentar a Mojang antes de pedir entrar. Sirve una vez.
+    pub async fn series_proof(&self, pass: &str) -> Result<String, Error> {
+        let v: Value = self.ask(self.client.post(self.at("/minecraft-proof")), pass).await?;
+        let n = v["serverId"].as_str().filter(|n| (16..=64).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_hexdigit()));
+        n.map(str::to_string).ok_or(Error::BadData("series"))
+    }
+
+    pub async fn series_join(&self, pass: &str, code: &str, mc_name: &str, answer: &str, accept_rules: bool) -> Result<Detail, Error> {
+        let code = checked(code)?;
+        let body = json!({ "mcName": mc_name, "answer": answer, "acceptRules": accept_rules });
+        self.detail(self.client.post(self.at(&format!("/{code}/join"))).json(&body), pass).await
+    }
+
+    pub async fn series_leave(&self, pass: &str, code: &str) -> Result<(), Error> {
+        let code = checked(code)?;
+        self.ask::<Value>(self.client.post(self.at(&format!("/{code}/leave"))), pass).await.map(|_| ())
+    }
+
+    fn at(&self, path: &str) -> String {
+        format!("{}/api/launcher/series{path}", self.site)
+    }
+
+    async fn detail(&self, req: RequestBuilder, pass: &str) -> Result<Detail, Error> {
+        let mut d: Detail = self.ask(req, pass).await?;
+        d.series.image_url = self.image(d.series.image_url.take());
+        Ok(d)
+    }
+
+    async fn ask<T: for<'de> Deserialize<'de>>(&self, req: RequestBuilder, pass: &str) -> Result<T, Error> {
+        let (status, v) = send(req.bearer_auth(pass)).await?;
+        if status.is_success() {
+            return parse(v, "series");
+        }
+        Err(match (status, v["error"].as_str()) {
+            (StatusCode::UNAUTHORIZED, _) => Error::SignInAgain,
+            (_, Some(e)) => refused(e).map(Error::Refused).unwrap_or_else(|| service("series", status)),
+            _ => service("series", status),
+        })
+    }
+
+    fn image(&self, path: Option<String>) -> Option<String> {
+        path.filter(|p| p.starts_with(IMAGES) && !p.contains("..")).map(|p| format!("{}{p}", self.site))
+    }
+}
+
+fn checked(code: &str) -> Result<String, Error> {
+    read_code(code).ok_or(Error::Refused("bad_code"))
+}
+
+/// Motivos del bot que la interfaz sabe explicar.
+fn refused(e: &str) -> Option<&'static str> {
+    const KNOWN: [&str; 15] = [
+        "not_found", "no_account", "not_open", "rules_required", "invalid_mc", "proof_expired", "proof_failed", "mojang_down",
+        "not_eligible", "full", "blocked", "rejected", "removed", "mc_taken", "invalid_status",
+    ];
+    match e {
+        // La sesión se dio antes de que existieran las series: hay que aceptar el permiso nuevo.
+        "insufficient_scope" => Some("new_permission"),
+        "module_not_included" => Some("not_found"),
+        e => KNOWN.iter().find(|k| **k == e).copied(),
+    }
+}

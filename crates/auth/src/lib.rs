@@ -7,6 +7,7 @@
 pub mod browser;
 pub mod decatron;
 mod error;
+pub mod series;
 pub mod store;
 pub mod vault;
 pub use error::Error;
@@ -28,6 +29,8 @@ pub struct Endpoints {
     pub xbox: String,
     pub xsts: String,
     pub minecraft: String,
+    /// Donde un jugador demuestra quién es al entrar a un servidor.
+    pub sessions: String,
 }
 
 impl Default for Endpoints {
@@ -37,6 +40,7 @@ impl Default for Endpoints {
             xbox: "https://user.auth.xboxlive.com".into(),
             xsts: "https://xsts.auth.xboxlive.com".into(),
             minecraft: "https://api.minecraftservices.com".into(),
+            sessions: "https://sessionserver.mojang.com".into(),
         }
     }
 }
@@ -226,6 +230,22 @@ impl Auth {
         let owned = self.entitlements(&minecraft).await?;
         let profile = player(&owned, self.profile(&minecraft).await?)?;
         Ok(Session { profile, minecraft, refresh_token: ms.refresh_token })
+    }
+
+    /// Demuestra ante Mojang que la cuenta es de quien usa el launcher, igual que al entrar a un servidor de Minecraft.
+    /// Quien dio el número le pregunta después a Mojang quién lo presentó: el permiso de Minecraft no sale hacia nadie más.
+    pub async fn prove(&self, access_token: &str, player_id: &str, number: &str) -> Result<(), Error> {
+        let body = json!({ "accessToken": access_token, "selectedProfile": player_id, "serverId": number });
+        let (status, v) = send(self.client.post(format!("{}/session/minecraft/join", self.at.sessions)).json(&body)).await?;
+        if status.is_success() {
+            return Ok(());
+        }
+        Err(match (status, v["error"].as_str()) {
+            (StatusCode::FORBIDDEN, Some("InsufficientPrivilegesException")) => Error::Refused("mc_no_multiplayer"),
+            (StatusCode::FORBIDDEN, Some("UserBannedException")) => Error::Refused("mc_banned"),
+            (StatusCode::FORBIDDEN | StatusCode::UNAUTHORIZED, _) => Error::Refused("proof_failed"),
+            (s, _) => service("sessions", s),
+        })
     }
 
     /// `None` si la cuenta todavía no tiene nombre de jugador.

@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { View } from '../App'
-import { CubeIcon, GearIcon, HomeIcon, SearchIcon, UserIcon } from './icons'
+import { CubeIcon, GearIcon, HomeIcon, SearchIcon, SeriesIcon, UserIcon } from './icons'
 
 const TOP: { view: View; icon: ReactNode }[] = [
   { view: 'home', icon: <HomeIcon /> },
   { view: 'instances', icon: <CubeIcon /> },
   { view: 'explore', icon: <SearchIcon /> },
+  { view: 'series', icon: <SeriesIcon /> },
   { view: 'accounts', icon: <UserIcon /> },
 ]
 

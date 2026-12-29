@@ -94,7 +94,7 @@ async fn entra_y_ve_su_nombre() {
     *b.picture.lock().unwrap() = json!("https://static-cdn.jtvnw.net/a.png");
     let w = d.start(page()).await.unwrap();
     let q = query(&w.url);
-    assert_eq!((q["scope"].as_str(), q["redirect_uri"].as_str(), q["code_challenge_method"].as_str()), ("read:profile", BACK, "S256"));
+    assert_eq!((q["scope"].as_str(), q["redirect_uri"].as_str(), q["code_challenge_method"].as_str()), ("read:profile action:series", BACK, "S256"));
     *b.challenge.lock().unwrap() = q["code_challenge"].clone();
     let state = q["state"].clone();
     let web = tokio::spawn(async move {

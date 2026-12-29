@@ -4,6 +4,7 @@
     "home": "Inicio",
     "instances": "Instancias",
     "explore": "Explorar",
+    "series": "Series",
     "accounts": "Cuentas",
     "settings": "Ajustes"
   },
@@ -891,19 +892,19 @@
     "title": "Decatron · para las series del bot",
     "emptyTitle": "Tu cuenta de Decatron no está conectada",
     "emptyBody": "Es opcional: para jugar basta la de Microsoft.",
-    "purpose": "Por ahora solo muestra quién eres. Servirá para entrar a las series cuando existan.",
+    "purpose": "Sirve para entrar a las series de los streamers.",
     "login": "Entrar con Decatron",
     "connected": "Conectada",
     "logout": "Salir",
     "loginTitle": "Entrar con Decatron",
     "loginBody": "Se abrirá decatron.net en tu navegador. Acepta allí y vuelve aquí.",
     "loginWaiting": "Se abrió decatron.net en tu navegador. Acepta allí y vuelve: esta ventana se cierra sola.",
-    "loginNeed": "Necesitas una cuenta en Decatron. El launcher solo pide ver tu nombre y tu avatar.",
+    "loginNeed": "Necesitas una cuenta en Decatron. El launcher pide ver tu nombre y tu avatar, y entrar o salir de series en tu nombre.",
     "checking": "Comprobando tu cuenta de Decatron…",
     "logoutTitle": "¿Salir de tu cuenta de Decatron?",
     "logoutBody": "El launcher olvidará la sesión en este equipo y le avisará a Decatron para que deje de valer. Tus cuentas de Microsoft, instancias y mundos no se tocan.",
     "guideTitle": "Tu cuenta de Decatron (opcional)",
-    "guideBody": "Es una sola y va aparte de las de Microsoft. Por ahora solo muestra tu nombre y tu avatar; servirá para entrar a las series cuando existan.",
+    "guideBody": "Es una sola y va aparte de las de Microsoft. Sirve para pedir entrar a las series de los streamers.",
     "g1": "En «Mis cuentas», baja hasta Decatron y pulsa «Entrar con Decatron».",
     "g2": "En la página de decatron.net que se abre, entra si te lo pide y acepta el permiso.",
     "g3": "Vuelve al launcher: aparece tu nombre como «Conectada».",
@@ -1095,5 +1096,235 @@
     "saved_one": "Se guarda una copia de {{count}} archivo cambiado",
     "saved_other": "Se guarda una copia de {{count}} archivos cambiados",
     "saved_many": "Se guarda una copia de {{count}} archivos cambiados"
+  },
+  "series": {
+    "title": "Series",
+    "tabsLabel": "Secciones de Series",
+    "tabGuide": "Guía",
+    "tabList": "Series",
+    "loading": "Buscando tus series…",
+    "code": "Código de la serie",
+    "codeHint": "Te lo da el streamer. También sirve un enlace que termine en el código.",
+    "openCode": "Abrir",
+    "finding": "Buscando…",
+    "mine": "Mis series",
+    "mineEmpty": "Todavía no pediste entrar a ninguna.",
+    "open": "Abiertas a todos",
+    "openEmpty": "Ahora no hay series públicas que reciban solicitudes. Con un código puedes abrir una que no sea pública.",
+    "by": "de {{name}}",
+    "players": "{{n}} de {{max}} jugadores",
+    "full": "Llena",
+    "back": "Todas las series",
+    "status": {
+      "draft": "Borrador",
+      "open": "Recibe solicitudes",
+      "closed": "Sin solicitudes nuevas",
+      "ended": "Terminada"
+    },
+    "me": {
+      "pending": "En revisión",
+      "accepted": "Aceptado",
+      "rejected": "No aceptado",
+      "removed": "Fuera de la serie"
+    },
+    "now": {
+      "can": {
+        "title": "Puedes pedir entrar",
+        "body": "{{host}} decide quién juega."
+      },
+      "pending": {
+        "title": "Tu solicitud está en revisión",
+        "body": "Pediste entrar con {{name}}. {{host}} tiene que responder; puedes cerrar el launcher y volver después."
+      },
+      "accepted": {
+        "title": "Estás dentro",
+        "body": "Juega con {{name}}, la cuenta con la que pediste entrar. No compartas la dirección del servidor."
+      },
+      "rejected": {
+        "title": "No te aceptaron en esta serie",
+        "body": "No puedes volver a pedirlo, pero {{host}} puede aceptarte si cambia de idea."
+      },
+      "removed": {
+        "title": "Ya no estás en esta serie",
+        "body": "No puedes volver a pedirlo, pero {{host}} puede aceptarte de nuevo."
+      },
+      "blocked": {
+        "title": "No puedes entrar a esta serie",
+        "body": "{{host}} no permite que esta cuenta participe."
+      },
+      "closed": {
+        "title": "No recibe solicitudes nuevas",
+        "body": "Las solicitudes están cerradas por ahora."
+      },
+      "full": {
+        "title": "La serie está llena",
+        "body": "Si se libera un lugar, podrás pedir entrar."
+      },
+      "ended": {
+        "title": "La serie terminó",
+        "body": "Ya no se puede entrar a su servidor."
+      }
+    },
+    "copy": "Copiar dirección",
+    "copied": "Copiada",
+    "noAddress": "El streamer todavía no puso la dirección del servidor.",
+    "join": "Pedir entrar",
+    "withdraw": "Retirar solicitud",
+    "leave": "Salir de la serie",
+    "dataTitle": "Datos",
+    "factPlayers": "Jugadores",
+    "factNeed": "Quién puede entrar",
+    "factGame": "Juego",
+    "factStarts": "Empieza",
+    "factEnds": "Termina",
+    "rules": "Reglas",
+    "need": {
+      "everyone": "Cualquiera.",
+      "followers": "Seguidores.",
+      "subscribers": "Suscriptores de nivel {{tier}} o más, VIP y moderadores.",
+      "vip": "VIP y moderadores.",
+      "mods": "Moderadores.",
+      "list": "Solo personas invitadas."
+    },
+    "needDays_one": "Al menos {{count}} día siguiendo.",
+    "needDays_other": "Al menos {{count}} días siguiendo.",
+    "approval": {
+      "manual": "El streamer revisa cada solicitud.",
+      "auto": "Quien cumple entra al momento."
+    },
+    "joinTitle": "Pedir entrar a «{{name}}»",
+    "joinAs": "Jugarás con esta cuenta",
+    "needMinecraft": "Falta tu cuenta de Minecraft",
+    "needMinecraftBody": "Agrega la cuenta de Microsoft con la que juegas.",
+    "acceptRules": "Leí las reglas y las acepto",
+    "privacy": "Se enviará a Decatron tu nombre e identificador de Minecraft y tu respuesta. {{host}} y su equipo verán tu nombre de Decatron, tu nombre de Minecraft y tu respuesta.",
+    "send": "Enviar solicitud",
+    "sending": "Enviando…",
+    "withdrawTitle": "¿Retirar tu solicitud?",
+    "withdrawBody": "El streamer dejará de verla. Podrás pedir entrar otra vez.",
+    "leaveTitle": "¿Salir de la serie?",
+    "leaveBody": "Pierdes tu lugar. Para volver tendrás que pedir entrar otra vez.",
+    "connectTitle": "Conecta tu cuenta de Decatron",
+    "connectBody": "Así el streamer sabe quién pide entrar. También necesitas tu cuenta de Minecraft.",
+    "expiredTitle": "Entra otra vez con Decatron",
+    "expiredBody": "Tu sesión venció. No es un error: pasa si estuviste un tiempo sin abrir el launcher.",
+    "guide": {
+      "lead": "Una serie es un servidor de Minecraft que organiza un streamer con Decatron. Pides entrar desde aquí y el streamer decide quién juega.",
+      "title": "Cómo entrar a una serie",
+      "s1": "Conecta tu cuenta de Decatron y ten en uso tu cuenta de Minecraft.",
+      "s2": "Elige una serie pública o escribe el código que dio el streamer.",
+      "s3": "Pulsa «Pedir entrar», acepta las reglas y responde la pregunta si la hay.",
+      "s4": "Espera la respuesta. Cuando te acepten, aquí verás la dirección del servidor.",
+      "go": "Ver series",
+      "waitTitle": "«En revisión» no es un error",
+      "waitBody": "El streamer responde cuando puede. Tu solicitud queda guardada aunque cierres el launcher.",
+      "roleTitle": "Si dice que no cumples el requisito",
+      "roleBody": "El requisito se revisa con las cuentas de Twitch y Kick que tengas vinculadas en Decatron. Comprueba que sean las que usas en ese canal.",
+      "dataTitle": "Qué se envía",
+      "dataBody": "Al pedir entrar, Decatron recibe tu nombre e identificador de Minecraft y tu respuesta. Tu sesión de Microsoft no se envía a Decatron.",
+      "docs": "Más sobre las series"
+    }
+  },
+  "seriesErrors": {
+    "other": {
+      "title": "No se pudo completar",
+      "body": "Inténtalo de nuevo en un momento."
+    },
+    "network": {
+      "title": "Sin conexión",
+      "body": "Las series necesitan internet. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "service": {
+      "title": "Decatron no responde bien",
+      "body": "Es algo de nuestro lado. Inténtalo en unos minutos."
+    },
+    "too_many": {
+      "title": "Demasiados intentos",
+      "body": "Espera un minuto e inténtalo de nuevo."
+    },
+    "new_permission": {
+      "title": "Falta aceptar el permiso de series",
+      "body": "Conectaste tu cuenta antes de que existieran las series. Entra otra vez con Decatron y acepta. No es un error."
+    },
+    "no_decatron": {
+      "title": "Falta tu cuenta de Decatron",
+      "body": "Entra con Decatron para ver las series."
+    },
+    "sign_in_again": {
+      "title": "Entra otra vez",
+      "body": "Una de tus sesiones venció. Míralo en «Cuentas»."
+    },
+    "no_account": {
+      "title": "Falta una cuenta",
+      "body": "Agrega tu cuenta de Minecraft en «Cuentas»."
+    },
+    "not_found": {
+      "title": "No encontramos esa serie",
+      "body": "No hay una serie con ese código, o ya no está disponible. Pídele al streamer que lo revise."
+    },
+    "bad_code": {
+      "title": "Ese código no sirve",
+      "body": "Escribe solo el código que te dio el streamer, por ejemplo abc123defg."
+    },
+    "not_open": {
+      "title": "No recibe solicitudes",
+      "body": "El streamer cerró las solicitudes."
+    },
+    "rules_required": {
+      "title": "Falta aceptar las reglas",
+      "body": "Las reglas cambiaron o no las aceptaste. Vuelve a abrir la serie y léelas."
+    },
+    "not_eligible": {
+      "title": "No cumples el requisito",
+      "body": "Se revisó con las cuentas de Twitch y Kick vinculadas en Decatron. Comprueba que sean las que usas en ese canal."
+    },
+    "full": {
+      "title": "La serie está llena",
+      "body": "Si se libera un lugar, podrás pedir entrar."
+    },
+    "blocked": {
+      "title": "No puedes entrar a esta serie",
+      "body": "El streamer no permite que esta cuenta participe."
+    },
+    "rejected": {
+      "title": "No te aceptaron en esta serie",
+      "body": "Solo el streamer puede cambiarlo."
+    },
+    "removed": {
+      "title": "Ya no estás en esta serie",
+      "body": "Solo el streamer puede aceptarte de nuevo."
+    },
+    "mc_taken": {
+      "title": "Esa cuenta de Minecraft ya pidió entrar",
+      "body": "La usó otra cuenta de Decatron en esta serie. Entra con esa, o usa otra cuenta de Minecraft."
+    },
+    "invalid_mc": {
+      "title": "Problema con tu cuenta de Minecraft",
+      "body": "Mojang no dio un nombre válido. Compruébala en «Cuentas»."
+    },
+    "proof_expired": {
+      "title": "Se agotó el tiempo",
+      "body": "Vuelve a enviar la solicitud."
+    },
+    "proof_failed": {
+      "title": "No se pudo comprobar tu cuenta de Minecraft",
+      "body": "Inténtalo otra vez. Si sigue igual, comprueba tu cuenta en «Cuentas»."
+    },
+    "mojang_down": {
+      "title": "Mojang no responde",
+      "body": "No pudimos comprobar tu cuenta de Minecraft. Inténtalo en unos minutos."
+    },
+    "mc_no_multiplayer": {
+      "title": "Tu cuenta no permite jugar en línea",
+      "body": "Revisa la privacidad de tu cuenta de Xbox. Si es una cuenta de menor, tiene que permitirlo un adulto de la familia."
+    },
+    "mc_banned": {
+      "title": "Mojang bloqueó el juego en línea de esta cuenta",
+      "body": "Míralo en minecraft.net con tu cuenta. El streamer y Decatron no pueden cambiarlo."
+    },
+    "invalid_status": {
+      "title": "Tu situación cambió",
+      "body": "Vuelve a abrir la serie para ver cómo quedó."
+    }
   }
 }

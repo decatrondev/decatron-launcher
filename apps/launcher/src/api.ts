@@ -180,6 +180,24 @@ export type Account = { id: string; name: string; skin: string | null; active: b
 /** Cuenta de Decatron: una sola y opcional. */
 export type DecatronAccount = { name: string; login: string; avatar: string | null; problem: string | null }
 export type AccountsView = { accounts: Account[]; decatron: DecatronAccount | null; storage: 'vault' | 'file' | null; problem: 'vault_locked' | 'accounts_lost' | 'disk' | null }
+// Series de Decatron (S2b)
+export type SeriesHost = { login: string; displayName: string; platform: 'twitch' | 'kick' | 'other' }
+export type SeriesStatus = 'draft' | 'open' | 'closed' | 'ended'
+export type SeriesMine = 'pending' | 'accepted' | 'rejected' | 'removed'
+export type SeriesCard = {
+  code: string; name: string; imageUrl: string | null; status: SeriesStatus; maxPlayers: number; accepted: number
+  mcVersion: string; loader: 'vanilla' | LoaderKind; packTitle: string | null; startsAt: string | null; endsAt: string | null
+  host: SeriesHost; me: SeriesMine | null
+}
+export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
+export type SeriesDetail = {
+  series: Omit<SeriesCard, 'me'> & {
+    description: string; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    rules: string; question: string
+    requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
+  }
+  me: { isOwner: boolean; blocked: boolean; status: SeriesMine | null; mcName: string | null; mcUuid: string | null; canPlay: boolean; serverAddress: string | null }
+}
 export type LoginMethod = 'browser' | 'code'
 export type LoginStep =
   | { step: 'browser'; url: string }
@@ -276,6 +294,11 @@ export const api = {
   loginDecatron: (page: { doneTitle: string; failedTitle: string; body: string }) => call<AccountsView>('decatron_login', { page }),
   renewDecatron: () => call<AccountsView>('decatron_renew'),
   logoutDecatron: () => call<AccountsView>('decatron_logout'),
+  series: () => call<SeriesList>('series_list'),
+  /** `code`: el código o un enlace que termina en él. */
+  getSeries: (code: string) => call<SeriesDetail>('series_get', { code }),
+  joinSeries: (code: string, answer: string, acceptRules: boolean) => call<SeriesDetail>('series_join', { code, answer, acceptRules }),
+  leaveSeries: (code: string) => call<void>('series_leave', { code }),
   cancelLogin: () => call<void>('account_login_cancel'),
   update: () => call<UpdateView>('update_status'),
   checkUpdate: () => call<UpdateView>('update_check'),

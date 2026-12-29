@@ -11,6 +11,7 @@ export const HomeIcon = () => <Svg><path d="M3 11l9-8 9 8v10H3z" /></Svg>
 export const CubeIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M3 7l9 5 9-5M12 12v10" /></Svg>
 export const SearchIcon = ({ size }: { size?: number }) => <Svg size={size}><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></Svg>
 export const UserIcon = ({ size }: { size?: number }) => <Svg size={size}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></Svg>
+export const SeriesIcon = ({ size }: { size?: number }) => <Svg size={size}><path d="M5 3v18M5 4h13l-3 4 3 4H5" /></Svg>
 export const GearIcon = () => <Svg><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></Svg>
 export const PlayIcon = () => <Svg size={18}><path d="M7 4l13 8-13 8z" fill="currentColor" /></Svg>
 export const DownloadIcon = () => <Svg size={18}><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></Svg>

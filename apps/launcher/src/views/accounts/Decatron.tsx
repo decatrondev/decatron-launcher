@@ -81,7 +81,7 @@ function Avatar({ account }: { account: DecatronAccount }) {
 }
 
 /** Abre decatron.net en el navegador y espera el regreso. */
-function LoginDecatron({ onClose, onDone }: { onClose: () => void; onDone: (v: AccountsView) => void }) {
+export function LoginDecatron({ onClose, onDone }: { onClose: () => void; onDone: (v: AccountsView) => void }) {
   const { t } = useTranslation()
   const explain = useDecatronError()
   const [waiting, setWaiting] = useState(false)

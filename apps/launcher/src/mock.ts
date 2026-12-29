@@ -6,8 +6,9 @@
 // ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused, system, available), actualizaciones del launcher.
 // ?demo=packup-… (none, gone, same, done, fail), actualizar un modpack.
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
+// ?demo=series (con series), series-none (sin ninguna), series-<código> (falla la lista), series-join-<código> (falla al pedir entrar);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
+import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SeriesCard, SeriesDetail, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -49,7 +50,7 @@ let accounts: AccountsView = {
     { id: 'a1', name: 'Jugadora_01', skin: null, active: true, problem: null },
     { id: 'a2', name: 'ElOtroJugador', skin: null, active: false, problem: 'sign_in_again' },
   ],
-  decatron: ['decatron', 'decatron-expired'].includes(demo() ?? '') ? { name: 'StreamerDeEjemplo', login: 'streamerdeejemplo', avatar: null, problem: demo() === 'decatron-expired' ? 'sign_in_again' : null } : null,
+  decatron: ['decatron', 'decatron-expired'].includes(demo() ?? '') || (demo()?.startsWith('series') && demo() !== 'series-connect') ? { name: 'StreamerDeEjemplo', login: 'streamerdeejemplo', avatar: null, problem: demo() === 'decatron-expired' ? 'sign_in_again' : null } : null,
   storage: demo() === 'file' ? 'file' : 'vault',
   problem: demo() === 'vault' ? 'vault_locked' : null,
 }
@@ -98,6 +99,29 @@ const loaderLists: Record<LoaderKind, (mc: string) => LoaderVersions['versions']
     { id: '26.3.0.19-beta', name: '26.3.0.19-beta', stable: false, recommended: false },
   ] : [],
 }
+
+const host = (displayName: string, platform: 'twitch' | 'kick'): SeriesCard['host'] => ({ login: displayName.toLowerCase(), displayName, platform })
+const card = (code: string, name: string, extra: Partial<SeriesCard>): SeriesCard => ({
+  code, name, imageUrl: null, status: 'open', maxPlayers: 20, accepted: 6, mcVersion: '26.3', loader: 'vanilla', packTitle: null, startsAt: '2027-01-09T01:00:00Z', endsAt: null,
+  host: host('Canal_de_Ana', 'twitch'), me: null, ...extra,
+})
+let cards: SeriesCard[] = [
+  card('islas00001', 'Aventura en las islas', { me: 'accepted', loader: 'fabric', packTitle: 'Aventura en grupo' }),
+  card('invier0002', 'Una serie de invierno con un nombre bastante largo para revisar', { me: 'pending', host: host('BetoJuega', 'kick') }),
+  card('viejas0003', 'Reino perdido', { me: 'accepted', status: 'ended', startsAt: null }),
+  card('norol00004', 'Torre de cristal', { me: 'rejected', startsAt: null }),
+  card('abiert0005', 'Construcción libre', { maxPlayers: 40, accepted: 12, host: host('CarlaCrea', 'twitch') }),
+  card('llena00006', 'Carrera por el Nether', { accepted: 20, loader: 'neoforge', packTitle: 'Retos extremos', host: host('DaniStream', 'kick') }),
+]
+const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
+  series: {
+    ...c, description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
+    packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null,
+    rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',
+    requirement: { mode: c.code === 'abiert0005' ? 'followers' : 'subscribers', minSubTier: 1, minFollowDays: 30, approval: 'manual' },
+  },
+  me: { isOwner: false, blocked: false, status: me, mcName: me && 'Ana_Builds', mcUuid: me && 'a', canPlay: me === 'accepted' && c.status !== 'ended', serverAddress: me === 'accepted' && c.status !== 'ended' ? 'play.ejemplo.net' : null },
+})
 
 const installedLoaders: LoaderRow[] = [
   { id: 'fabric-loader-0.20.1-26.3', kind: 'fabric', version: '0.20.1', name: '0.20.1', minecraft: '26.3', usedBy: 1 },
@@ -341,6 +365,22 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       accounts = { ...accounts, accounts: list.map((a, i) => ({ ...a, active: list.some(x => x.active) ? a.active : i === 0 })) }
       return r(accounts)
     }
+    case 'series_list': {
+      const d = demo()
+      if (d?.startsWith('series-') && d !== 'series-none' && !d.startsWith('series-join-')) throw { code: d.slice(7) }
+      return r(d === 'series-none' ? { mine: [], open: [] } : { mine: cards.filter(c => c.me), open: cards.filter(c => !c.me) })
+    }
+    case 'series_get': {
+      const c = cards.find(x => x.code === String(args?.code).trim().toLowerCase())
+      if (!c) throw { code: 'not_found' }
+      return r(seriesDetail(c))
+    }
+    case 'series_join': {
+      if (demo()?.startsWith('series-join-')) throw { code: demo()!.slice(12) }
+      cards = cards.map(c => c.code === args?.code ? { ...c, me: 'pending' } : c)
+      return r(seriesDetail(cards.find(c => c.code === args?.code)!))
+    }
+    case 'series_leave': cards = cards.map(c => c.code === args?.code ? { ...c, me: null } : c); return r(undefined)
     case 'decatron_renew': return r(accounts)
     case 'decatron_logout': accounts = { ...accounts, decatron: null }; return r(accounts)
     case 'decatron_login': {

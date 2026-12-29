@@ -118,7 +118,7 @@ async fn start(f: Fake) -> Auth {
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", l.local_addr().unwrap());
     tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
-    Auth::new("prueba", Endpoints { microsoft: base.clone(), xbox: base.clone(), xsts: base.clone(), minecraft: base })
+    Auth::new("prueba", Endpoints { microsoft: base.clone(), xbox: base.clone(), xsts: base.clone(), minecraft: base.clone(), sessions: base })
 }
 
 async fn all(a: &Auth) -> Result<Profile, Error> {

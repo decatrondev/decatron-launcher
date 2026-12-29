@@ -4,6 +4,7 @@
     "home": "Home",
     "instances": "Instances",
     "explore": "Explore",
+    "series": "Series",
     "accounts": "Accounts",
     "settings": "Settings"
   },
@@ -891,19 +892,19 @@
     "title": "Decatron · for the bot's series",
     "emptyTitle": "Your Decatron account isn't connected",
     "emptyBody": "It's optional: to play, the Microsoft one is enough.",
-    "purpose": "For now it only shows who you are. It will let you join series once they exist.",
+    "purpose": "It's used to join streamers' series.",
     "login": "Sign in with Decatron",
     "connected": "Connected",
     "logout": "Sign out",
     "loginTitle": "Sign in with Decatron",
     "loginBody": "decatron.net will open in your browser. Accept there and come back here.",
     "loginWaiting": "decatron.net opened in your browser. Accept there and come back: this window closes on its own.",
-    "loginNeed": "You need a Decatron account. The launcher only asks to see your name and avatar.",
+    "loginNeed": "You need a Decatron account. The launcher asks to see your name and avatar, and to join or leave series on your behalf.",
     "checking": "Checking your Decatron account…",
     "logoutTitle": "Sign out of your Decatron account?",
     "logoutBody": "The launcher will forget the session on this computer and tell Decatron so it stops being valid. Your Microsoft accounts, instances and worlds are not touched.",
     "guideTitle": "Your Decatron account (optional)",
-    "guideBody": "There is only one, separate from the Microsoft ones. For now it only shows your name and avatar; it will let you join series once they exist.",
+    "guideBody": "There's only one and it's separate from your Microsoft accounts. It's used to ask to join streamers' series.",
     "g1": "In «My accounts», scroll down to Decatron and press «Sign in with Decatron».",
     "g2": "On the decatron.net page that opens, sign in if asked and accept the permission.",
     "g3": "Come back to the launcher: your name shows as «Connected».",
@@ -1095,5 +1096,235 @@
     "saved_one": "A copy of {{count}} changed file is kept",
     "saved_other": "A copy of {{count}} changed files is kept",
     "saved_many": "A copy of {{count}} changed files is kept"
+  },
+  "series": {
+    "title": "Series",
+    "tabsLabel": "Series sections",
+    "tabGuide": "Guide",
+    "tabList": "Series",
+    "loading": "Looking for your series…",
+    "code": "Series code",
+    "codeHint": "The streamer gives it to you. A link ending in the code works too.",
+    "openCode": "Open",
+    "finding": "Searching…",
+    "mine": "My series",
+    "mineEmpty": "You haven't asked to join any yet.",
+    "open": "Open to everyone",
+    "openEmpty": "No public series are taking requests right now. With a code you can open one that isn't public.",
+    "by": "by {{name}}",
+    "players": "{{n}} of {{max}} players",
+    "full": "Full",
+    "back": "All series",
+    "status": {
+      "draft": "Draft",
+      "open": "Taking requests",
+      "closed": "No new requests",
+      "ended": "Ended"
+    },
+    "me": {
+      "pending": "In review",
+      "accepted": "Accepted",
+      "rejected": "Not accepted",
+      "removed": "Out of the series"
+    },
+    "now": {
+      "can": {
+        "title": "You can ask to join",
+        "body": "{{host}} decides who plays."
+      },
+      "pending": {
+        "title": "Your request is in review",
+        "body": "You asked to join as {{name}}. {{host}} has to reply; you can close the launcher and come back later."
+      },
+      "accepted": {
+        "title": "You're in",
+        "body": "Play as {{name}}, the account you asked to join with. Don't share the server address."
+      },
+      "rejected": {
+        "title": "You weren't accepted in this series",
+        "body": "You can't ask again, but {{host}} can accept you if they change their mind."
+      },
+      "removed": {
+        "title": "You're no longer in this series",
+        "body": "You can't ask again, but {{host}} can accept you back."
+      },
+      "blocked": {
+        "title": "You can't join this series",
+        "body": "{{host}} doesn't allow this account to take part."
+      },
+      "closed": {
+        "title": "Not taking new requests",
+        "body": "Requests are closed for now."
+      },
+      "full": {
+        "title": "The series is full",
+        "body": "If a spot opens up, you'll be able to ask to join."
+      },
+      "ended": {
+        "title": "The series has ended",
+        "body": "Its server can no longer be joined."
+      }
+    },
+    "copy": "Copy address",
+    "copied": "Copied",
+    "noAddress": "The streamer hasn't added the server address yet.",
+    "join": "Ask to join",
+    "withdraw": "Withdraw request",
+    "leave": "Leave the series",
+    "dataTitle": "Details",
+    "factPlayers": "Players",
+    "factNeed": "Who can join",
+    "factGame": "Game",
+    "factStarts": "Starts",
+    "factEnds": "Ends",
+    "rules": "Rules",
+    "need": {
+      "everyone": "Anyone.",
+      "followers": "Followers.",
+      "subscribers": "Tier {{tier}} subscribers or higher, VIPs and moderators.",
+      "vip": "VIPs and moderators.",
+      "mods": "Moderators.",
+      "list": "Invited people only."
+    },
+    "needDays_one": "Following for at least {{count}} day.",
+    "needDays_other": "Following for at least {{count}} days.",
+    "approval": {
+      "manual": "The streamer reviews each request.",
+      "auto": "Anyone who qualifies joins right away."
+    },
+    "joinTitle": "Ask to join “{{name}}”",
+    "joinAs": "You'll play with this account",
+    "needMinecraft": "Your Minecraft account is missing",
+    "needMinecraftBody": "Add the Microsoft account you play with.",
+    "acceptRules": "I've read the rules and accept them",
+    "privacy": "Your Minecraft name and ID and your answer will be sent to Decatron. {{host}} and their team will see your Decatron name, your Minecraft name and your answer.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "withdrawTitle": "Withdraw your request?",
+    "withdrawBody": "The streamer will stop seeing it. You can ask to join again.",
+    "leaveTitle": "Leave the series?",
+    "leaveBody": "You lose your spot. To come back you'll have to ask to join again.",
+    "connectTitle": "Connect your Decatron account",
+    "connectBody": "That's how the streamer knows who is asking to join. You also need your Minecraft account.",
+    "expiredTitle": "Sign in with Decatron again",
+    "expiredBody": "Your session expired. This isn't an error: it happens after a while without opening the launcher.",
+    "guide": {
+      "lead": "A series is a Minecraft server that a streamer runs with Decatron. You ask to join from here and the streamer decides who plays.",
+      "title": "How to join a series",
+      "s1": "Connect your Decatron account and have your Minecraft account in use.",
+      "s2": "Choose a public series or type the code the streamer gave you.",
+      "s3": "Press “Ask to join”, accept the rules and answer the question if there is one.",
+      "s4": "Wait for the reply. Once accepted, you'll see the server address here.",
+      "go": "See series",
+      "waitTitle": "“In review” isn't an error",
+      "waitBody": "The streamer replies when they can. Your request stays saved even if you close the launcher.",
+      "roleTitle": "If it says you don't meet the requirement",
+      "roleBody": "The requirement is checked with the Twitch and Kick accounts linked to your Decatron account. Make sure they're the ones you use on that channel.",
+      "dataTitle": "What is sent",
+      "dataBody": "When you ask to join, Decatron receives your Minecraft name and ID and your answer. Your Microsoft session isn't sent to Decatron.",
+      "docs": "More about series"
+    }
+  },
+  "seriesErrors": {
+    "other": {
+      "title": "It couldn't be completed",
+      "body": "Try again in a moment."
+    },
+    "network": {
+      "title": "No connection",
+      "body": "Series need the internet. Check your connection and try again."
+    },
+    "service": {
+      "title": "Decatron isn't responding properly",
+      "body": "It's on our side. Try again in a few minutes."
+    },
+    "too_many": {
+      "title": "Too many attempts",
+      "body": "Wait a minute and try again."
+    },
+    "new_permission": {
+      "title": "The series permission is missing",
+      "body": "You connected your account before series existed. Sign in with Decatron again and accept. This isn't an error."
+    },
+    "no_decatron": {
+      "title": "Your Decatron account is missing",
+      "body": "Sign in with Decatron to see the series."
+    },
+    "sign_in_again": {
+      "title": "Sign in again",
+      "body": "One of your sessions expired. Check it in “Accounts”."
+    },
+    "no_account": {
+      "title": "An account is missing",
+      "body": "Add your Minecraft account in “Accounts”."
+    },
+    "not_found": {
+      "title": "We couldn't find that series",
+      "body": "There's no series with that code, or it's no longer available. Ask the streamer to check it."
+    },
+    "bad_code": {
+      "title": "That code won't work",
+      "body": "Type only the code the streamer gave you, for example abc123defg."
+    },
+    "not_open": {
+      "title": "Not taking requests",
+      "body": "The streamer closed the requests."
+    },
+    "rules_required": {
+      "title": "The rules must be accepted",
+      "body": "The rules changed or you didn't accept them. Open the series again and read them."
+    },
+    "not_eligible": {
+      "title": "You don't meet the requirement",
+      "body": "It was checked with the Twitch and Kick accounts linked in Decatron. Make sure they're the ones you use on that channel."
+    },
+    "full": {
+      "title": "The series is full",
+      "body": "If a spot opens up, you'll be able to ask to join."
+    },
+    "blocked": {
+      "title": "You can't join this series",
+      "body": "The streamer doesn't allow this account to take part."
+    },
+    "rejected": {
+      "title": "You weren't accepted in this series",
+      "body": "Only the streamer can change that."
+    },
+    "removed": {
+      "title": "You're no longer in this series",
+      "body": "Only the streamer can accept you back."
+    },
+    "mc_taken": {
+      "title": "That Minecraft account already asked to join",
+      "body": "Another Decatron account used it in this series. Sign in with that one, or use a different Minecraft account."
+    },
+    "invalid_mc": {
+      "title": "Problem with your Minecraft account",
+      "body": "Mojang didn't give a valid name. Check it in “Accounts”."
+    },
+    "proof_expired": {
+      "title": "Time ran out",
+      "body": "Send the request again."
+    },
+    "proof_failed": {
+      "title": "We couldn't verify your Minecraft account",
+      "body": "Try again. If it keeps happening, check your account in “Accounts”."
+    },
+    "mojang_down": {
+      "title": "Mojang isn't responding",
+      "body": "We couldn't verify your Minecraft account. Try again in a few minutes."
+    },
+    "mc_no_multiplayer": {
+      "title": "Your account can't play online",
+      "body": "Check your Xbox account's privacy settings. If it's a child account, an adult in the family has to allow it."
+    },
+    "mc_banned": {
+      "title": "Mojang blocked online play for this account",
+      "body": "Check it on minecraft.net with your account. The streamer and Decatron can't change it."
+    },
+    "invalid_status": {
+      "title": "Your situation changed",
+      "body": "Open the series again to see where it stands."
+    }
   }
 }

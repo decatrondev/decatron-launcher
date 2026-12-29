@@ -469,3 +469,32 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 /* Mods, recursos y shaders de una instancia (L11) */
 .instance-content { display: flex; flex-direction: column; gap: .75rem; }
 .shader-mod-ask { display: flex; flex-direction: column; gap: .25rem; }
+
+/* Series de Decatron (S2b) */
+.series { display: flex; flex-direction: column; gap: .875rem; max-width: 64rem; }
+.series h2 { margin: .25rem 0 0; }
+.series--list { max-width: 110rem; }
+.series .ui-card { display: flex; flex-direction: column; gap: .625rem; }
+.series .ui-card h2, .series .ui-card p { margin: 0; }
+.series-code { display: flex; flex-wrap: wrap; gap: .625rem; align-items: flex-start; max-width: 36rem; }
+.series-code > .ui-field-wrap { flex: 1 1 14rem; }
+.series-code > .ui-btn { margin-top: 1.3125rem; }
+.series-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
+.series-card { width: 100%; height: 100%; padding: 0; display: flex; flex-direction: column; text-align: left; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; cursor: pointer; }
+.series-card:hover { border-color: var(--accent); }
+.series-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.series-card-text { display: flex; flex-direction: column; gap: .375rem; padding: .75rem .875rem; overflow-wrap: anywhere; }
+.series-card-text b { color: var(--strong); }
+.series-image { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: var(--chip); color: var(--muted); overflow: hidden; }
+.series-image--lg { aspect-ratio: auto; height: clamp(9rem, 30vh, 18rem); border-radius: .875rem; }
+.series-image img { width: 100%; height: 100%; object-fit: cover; }
+.series-text, .series-rules { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.series-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .375rem 1.25rem; line-height: 1.5; }
+.series-facts dt { color: var(--muted); }
+.series-facts dd { margin: 0; overflow-wrap: anywhere; }
+.series-address { padding: .375rem .625rem; background: var(--chip); border-radius: .5rem; color: var(--strong); user-select: all; overflow-wrap: anywhere; }
+.series-player { display: flex; align-items: center; gap: .75rem; }
+.series-player > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.series-rules { max-height: 11rem; overflow-y: auto; padding: .625rem .75rem; background: var(--chip); border-radius: .625rem; }
+.series-answer { width: 100%; padding: .625rem .75rem; font: inherit; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: .625rem; resize: vertical; }
+.series-answer:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

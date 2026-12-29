@@ -19,12 +19,12 @@ persona:** es una estafa conocida para entrar en cuentas ajenas.
 Puedes agregar todas las que quieras. Se juega con la que dice **En uso**; para cambiarla, pulsa **Usar** en otra.
 
 ## Tu cuenta de Decatron (opcional)
-Va aparte de las de Microsoft y no hace falta para jugar. Por ahora solo muestra tu nombre y tu avatar; servirá para
-entrar a las series cuando existan. Es una sola: si entras con otra, reemplaza a la anterior.
+Va aparte de las de Microsoft y no hace falta para jugar. Sirve para pedir entrar a las
+[series](series.md) de los streamers. Es una sola: si entras con otra, reemplaza a la anterior.
 
 1. En **Cuentas → Mis cuentas**, baja hasta **Decatron** y pulsa **Entrar con Decatron**.
-2. Se abre decatron.net en tu navegador. Entra si te lo pide y acepta. El launcher solo pide ver tu perfil (nombre y
-   avatar). Tienes 10 minutos.
+2. Se abre decatron.net en tu navegador. Entra si te lo pide y acepta. El launcher pide ver tu perfil (nombre y avatar),
+   y entrar o salir de series en tu nombre. Tienes 10 minutos.
 3. Vuelve al launcher: tu nombre aparece como **Conectada**.
 
 **Salir** borra la sesión de tu equipo y le avisa a Decatron para que deje de valer. Si no hay internet en ese momento,
@@ -41,7 +41,7 @@ retirarle el permiso, se hace en la página de Microsoft: la ventana de confirma
 - Si un Linux no tiene llavero, la llave queda en `accounts.key`, que solo tu usuario puede leer, y la app lo avisa. Al
   instalar un llavero (por ejemplo GNOME Keyring o KWallet), el launcher lo usa solo.
 - La sesión de Microsoft solo se usa con Microsoft, Xbox y Mojang. No pasa por nuestros servidores.
-- La de Decatron solo se usa con decatron.net. Se renueva sola al abrir el launcher, como mucho una vez al día; si pasas
+- La de Decatron solo se usa con decatron.net. Se renueva sola al abrir el launcher y al usar las series; si pasas
   30 días sin abrirlo, hay que entrar de nuevo.
 - Se renueva sola al jugar y, si lleva un día sin comprobarse, al abrir el launcher. Si pasas mucho tiempo sin abrirlo
   o cambias tu contraseña, Microsoft puede pedirte entrar de nuevo. No es un error.

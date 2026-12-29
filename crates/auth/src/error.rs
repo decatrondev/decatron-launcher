@@ -31,6 +31,9 @@ pub enum Error {
     Io(#[from] std::io::Error),
     #[error("el almacén seguro del sistema no responde")]
     VaultLocked,
+    /// Decatron respondió que no, con un motivo conocido (series).
+    #[error("no se pudo: {0}")]
+    Refused(&'static str),
     #[error("respuesta inesperada en {0}")]
     BadData(&'static str),
 }
@@ -52,6 +55,7 @@ impl Error {
             Error::Service { .. } => "service",
             Error::Io(_) => "disk",
             Error::VaultLocked => "vault_locked",
+            Error::Refused(code) => code,
             Error::BadData(_) => "bad_data",
         }
     }

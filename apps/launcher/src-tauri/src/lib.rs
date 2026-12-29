@@ -13,6 +13,7 @@ mod mods;
 mod packup;
 mod settings;
 mod play;
+mod series;
 mod state;
 mod update;
 
@@ -157,6 +158,10 @@ pub fn run() {
             accounts::decatron_login,
             accounts::decatron_renew,
             accounts::decatron_logout,
+            series::series_list,
+            series::series_get,
+            series::series_join,
+            series::series_leave,
             update::update_status,
             update::update_check,
             update::update_apply,

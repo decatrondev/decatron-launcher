@@ -39,6 +39,8 @@ pub struct AccountsState {
     decatron: Decatron,
     /// Una renovación a la vez: el bot cambia la sesión en cada una y la anterior deja de servir.
     decatron_turn: tokio::sync::Mutex<()>,
+    /// Permiso de Decatron vigente y hasta cuándo. Solo en memoria.
+    decatron_pass: Mutex<Option<(String, Instant)>>,
     store: Arc<Store>,
     book: tokio::sync::Mutex<Book>,
     /// Permisos de Minecraft ya obtenidos (id de cuenta → permiso y hasta cuándo). Solo en memoria.
@@ -49,7 +51,7 @@ pub struct AccountsState {
 
 impl AccountsState {
     pub fn new(auth: Auth, decatron: Decatron, store: Store) -> Self {
-        AccountsState { auth, decatron, decatron_turn: Default::default(), store: Arc::new(store), book: Default::default(), passes: Default::default(), login: Mutex::new(None) }
+        AccountsState { auth, decatron, decatron_turn: Default::default(), decatron_pass: Default::default(), store: Arc::new(store), book: Default::default(), passes: Default::default(), login: Mutex::new(None) }
     }
 
     /// Abre las cuentas la primera vez. Si el almacén está bloqueado, se vuelve a intentar en la próxima.
@@ -111,6 +113,10 @@ impl AccountsState {
     /// Renueva la cuenta de Decatron y anota el resultado. Sin conexión no cambia nada.
     async fn renew_decatron(&self) -> Result<(), Error> {
         let _turn = self.decatron_turn.lock().await;
+        self.renew_decatron_in_turn().await
+    }
+
+    async fn renew_decatron_in_turn(&self) -> Result<(), Error> {
         let old = {
             let mut b = self.book.lock().await;
             self.open(&mut b).await?;
@@ -129,6 +135,7 @@ impl AccountsState {
                 Ok(())
             })
             .await?;
+            self.keep_decatron_pass(&t);
             self.decatron.user(&t.access_token).await
         }
         .await;
@@ -152,10 +159,57 @@ impl AccountsState {
         done.map(|_| ())
     }
 
+    fn keep_decatron_pass(&self, t: &Tokens) {
+        // Un minuto menos: que no venza a mitad de una consulta.
+        let until = Instant::now() + Duration::from_secs(t.expires_in.saturating_sub(60));
+        *self.decatron_pass.lock().unwrap() = Some((t.access_token.clone(), until));
+    }
+
+    /// Hace una consulta a Decatron con la cuenta conectada. Renueva el permiso si hace falta, y una vez más si el bot ya no lo acepta.
+    pub async fn with_decatron<T, F: std::future::Future<Output = Result<T, Error>>>(&self, ask: impl Fn(Decatron, String) -> F) -> R<T> {
+        let valid = || self.decatron_pass.lock().unwrap().as_ref().filter(|p| p.1 > Instant::now()).map(|p| p.0.clone());
+        if let Some(pass) = valid() {
+            match ask(self.decatron.clone(), pass.clone()).await {
+                Err(Error::SignInAgain) => {
+                    // Solo ese permiso: otra consulta pudo renovarlo mientras tanto.
+                    self.decatron_pass.lock().unwrap().take_if(|p| p.0 == pass);
+                }
+                out => return Ok(out?),
+            }
+        }
+        {
+            let mut b = self.book.lock().await;
+            self.open(&mut b).await?;
+            if b.accounts.decatron.is_none() {
+                return Err(err("no_decatron"));
+            }
+        }
+        {
+            // Dos consultas a la vez: la segunda espera y aprovecha el permiso que renovó la primera.
+            let _turn = self.decatron_turn.lock().await;
+            if valid().is_none() {
+                self.renew_decatron_in_turn().await?;
+            }
+        }
+        let pass = valid().ok_or(err("sign_in_again"))?;
+        Ok(ask(self.decatron.clone(), pass).await?)
+    }
+
+    /// Demuestra ante Mojang que la cuenta en uso es de esta persona, con el número que dio Decatron.
+    pub async fn prove(&self, a: &launcher_core::args::Account, number: &str) -> R<()> {
+        let out = self.auth.prove(&a.access_token, &a.uuid, number).await;
+        if matches!(out, Err(Error::Refused("proof_failed"))) {
+            // El permiso guardado ya no sirve: el próximo intento pide otro.
+            self.passes.lock().unwrap().remove(&a.uuid);
+        }
+        Ok(out?)
+    }
+
     /// Olvida la cuenta de Decatron en este equipo y le avisa al bot. Sin conexión se olvida igual.
     async fn leave_decatron(&self) -> Result<(), Error> {
         let _turn = self.decatron_turn.lock().await;
         let old = self.change(|a| Ok(a.decatron.take())).await?;
+        *self.decatron_pass.lock().unwrap() = None;
         if let Some(d) = old {
             self.revoke_decatron(&d.refresh_token).await;
         }
@@ -485,25 +539,26 @@ async fn login_decatron(app: &AppHandle, a: &AccountsState, page: PageTexts, can
     let w = a.decatron.start(page.into()).await?;
     let _ = app.emit("login", LoginStep::Browser { url: w.url.clone() });
     open_browser(app, &w.url);
-    let Tokens { access_token, refresh_token } = a.decatron.wait(w, cancel).await?;
+    let tokens = a.decatron.wait(w, cancel).await?;
     let _ = app.emit("login", LoginStep::Checking);
     let user = tokio::select! {
         _ = cancel.cancelled() => Err(Error::Cancelled),
-        r = a.decatron.user(&access_token) => r,
+        r = a.decatron.user(&tokens.access_token) => r,
     };
     let user = match user {
         Ok(u) => u,
         Err(e) => {
             // La sesión ya existe en el bot, pero aquí no se va a guardar.
-            a.revoke_decatron(&refresh_token).await;
+            a.revoke_decatron(&tokens.refresh_token).await;
             return Err(e);
         }
     };
     let _turn = a.decatron_turn.lock().await;
-    let new = DecatronAccount { user, refresh_token, checked: now(), problem: None };
+    let new = DecatronAccount { user, refresh_token: tokens.refresh_token.clone(), checked: now(), problem: None };
     if let Some(old) = a.change(|x| Ok(x.decatron.replace(new))).await? {
         a.revoke_decatron(&old.refresh_token).await;
     }
+    a.keep_decatron_pass(&tokens);
     Ok(())
 }
 
