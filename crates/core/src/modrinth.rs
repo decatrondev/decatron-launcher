@@ -1,11 +1,58 @@
-//! Mods de Modrinth: lo que devuelve su API y las reglas para elegir qué instalar (sin red ni disco).
+//! Contenido de Modrinth (mods, paquetes de recursos y shaders): lo que devuelve su API y las reglas para elegir qué instalar (sin red ni disco).
 //! Leído de docs.modrinth.com el 2026-12-08 (API v2).
 
-use crate::assets::safe_name;
 use crate::loader::LoaderKind;
+use crate::packs::safe_pack_name;
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::HashSet;
+
+/// Lo que se instala en una instancia desde Modrinth.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Content {
+    Mod,
+    ResourcePack,
+    Shader,
+}
+
+impl Content {
+    pub const ALL: [Content; 3] = [Content::Mod, Content::ResourcePack, Content::Shader];
+
+    fn project_type(self) -> &'static str {
+        match self {
+            Content::Mod => "mod",
+            Content::ResourcePack => "resourcepack",
+            Content::Shader => "shader",
+        }
+    }
+
+    /// Carpeta dentro de la del juego.
+    pub fn dir(self) -> &'static str {
+        match self {
+            Content::Mod => "mods",
+            Content::ResourcePack => "resourcepacks",
+            Content::Shader => "shaderpacks",
+        }
+    }
+
+    fn extension(self) -> &'static str {
+        match self {
+            Content::Mod => ".jar",
+            _ => ".zip",
+        }
+    }
+
+    /// Etiquetas de Modrinth que sirven en una instancia. Los shaders son los de Iris (y Oculus, que usa
+    /// los mismos): los que solo son para OptiFine no se ofrecen.
+    pub fn tags(self, loader: Option<LoaderKind>, mc: &str) -> Vec<&'static str> {
+        match self {
+            Content::Mod => loader_tags(loader, mc),
+            Content::ResourcePack => vec!["minecraft"],
+            Content::Shader => vec!["iris"],
+        }
+    }
+}
 
 /// Únicos servidores de los que se aceptan archivos de mods.
 pub const FILE_HOSTS: &[&str] = &["cdn.modrinth.com"];
@@ -77,10 +124,10 @@ pub fn loader_tags(loader: Option<LoaderKind>, mc: &str) -> Vec<&'static str> {
     }
 }
 
-/// Filtro de búsqueda: solo mods, de esos loaders (cualquiera) y de esa versión de Minecraft.
-pub fn search_facets(mc: &str, tags: &[&str]) -> String {
+/// Filtro de búsqueda: solo ese tipo, de esas etiquetas (cualquiera) y de esa versión de Minecraft.
+pub fn search_facets(kind: Content, mc: &str, tags: &[&str]) -> String {
     let loaders: Vec<String> = tags.iter().map(|t| format!("categories:{t}")).collect();
-    serde_json::json!([["project_type:mod"], loaders, [format!("versions:{mc}")]]).to_string()
+    serde_json::json!([[format!("project_type:{}", kind.project_type())], loaders, [format!("versions:{mc}")]]).to_string()
 }
 
 pub fn fits(v: &MrVersion, mc: &str, tags: &[&str]) -> bool {
@@ -97,30 +144,35 @@ fn type_rank(t: &str) -> u8 {
 
 /// La versión que conviene instalar: estable antes que beta y beta antes que alpha; entre iguales, la del
 /// loader preferido y después la más nueva.
-pub fn pick_version<'a>(versions: &'a [MrVersion], mc: &str, tags: &[&str]) -> Option<&'a MrVersion> {
+pub fn pick_version<'a>(versions: &'a [MrVersion], kind: Content, mc: &str, tags: &[&str]) -> Option<&'a MrVersion> {
     versions
         .iter()
-        .filter(|v| fits(v, mc, tags) && primary_file(v).is_some())
+        .filter(|v| fits(v, mc, tags) && primary_file(v, kind).is_some())
         .min_by_key(|v| {
             let loader = v.loaders.iter().filter_map(|l| tags.iter().position(|t| t == l)).min().unwrap_or(usize::MAX);
             (type_rank(&v.version_type), loader, Reverse(v.date_published.clone()))
         })
 }
 
-/// El archivo del mod: el marcado como principal o, si no hay, el primero. Tiene que ser un `.jar`
-/// con nombre sin rutas y venir de los servidores de Modrinth.
-pub fn primary_file(v: &MrVersion) -> Option<&MrFile> {
-    let jars: Vec<&MrFile> = v.files.iter().filter(|f| f.file_type.is_none() && valid_file(f)).collect();
+/// El archivo a instalar: el marcado como principal o, si no hay, el primero. Tiene que ser un `.jar`
+/// (mods) o un `.zip` (paquetes), con nombre sin rutas y venir de los servidores de Modrinth.
+pub fn primary_file(v: &MrVersion, kind: Content) -> Option<&MrFile> {
+    let jars: Vec<&MrFile> = v.files.iter().filter(|f| f.file_type.is_none() && valid_file(f, kind)).collect();
     jars.iter().find(|f| f.primary).or(jars.first()).copied()
 }
 
-pub fn valid_file(f: &MrFile) -> bool {
-    safe_file_name(&f.filename) && allowed_url(&f.url) && f.hashes.sha1.len() == 40 && f.hashes.sha1.chars().all(|c| c.is_ascii_hexdigit())
+pub fn valid_file(f: &MrFile, kind: Content) -> bool {
+    safe_content_name(&f.filename, kind) && allowed_url(&f.url) && f.hashes.sha1.len() == 40 && f.hashes.sha1.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// Nombre de archivo sin carpetas y con la extensión de ese tipo.
+pub fn safe_content_name(name: &str, kind: Content) -> bool {
+    name.to_ascii_lowercase().ends_with(kind.extension()) && safe_pack_name(name)
 }
 
 /// Nombre de archivo de mod: termina en `.jar`, sin carpetas.
 pub fn safe_file_name(name: &str) -> bool {
-    name.to_ascii_lowercase().ends_with(".jar") && !name.contains('/') && safe_name(name) && !name.starts_with('.')
+    safe_content_name(name, Content::Mod)
 }
 
 /// Solo `https://` a los servidores de [`FILE_HOSTS`].
@@ -223,7 +275,7 @@ mod tests {
     #[test]
     fn facets() {
         assert_eq!(
-            search_facets("1.21.4", &["quilt", "fabric"]),
+            search_facets(Content::Mod, "1.21.4", &["quilt", "fabric"]),
             r#"[["project_type:mod"],["categories:quilt","categories:fabric"],["versions:1.21.4"]]"#
         );
     }
@@ -237,9 +289,9 @@ mod tests {
             ver("other-mc", "release", &["fabric"], &["1.20.1"], "2026-04-01"),
             ver("forge", "release", &["forge"], &["1.21.4"], "2026-05-01"),
         ];
-        assert_eq!(pick_version(&vs, "1.21.4", &["fabric"]).unwrap().id, "rel-new");
-        assert_eq!(pick_version(&vs[..1], "1.21.4", &["fabric"]).unwrap().id, "beta-new");
-        assert!(pick_version(&vs, "1.19", &["fabric"]).is_none());
+        assert_eq!(pick_version(&vs, Content::Mod, "1.21.4", &["fabric"]).unwrap().id, "rel-new");
+        assert_eq!(pick_version(&vs[..1], Content::Mod, "1.21.4", &["fabric"]).unwrap().id, "beta-new");
+        assert!(pick_version(&vs, Content::Mod, "1.19", &["fabric"]).is_none());
     }
 
     #[test]
@@ -248,7 +300,7 @@ mod tests {
             ver("fabric", "release", &["fabric"], &["1.21.4"], "2026-02-01"),
             ver("quilt", "release", &["quilt"], &["1.21.4"], "2026-01-01"),
         ];
-        assert_eq!(pick_version(&vs, "1.21.4", &["quilt", "fabric"]).unwrap().id, "quilt");
+        assert_eq!(pick_version(&vs, Content::Mod, "1.21.4", &["quilt", "fabric"]).unwrap().id, "quilt");
     }
 
     #[test]
@@ -258,13 +310,13 @@ mod tests {
             MrFile { file_type: Some("sources-jar".into()), ..file("a-sources.jar", false) },
             file("a.jar", false),
         ];
-        assert_eq!(primary_file(&v).unwrap().filename, "a.jar");
+        assert_eq!(primary_file(&v, Content::Mod).unwrap().filename, "a.jar");
         v.files = vec![MrFile { url: "https://evil.example/a.jar".into(), ..file("a.jar", true) }];
-        assert!(primary_file(&v).is_none());
+        assert!(primary_file(&v, Content::Mod).is_none());
         v.files = vec![file("../a.jar", true)];
-        assert!(primary_file(&v).is_none());
+        assert!(primary_file(&v, Content::Mod).is_none());
         v.files = vec![file("a.zip", true)];
-        assert!(primary_file(&v).is_none());
+        assert!(primary_file(&v, Content::Mod).is_none());
         assert!(!allowed_url("http://cdn.modrinth.com/a.jar"));
         assert!(!allowed_url("https://cdn.modrinth.com.evil.example/a.jar"));
         assert!(allowed_url("https://cdn.modrinth.com/data/x/a.jar"));

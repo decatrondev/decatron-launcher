@@ -21,7 +21,7 @@ The launcher searches and installs mods from [Modrinth](https://modrinth.com). A
 5. Confirm. Progress shows on the right, under **Downloads**.
 
 ## An instance's mods
-In **Instances**, open one and scroll to **Mods**. It lists what's in its `mods` folder:
+In **Instances**, open one and pick **Mods**. It lists what's in its `mods` folder:
 - mods from Modrinth show their name and version; files you put there yourself show as **Added by hand**;
 - offline, new files show by name until they can be recognized;
 - a mod that isn't for the instance's current loader or Minecraft version (for example after changing the loader) is marked.

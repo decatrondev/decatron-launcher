@@ -8,7 +8,7 @@
       "title": "Current status",
       "note": "The launcher is in testing and can already be downloaded from the download page. It creates instances, installs Minecraft versions, Java and loaders, brings in mods and modpacks from Modrinth, launches the game with your Microsoft account and updates itself.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Playing: launch and stop the game, several instances at once and the game log.",
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); resource packs and shaders (turn on, order, update and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Playing: launch and stop the game, several instances at once and the game log.",
         "next": "Next: CurseForge (once we get access), updating modpacks and changing your skin."
       }
     },
@@ -85,8 +85,18 @@
       "steps": {
         "s1": "Open Explore → Mods. The instance they go into is at the top (the selected one); you can change it.",
         "s2": "Search and press Install. Before anything downloads, you see the mod and the ones it needs to work, with notices if something is missing or clashes with a mod you already have.",
-        "s3": "In Instances, each instance has its Mods section: turn off without deleting, check for updates, update all, remove (to the trash) and open the folder.",
+        "s3": "In Instances, each instance has its Mods tab: turn off without deleting, check for updates, update all, remove (to the trash) and open the folder.",
         "s4": "Files you put in the folder by hand show up too, as «Added by hand»."
+      }
+    },
+    "packs": {
+      "title": "Resource packs and shaders",
+      "text": "Resource packs change textures, models and sounds, and work in any instance. Shaders change light, shadows and water, and need a mod: Iris, or Oculus on Forge.",
+      "steps": {
+        "s1": "Open Explore → Resources or Shaders, search and press Install. What you install is turned on: you will see it when you open the game.",
+        "s2": "If the shader mod is missing, the install window offers it together with what it needs. If there is no version for your instance, you are told.",
+        "s3": "In Instances, each instance has its Resources and Shaders tabs: turn on, turn off, update, remove (to the trash) and open the folder. Do it with the game closed.",
+        "s4": "You can have several resource packs on and change their order: if two change the same thing, the higher one wins. Only one shader can be on."
       }
     },
     "import": {
@@ -133,7 +143,7 @@
         "mojang": "The game and Java are always downloaded from Mojang's official servers, and each loader from its own (Fabric, Quilt, Forge and NeoForge). The launcher doesn't redistribute them.",
         "hash": "Every file is checked against the fingerprint Mojang publishes. If it arrives different, it's rejected and requested again; if it's still wrong, the install stops and the version isn't marked as installed.",
         "space": "Disk space is checked before starting.",
-        "mods": "Mods are only downloaded from Modrinth's servers and every file is checked against its hash.",
+        "mods": "Mods, resource packs and shaders are only downloaded from Modrinth's servers and every file is checked against its hash.",
         "import": "When importing, a modpack's files are only downloaded from the servers Modrinth allows (cdn.modrinth.com, github.com, raw.githubusercontent.com and gitlab.com), each one is checked with its checksum, and no path can leave the instance folder."
       }
     },

@@ -1,6 +1,6 @@
 //! Peticiones a la API de Modrinth. Cada una se puede cancelar; los errores llevan un código corto.
 
-use launcher_core::modrinth::MrVersion;
+use launcher_core::modrinth::{Content, MrVersion};
 use launcher_meta::Error;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -111,9 +111,10 @@ impl Modrinth {
         }
     }
 
-    /// Mods para esa versión de Minecraft y esos loaders.
-    pub async fn search(&self, query: &str, mc: &str, tags: &[&str], sort: Sort, offset: u64, cancel: &CancellationToken) -> Result<SearchPage, Error> {
-        let facets = launcher_core::modrinth::search_facets(mc, tags);
+    /// Lo de ese tipo para esa versión de Minecraft y esas etiquetas.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn search(&self, kind: Content, query: &str, mc: &str, tags: &[&str], sort: Sort, offset: u64, cancel: &CancellationToken) -> Result<SearchPage, Error> {
+        let facets = launcher_core::modrinth::search_facets(kind, mc, tags);
         let offset = offset.to_string();
         let req = self.client.get(format!("{}/search", self.api)).query(&[
             ("query", query.trim()),

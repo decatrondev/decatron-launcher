@@ -36,7 +36,8 @@ export type LoaderKind = 'fabric' | 'quilt' | 'forge' | 'neoforge'
 /** El loader de una instancia. En Forge, `version` es la completa de su repositorio («1.21.4-54.1.22»). */
 export type LoaderRef = { kind: LoaderKind; version: string }
 
-// Mods (L4)
+// Mods, paquetes de recursos y shaders (L4 y L11)
+export type ContentKind = 'mod' | 'resourcepack' | 'shader'
 export type ModSort = 'relevance' | 'downloads' | 'updated' | 'newest'
 export type ModHit = {
   project_id: string; slug: string; title: string; description: string; author: string
@@ -45,10 +46,17 @@ export type ModHit = {
 export type ModSearch = { hits: ModHit[]; total_hits: number; offset: number }
 export type ModVersionRow = { id: string; versionNumber: string; versionType: 'release' | 'beta' | 'alpha'; date: string }
 export type PlanItem = {
+  kind: ContentKind
   projectId: string; title: string; iconUrl: string | null; versionId: string; versionNumber: string
   versionType: string; size: number; dependency: boolean
+  /** Es del mod de shaders que falta: se instala solo si la persona acepta. */
+  shaderMod: boolean
 }
-export type InstallPlan = { items: PlanItem[]; missing: string[]; conflicts: string[] }
+/** El mod que hace falta para ver shaders (Iris u Oculus) y cómo está en la instancia. */
+export type ShaderNeed = { project: string; name: string; state: 'ready' | 'off' | 'missing' | 'unavailable' }
+export type PacksInfo = { canEnable: boolean; shaderMod: ShaderNeed | null }
+export type WantedVersion = { versionId: string; kind: ContentKind }
+export type InstallPlan = { items: PlanItem[]; missing: string[]; conflicts: string[]; shaderMod: ShaderNeed | null }
 export type ModRow = {
   file: string; enabled: boolean; size: number; source: 'modrinth' | 'manual' | 'unknown'
   projectId: string | null; slug: string | null; title: string | null; iconUrl: string | null
@@ -206,15 +214,17 @@ export const api = {
   installLoader: (mc: string, loader: LoaderRef) => call<number>('loader_install', { mc, loader }),
   installedLoaders: () => call<LoaderRow[]>('loaders_installed'),
   removeLoader: (id: string) => call<void>('loader_remove', { id }),
-  searchMods: (folder: string, query: string, sort: ModSort, offset: number) => call<ModSearch>('mods_search', { folder, query, sort, offset }),
-  modVersions: (folder: string, project: string) => call<ModVersionRow[]>('mod_versions', { folder, project }),
-  planMod: (folder: string, project: string) => call<InstallPlan>('mod_plan', { folder, project }),
-  installMods: (folder: string, versions: string[]) => call<number>('mod_install', { folder, versions }),
-  listMods: (folder: string) => call<ModRow[]>('mods_list', { folder }),
-  modUpdates: (folder: string) => call<ModUpdate[]>('mods_updates', { folder }),
-  setModEnabled: (folder: string, file: string, enabled: boolean) => call<void>('mod_set_enabled', { folder, file, enabled }),
-  removeMod: (folder: string, file: string) => call<void>('mod_remove', { folder, file }),
-  openModsDir: (folder: string) => call<void>('mods_open_dir', { folder }),
+  searchMods: (folder: string, kind: ContentKind, query: string, sort: ModSort, offset: number) => call<ModSearch>('mods_search', { folder, kind, query, sort, offset }),
+  modVersions: (folder: string, kind: ContentKind, project: string) => call<ModVersionRow[]>('mod_versions', { folder, kind, project }),
+  planMod: (folder: string, kind: ContentKind, project: string) => call<InstallPlan>('mod_plan', { folder, kind, project }),
+  installMods: (folder: string, items: WantedVersion[]) => call<number>('mod_install', { folder, items }),
+  listMods: (folder: string, kind: ContentKind) => call<ModRow[]>('mods_list', { folder, kind }),
+  modUpdates: (folder: string, kind: ContentKind) => call<ModUpdate[]>('mods_updates', { folder, kind }),
+  packsInfo: (folder: string, kind: ContentKind) => call<PacksInfo>('packs_info', { folder, kind }),
+  movePack: (folder: string, file: string, up: boolean) => call<void>('pack_move', { folder, file, up }),
+  setModEnabled: (folder: string, kind: ContentKind, file: string, enabled: boolean) => call<void>('mod_set_enabled', { folder, kind, file, enabled }),
+  removeMod: (folder: string, kind: ContentKind, file: string) => call<void>('mod_remove', { folder, kind, file }),
+  openModsDir: (folder: string, kind: ContentKind) => call<void>('mods_open_dir', { folder, kind }),
   inspectImport: (path: string) => call<ImportPreview>('import_inspect', { path }),
   startImport: (p: ImportPreview, name: string, optional: string[]) =>
     call<ImportStarted>('import_start', { path: p.path, name, optional, projectId: p.projectId, versionId: p.versionId }),

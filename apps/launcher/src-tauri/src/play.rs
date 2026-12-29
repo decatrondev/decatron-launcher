@@ -188,6 +188,13 @@ async fn open(s: &AppState, i: &Instance) -> R<Running> {
     let game_dir = l.instance_game_dir(&i.folder);
     let (l2, v2, dir) = (l.clone(), v.clone(), game_dir.clone());
     let asset_mode = tauri::async_runtime::spawn_blocking(move || install::prepare_game_dir(&l2, &v2, &dir)).await.map_err(|_| err("internal"))??;
+    // Por si cambió la versión de Minecraft: que el juego no saque los paquetes de recursos de otro formato.
+    // Es una ayuda: si falla, el juego se abre igual.
+    let (l2, folder, mc2, kind) = (l.clone(), i.folder.clone(), mc.clone(), loader.map(|x| x.kind));
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        launcher_mods::active::sync(launcher_mods::Target { layout: &l2, folder: &folder, mc: &mc2, loader: kind, kind: launcher_mods::Content::ResourcePack })
+    })
+    .await;
     let o = &i.config.options;
     let memory = effective_memory(o.memory, s.settings.lock().unwrap().memory);
     let extra = split_args(&o.jvm_args).map_err(|e| err(e.code()))?;

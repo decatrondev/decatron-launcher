@@ -3,29 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Field, Modal, Notice, Progress, Segmented, TabPanel, Tabs } from '@launcher/ui/react'
 import brand from '@brand'
 import type { View } from '../App'
-import { api, errorCode, openUrl, type Instance, type ModHit, type ModSearch, type ModSort, type ModVersionRow, type PackVersionRow } from '../api'
+import { api, errorCode, openUrl, type ContentKind, type Instance, type ModHit, type ModSearch, type ModSort, type ModVersionRow, type PackVersionRow, type PacksInfo } from '../api'
 import { useStore } from '../store'
 import { useTasks } from '../tasks'
 import { loaderText } from '../loaders'
-import { ModIcon, modrinthPage, shortCount, useModInstall } from '../mods'
+import { ModIcon, modrinthPage, ShaderModNotice, shortCount, useKindText, useModInstall } from '../mods'
 import { BookIcon, CheckIcon, SearchIcon } from '../shell/icons'
 
-type Tab = 'guide' | 'mods' | 'modpacks'
+type Tab = 'guide' | ContentKind | 'modpacks'
+const KINDS: ContentKind[] = ['mod', 'resourcepack', 'shader']
 
 // Se recuerdan mientras la app está abierta.
 let lastTab: Tab = 'guide'
 let lastTarget: string | null = null
 
-/** Para abrir «Explorar» sobre una instancia (desde sus mods). */
-export function exploreFor(id: string) {
-  lastTab = 'mods'
+/** Para abrir «Explorar» sobre una instancia (desde sus mods, recursos o shaders). */
+export function exploreFor(id: string, kind: ContentKind) {
+  lastTab = kind
   lastTarget = id
 }
 
 const GUIDE_STEPS = ['step1', 'step2', 'step3', 'step4'] as const
 const PACK_STEPS = ['pstep1', 'pstep2', 'pstep3', 'pstep4'] as const
 
-/** Explorar: «Guía» primero y la búsqueda de mods de Modrinth para una instancia. */
+/** Explorar: «Guía» primero, la búsqueda en Modrinth por tipo para una instancia, y los modpacks. */
 export function Explore({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
   const [tab, setTabState] = useState<Tab>(lastTab)
@@ -34,19 +35,22 @@ export function Explore({ onGo }: { onGo: (v: View) => void }) {
     <div className="view">
       <h1>{t('explore.title')}</h1>
       <Tabs<Tab> label={t('explore.tabsLabel')} value={tab} onChange={setTab}
-        tabs={[{ value: 'guide', label: t('explore.tabGuide') }, { value: 'mods', label: t('explore.tabMods') }, { value: 'modpacks', label: t('explore.tabPacks') }]} />
+        tabs={[{ value: 'guide', label: t('explore.tabGuide') }, ...KINDS.map(k => ({ value: k, label: t(`content.tab.${k}`) })), { value: 'modpacks', label: t('explore.tabPacks') }]} />
       <TabPanel value={tab}>
-        {tab === 'guide' && <ExploreGuide onStart={() => setTab('mods')} onPacks={() => setTab('modpacks')} />}
-        {tab === 'mods' && <ModSearchView onGo={onGo} />}
+        {tab === 'guide' && <ExploreGuide onStart={setTab} onPacks={() => setTab('modpacks')} />}
+        {tab !== 'guide' && tab !== 'modpacks' && <ContentSearchView key={tab} kind={tab} onGo={onGo} />}
         {tab === 'modpacks' && <PackSearchView />}
       </TabPanel>
     </div>
   )
 }
 
-function ExploreGuide({ onStart, onPacks }: { onStart: () => void; onPacks: () => void }) {
+const PACKS_STEPS = ['rstep1', 'rstep2', 'rstep3', 'rstep4'] as const
+
+function ExploreGuide({ onStart, onPacks }: { onStart: (k: ContentKind) => void; onPacks: () => void }) {
   const { t, i18n } = useTranslation()
   const docs = `${brand.repo}/blob/main/docs/${i18n.language === 'en' ? 'app/mods.md' : 'es/app/mods.md'}`
+  const packsDocs = `${brand.repo}/blob/main/docs/${i18n.language === 'en' ? 'app/packs.md' : 'es/app/paquetes.md'}`
   const importDocs = `${brand.repo}/blob/main/docs/${i18n.language === 'en' ? 'app/import.md' : 'es/app/importar.md'}`
   return (
     <div className="guide">
@@ -54,7 +58,15 @@ function ExploreGuide({ onStart, onPacks }: { onStart: () => void; onPacks: () =
       <Card>
         <h2>{t('explore.guide.stepsTitle')}</h2>
         <ol className="guide-steps">{GUIDE_STEPS.map(s => <li key={s}>{t(`explore.guide.${s}`)}</li>)}</ol>
-        <Button variant="soft" onClick={onStart}>{t('explore.guide.start')}</Button>
+        <Button variant="soft" onClick={() => onStart('mod')}>{t('explore.guide.start')}</Button>
+      </Card>
+      <Card>
+        <h2>{t('explore.guide.lookTitle')}</h2>
+        <ol className="guide-steps">{PACKS_STEPS.map(s => <li key={s}>{t(`explore.guide.${s}`)}</li>)}</ol>
+        <div className="setting-actions">
+          <Button variant="soft" onClick={() => onStart('resourcepack')}>{t('explore.guide.lookStart')}</Button>
+          <Button variant="soft" onClick={() => onStart('shader')}>{t('explore.guide.shaderStart')}</Button>
+        </div>
       </Card>
       <Card>
         <h2>{t('explore.guide.packsTitle')}</h2>
@@ -68,6 +80,7 @@ function ExploreGuide({ onStart, onPacks }: { onStart: () => void; onPacks: () =
       <Notice title={t('explore.guide.safeTitle')}>{t('explore.guide.safeBody')}</Notice>
       <div className="setting-actions">
         <Button variant="ghost" onClick={() => openUrl(docs)}><BookIcon size={18} /> {t('explore.guide.docs')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(packsDocs)}><BookIcon size={18} /> {t('explore.guide.docsPacks')}</Button>
         <Button variant="ghost" onClick={() => openUrl(importDocs)}><BookIcon size={18} /> {t('explore.guide.docsImport')}</Button>
       </div>
     </div>
@@ -76,8 +89,9 @@ function ExploreGuide({ onStart, onPacks }: { onStart: () => void; onPacks: () =
 
 const SORTS: ModSort[] = ['relevance', 'downloads', 'updated', 'newest']
 
-function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
+function ContentSearchView({ kind, onGo }: { kind: ContentKind; onGo: (v: View) => void }) {
   const { t } = useTranslation()
+  const k = useKindText(kind)
   const { instances, selected, setFocus } = useStore()
   const tasks = useTasks()
   const installer = useModInstall()
@@ -96,14 +110,25 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
   const target: Instance | undefined = instances?.find(i => i.id === targetId) ?? selected ?? instances?.[0]
   const choose = (id: string) => { lastTarget = id; setTargetId(id); setPicking(false) }
   const installing = target ? tasks.byTarget('mod', target.id)?.state === 'running' : false
-  const loaderKey = target?.loader ? `${target.loader.kind}:${target.loader.version}` : ''
+  const needsLoader = kind !== 'resourcepack'
+  // Vacío: aquí no se puede buscar (falta el loader).
+  const loaderKey = target?.loader ? `${target.loader.kind}:${target.loader.version}` : needsLoader ? '' : 'vanilla'
+  const [info, setInfo] = useState<PacksInfo | null>(null)
 
   useEffect(() => { const h = setTimeout(() => setDebounced(query), 350); return () => clearTimeout(h) }, [query])
 
-  // Mods ya instalados en la instancia (para marcarlos en los resultados).
+  useEffect(() => {
+    setInfo(null)
+    if (!target || !loaderKey || kind === 'mod') return
+    let alive = true
+    api.packsInfo(target.id, kind).then(i => { if (alive) setInfo(i) }).catch(() => {})
+    return () => { alive = false }
+  }, [target?.id, loaderKey, kind, tasks.finished])
+
+  // Lo ya instalado en la instancia (para marcarlo en los resultados).
   useEffect(() => {
     if (!target || !loaderKey) { setInstalled(new Set()); return }
-    api.listMods(target.id).then(rows => setInstalled(new Set(rows.map(r => r.projectId).filter((x): x is string => !!x)))).catch(() => {})
+    api.listMods(target.id, kind).then(rows => setInstalled(new Set(rows.map(r => r.projectId).filter((x): x is string => !!x)))).catch(() => {})
   }, [target?.id, loaderKey, tasks.finished])
 
   useEffect(() => {
@@ -111,7 +136,7 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
     setError(null)
     if (!target || !loaderKey) return
     let alive = true
-    api.searchMods(target.id, debounced, sort, 0)
+    api.searchMods(target.id, kind, debounced, sort, 0)
       .then(p => { if (alive) setPage(p) })
       .catch(e => { if (alive) setError(errorCode(e)) })
     return () => { alive = false }
@@ -120,7 +145,7 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
   const more = () => {
     if (!target || !page) return
     setLoadingMore(true)
-    api.searchMods(target.id, debounced, sort, page.hits.length)
+    api.searchMods(target.id, kind, debounced, sort, page.hits.length)
       .then(p => setPage({ ...p, hits: [...page.hits, ...p.hits.filter(h => !page.hits.some(o => o.project_id === h.project_id))] }))
       .catch(e => setError(errorCode(e)))
       .finally(() => setLoadingMore(false))
@@ -131,7 +156,7 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
     return (
       <EmptyState icon={<SearchIcon size={32} />} title={t('explore.noInstanceTitle')}
         action={<Button variant="soft" onClick={() => onGo('instances')}>{t('home.goInstances')}</Button>}>
-        {t('explore.noInstanceBody')}
+        {k('explore.noInstanceBody')}
       </EmptyState>
     )
   }
@@ -148,20 +173,22 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
         {instances.length > 1 && <Button size="sm" onClick={() => setPicking(true)}>{t('explore.change')}</Button>}
       </div>
 
-      {!target.loader ? (
+      {!loaderKey ? (
         <Notice tone="warn" title={t('explore.vanillaTitle')}>
-          {t('explore.vanillaBody')}{' '}
+          {k('explore.vanillaBody')}{' '}
           <Button size="sm" variant="soft" onClick={openLoader}>{t('explore.vanillaAction')}</Button>
         </Notice>
       ) : (
         <>
+          {info?.shaderMod && info.shaderMod.state !== 'missing' && <ShaderModNotice need={info.shaderMod} />}
+          {info && !info.canEnable && <Notice title={t('content.manualTitle')}>{t('content.manualBody')}</Notice>}
           <div className="explore-toolbar">
-            <Field className="explore-search" label={t('explore.search')} icon={<SearchIcon size={18} />} value={query}
-              placeholder={t('explore.search')} onChange={e => setQuery(e.target.value)} maxLength={100} />
+            <Field className="explore-search" label={k('explore.search')} icon={<SearchIcon size={18} />} value={query}
+              placeholder={k('explore.search')} onChange={e => setQuery(e.target.value)} maxLength={100} />
             <Segmented<ModSort> label={t('explore.sort')} value={sort} onChange={setSort}
               options={SORTS.map(s => ({ value: s, label: t(`explore.sorts.${s}`) }))} />
           </div>
-          {installing && <Notice title={t('explore.installingTitle')}>{t('explore.installingBody')}</Notice>}
+          {installing && <Notice title={k('explore.installingTitle')}>{t('explore.installingBody')}</Notice>}
           {error && (
             <Notice tone="warn" title={t('explore.failedTitle')}>
               {t(`errors.${error}`, { defaultValue: t('errors.internal') })}{' '}
@@ -170,15 +197,15 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
           )}
           {!page && !error && <Progress label={t('explore.searching')} />}
           {page && page.hits.length === 0 && (
-            <EmptyState icon={<SearchIcon size={32} />} title={t('explore.noResultsTitle')}>{t('explore.noResultsBody', { mc: target.version, loader: loaderText(t, target.loader) })}</EmptyState>
+            <EmptyState icon={<SearchIcon size={32} />} title={k('explore.noResultsTitle')}>{k('explore.noResultsBody', { mc: target.version, loader: loaderText(t, target.loader) })}</EmptyState>
           )}
           {page && page.hits.length > 0 && (
             <>
-              <p className="muted small">{t('explore.results', { count: page.total_hits })}</p>
+              <p className="muted small">{k('explore.results', { count: page.total_hits })}</p>
               <ul className="mod-results">
                 {page.hits.map(h => (
                   <ModCard key={h.project_id} hit={h} installed={installed.has(h.project_id)} busy={installing}
-                    onOpen={() => setDetail(h)} onInstall={() => installer.open(target.id, h.project_id, h.title)} />
+                    onOpen={() => setDetail(h)} onInstall={() => installer.open(target.id, kind, h.project_id, h.title)} />
                 ))}
               </ul>
               {page.hits.length < page.total_hits && (
@@ -191,8 +218,8 @@ function ModSearchView({ onGo }: { onGo: (v: View) => void }) {
 
       {picking && <InstancePicker instances={instances} current={target.id} onPick={choose} onClose={() => setPicking(false)} />}
       {detail && (
-        <ModDetail hit={detail} instance={target} installed={installed.has(detail.project_id)} busy={installing} onClose={() => setDetail(null)}
-          onInstall={() => { installer.open(target.id, detail.project_id, detail.title); setDetail(null) }} />
+        <ModDetail kind={kind} hit={detail} instance={target} installed={installed.has(detail.project_id)} busy={installing} onClose={() => setDetail(null)}
+          onInstall={() => { installer.open(target.id, kind, detail.project_id, detail.title); setDetail(null) }} />
       )}
       {installer.modal}
     </div>
@@ -223,23 +250,24 @@ function ModCard({ hit: h, installed, busy, onOpen, onInstall }: { hit: ModHit; 
   )
 }
 
-/** Ficha del mod: resumen, versiones que sirven para la instancia y enlace a su página en Modrinth. */
-function ModDetail({ hit: h, instance, installed, busy, onClose, onInstall }: {
-  hit: ModHit; instance: Instance; installed: boolean; busy: boolean; onClose: () => void; onInstall: () => void
+/** Ficha: resumen, versiones que sirven para la instancia y enlace a su página en Modrinth. */
+function ModDetail({ kind, hit: h, instance, installed, busy, onClose, onInstall }: {
+  kind: ContentKind; hit: ModHit; instance: Instance; installed: boolean; busy: boolean; onClose: () => void; onInstall: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const k = useKindText(kind)
   const [versions, setVersions] = useState<ModVersionRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     setError(null)
-    api.modVersions(instance.id, h.project_id).then(setVersions).catch(e => setError(errorCode(e)))
-  }, [instance.id, h.project_id])
+    api.modVersions(instance.id, kind, h.project_id).then(setVersions).catch(e => setError(errorCode(e)))
+  }, [instance.id, kind, h.project_id])
   useEffect(load, [load])
   const date = useMemo(() => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }), [i18n.language])
   return (
     <Modal size="wide" title={h.title} onClose={onClose}
       actions={<>
-        <Button variant="ghost" onClick={() => openUrl(modrinthPage(h.slug))}>{t('explore.openModrinth')}</Button>
+        <Button variant="ghost" onClick={() => openUrl(modrinthPage(kind, h.slug))}>{t('explore.openModrinth')}</Button>
         {installed
           ? <Badge tone="ok"><CheckIcon /> {t('explore.installed')}</Badge>
           : <Button variant="primary" onClick={onInstall} disabled={busy}>{t('explore.installIn', { name: instance.name })}</Button>}
@@ -252,7 +280,7 @@ function ModDetail({ hit: h, instance, installed, busy, onClose, onInstall }: {
           <span className="version-meta">{h.display_categories.map(c => <Badge key={c}>{c}</Badge>)}</span>
         </span>
       </div>
-      <span className="ui-field-label">{t('explore.versionsFor', { mc: instance.version, loader: loaderText(t, instance.loader) })}</span>
+      <span className="ui-field-label">{k('explore.versionsFor', { mc: instance.version, loader: loaderText(t, instance.loader) })}</span>
       {!versions && !error && <Progress label={t('explore.loadingVersions')} />}
       {error && <Notice tone="warn" title={t('explore.failedTitle')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
       {versions && (
@@ -267,7 +295,7 @@ function ModDetail({ hit: h, instance, installed, busy, onClose, onInstall }: {
           ))}
         </ul>
       )}
-      <p className="muted small">{t('explore.installHint')}</p>
+      <p className="muted small">{k('explore.installHint')}</p>
     </Modal>
   )
 }
@@ -275,8 +303,8 @@ function ModDetail({ hit: h, instance, installed, busy, onClose, onInstall }: {
 function InstancePicker({ instances, current, onPick, onClose }: { instances: Instance[]; current: string; onPick: (id: string) => void; onClose: () => void }) {
   const { t } = useTranslation()
   return (
-    <Modal title={t('explore.pickTitle')} onClose={onClose} actions={<Button variant="ghost" onClick={onClose}>{t('versions.cancel')}</Button>}>
-      <div className="pick-list" role="radiogroup" aria-label={t('explore.pickTitle')}>
+    <Modal title={t('content.pickTitle')} onClose={onClose} actions={<Button variant="ghost" onClick={onClose}>{t('versions.cancel')}</Button>}>
+      <div className="pick-list" role="radiogroup" aria-label={t('content.pickTitle')}>
         {instances.map(i => (
           <button key={i.id} type="button" role="radio" aria-checked={i.id === current} className="pick-item" onClick={() => onPick(i.id)}>
             <b>{i.name}</b>

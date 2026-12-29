@@ -8,7 +8,7 @@
       "title": "Estado actual",
       "note": "El launcher está en pruebas y ya se puede descargar desde la página de descarga. Crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, abre el juego con tu cuenta de Microsoft y se actualiza solo.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo) y, si quieres, tu cuenta de Decatron. Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); paquetes de recursos y shaders (activarlos, ordenarlos, actualizarlos y quitarlos); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo) y, si quieres, tu cuenta de Decatron. Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
         "next": "Después: CurseForge (cuando nos den acceso), actualizar modpacks y cambiar la skin."
       }
     },
@@ -85,8 +85,18 @@
       "steps": {
         "s1": "Abre Explorar → Mods. Arriba está la instancia donde se instalan (la elegida); se puede cambiar.",
         "s2": "Busca y pulsa Instalar. Antes de bajar nada se muestra el mod y los que necesita para funcionar, con avisos si falta algo o si choca con un mod que ya tienes.",
-        "s3": "En Instancias, cada instancia tiene su sección Mods: apagar sin borrar, buscar actualizaciones, actualizar todo, quitar (a la papelera) y abrir la carpeta.",
+        "s3": "En Instancias, cada instancia tiene su pestaña Mods: apagar sin borrar, buscar actualizaciones, actualizar todo, quitar (a la papelera) y abrir la carpeta.",
         "s4": "Los archivos que pongas a mano en la carpeta también aparecen, como «Agregado a mano»."
+      }
+    },
+    "packs": {
+      "title": "Paquetes de recursos y shaders",
+      "text": "Los paquetes de recursos cambian texturas, modelos y sonidos, y funcionan en cualquier instancia. Los shaders cambian la luz, las sombras y el agua, y necesitan un mod: Iris, u Oculus en Forge.",
+      "steps": {
+        "s1": "Abre Explorar → Recursos o Shaders, busca y pulsa Instalar. Lo instalado queda activo: al abrir el juego ya se ve.",
+        "s2": "Si falta el mod de los shaders, la ventana de instalar lo ofrece junto con lo que necesita. Si no hay versión para tu instancia, se avisa.",
+        "s3": "En Instancias, cada instancia tiene sus pestañas Recursos y Shaders: activar, desactivar, actualizar, quitar (a la papelera) y abrir la carpeta. Hazlo con el juego cerrado.",
+        "s4": "Puedes tener varios paquetes de recursos activos y cambiar su orden: si dos cambian lo mismo, gana el de más arriba. Shader activo, solo uno."
       }
     },
     "import": {
@@ -133,7 +143,7 @@
         "mojang": "El juego y Java se bajan siempre de los servidores oficiales de Mojang, y cada loader de los suyos (Fabric, Quilt, Forge y NeoForge). El launcher no los redistribuye.",
         "hash": "Cada archivo se comprueba con la huella que publica Mojang. Si llega distinto, se rechaza y se vuelve a pedir; si sigue mal, la instalación se detiene y la versión no queda como instalada.",
         "space": "Antes de empezar se comprueba que haya espacio en el disco.",
-        "mods": "Los mods se bajan solo de los servidores de Modrinth y cada archivo se comprueba con su huella.",
+        "mods": "Los mods, paquetes de recursos y shaders se bajan solo de los servidores de Modrinth y cada archivo se comprueba con su huella.",
         "import": "Al importar, los archivos de un modpack solo se bajan de los servidores que permite Modrinth (cdn.modrinth.com, github.com, raw.githubusercontent.com y gitlab.com), cada uno se comprueba con su huella, y ninguna ruta puede salir de la carpeta de la instancia."
       }
     },

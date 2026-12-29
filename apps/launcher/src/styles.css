@@ -454,3 +454,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .update-notes { margin: 0; padding-left: 1.25rem; }
 
 .update-command { display: inline-block; padding: .125rem .375rem; border-radius: .375rem; background: var(--chip); color: var(--strong); font-family: ui-monospace, monospace; font-size: .8125rem; user-select: all; }
+
+/* Mods, recursos y shaders de una instancia (L11) */
+.instance-content { display: flex; flex-direction: column; gap: .75rem; }
+.shader-mod-ask { display: flex; flex-direction: column; gap: .25rem; }

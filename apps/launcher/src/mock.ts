@@ -6,7 +6,7 @@
 // ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused, system, available), actualizaciones del launcher.
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
+import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -133,6 +133,36 @@ const hits: ModHit[] = [
   hit('cielo', 'Cielo nítido', 'nubes-altas', 830_000, 'Nubes y estrellas más bonitas, con opciones para elegir cuánto cambian.', ['decoration']),
   hit('inventario', 'Inventario ordenado', 'orden-total', 5_600_000, 'Ordena cofres e inventario con un botón y muestra cuánto queda de cada cosa.', ['storage', 'utility']),
 ]
+const looks: Record<Exclude<ContentKind, 'mod'>, ModHit[]> = {
+  resourcepack: [
+    hit('piedra-suave', 'Piedra suave 32x', 'taller-pixel', 21_300_000, 'Las texturas de siempre con el doble de detalle, sin cambiar el estilo del juego.', ['32x', 'vanilla-like']),
+    hit('caras-vivas', 'Animales con más vida', 'equipo-luz', 14_900_000, 'Animaciones nuevas para animales y monstruos. Funciona mejor con un mod de modelos.', ['entities', 'models']),
+    hit('hojas', 'Hojas frondosas', 'jardin-cubico', 6_700_000, 'Árboles y arbustos con hojas más redondas y tupidas.', ['blocks', 'realistic']),
+  ],
+  shader: [
+    hit('atardecer', 'Atardecer dorado', 'luz-y-sombra', 33_800_000, 'Sombras suaves, agua con reflejos y atardeceres cálidos, con ajustes para equipos modestos.', ['fantasy', 'shadows', 'low']),
+    hit('nitido', 'Nítido y ligero', 'equipo-luz', 8_200_000, 'Luces y sombras sencillas que casi no bajan los cuadros por segundo.', ['vanilla-like', 'potato']),
+  ],
+}
+const pack = (file: string, title: string | null, version: string | null, enabled: boolean, size: number, fits: boolean | null = true): ModRow => ({
+  file, enabled, size, source: title ? 'modrinth' : 'manual', projectId: title && file, slug: title && file, title, iconUrl: null, versionId: version, versionNumber: version, versionType: version && 'release', fits: title ? fits : null,
+})
+const instancePacks: Record<Exclude<ContentKind, 'mod'>, ModRow[]> = {
+  resourcepack: [
+    pack('Hojas frondosas 9.4.zip', 'Hojas frondosas', '9.4', true, 3_200_000),
+    pack('Piedra suave 32x - 1.21.4.zip', 'Piedra suave 32x', '1.21.4', true, 10_400_000),
+    pack('Animales con vida 1.9.zip', 'Animales con más vida', '1.9', false, 1_900_000, false),
+    pack('mis-texturas', null, null, false, 0),
+  ],
+  shader: [pack('AtardecerDorado_r5.zip', 'Atardecer dorado', 'r5', true, 560_000), pack('Nitido-2.1.zip', 'Nítido y ligero', '2.1', false, 240_000)],
+}
+const shaderState = (new URLSearchParams(location.search).get('shadermod') ?? 'missing') as 'ready' | 'off' | 'missing' | 'unavailable'
+const rowsOf = (args: Record<string, unknown> | undefined): ModRow[] =>
+  args?.kind === 'mod' ? instanceMods[String(args.folder)] ?? [] : String(args?.folder) === 'serie-de-invierno' ? instancePacks[args?.kind as 'shader'] : []
+const setRows = (args: Record<string, unknown> | undefined, rows: ModRow[]) => {
+  if (args?.kind === 'mod') instanceMods[String(args.folder)] = rows
+  else instancePacks[args?.kind as 'shader'] = [...rows.filter(x => x.enabled), ...rows.filter(x => !x.enabled)]
+}
 const instanceMods: Record<string, ModRow[]> = {
   'serie-de-invierno': [
     { file: 'biblioteca-0.112.0.jar', enabled: true, size: 2_100_000, source: 'modrinth', projectId: 'biblioteca', slug: 'biblioteca', title: 'Biblioteca común', iconUrl: null, versionId: 'b1', versionNumber: '0.112.0', versionType: 'release', fits: true },
@@ -189,7 +219,7 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     case 'loaders_installed': return r(installedLoaders)
     case 'mods_search': {
       const q = String(args?.query ?? '').toLowerCase()
-      const list = hits.filter(h => !q || h.title.toLowerCase().includes(q))
+      const list = (args?.kind === 'mod' ? hits : looks[args?.kind as 'shader']).filter(h => !q || h.title.toLowerCase().includes(q))
       return r({ hits: list, total_hits: list.length, offset: 0 })
     }
     case 'mod_versions': return r([
@@ -198,12 +228,16 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       { id: 'v1', versionNumber: '3.1', versionType: 'release', date: '2026-09-15T00:00:00Z' },
     ])
     case 'mod_plan': {
-      const h = hits.find(x => x.project_id === args?.project)!
+      const kind = args?.kind as ContentKind
+      const h = [...hits, ...looks.resourcepack, ...looks.shader].find(x => x.project_id === args?.project)!
+      const iris = (id: string, title: string, size: number) => ({ kind: 'mod' as const, projectId: id, title, iconUrl: null, versionId: id, versionNumber: '1.8.8', versionType: 'release', size, dependency: true, shaderMod: true })
       const plan: InstallPlan = {
         items: [
-          { projectId: h.project_id, title: h.title, iconUrl: null, versionId: 'x1', versionNumber: '2.4.0', versionType: 'release', size: 1_400_000, dependency: false },
-          { projectId: 'soporte', title: 'Soporte de configuración', iconUrl: null, versionId: 'x2', versionNumber: '15.0.1', versionType: 'release', size: 350_000, dependency: true },
+          { kind, shaderMod: false, projectId: h.project_id, title: h.title, iconUrl: null, versionId: 'x1', versionNumber: '2.4.0', versionType: 'release', size: 1_400_000, dependency: false },
+          ...(kind === 'mod' ? [{ kind, shaderMod: false, projectId: 'soporte', title: 'Soporte de configuración', iconUrl: null, versionId: 'x2', versionNumber: '15.0.1', versionType: 'release', size: 350_000, dependency: true }] : []),
+          ...(kind === 'shader' && shaderState === 'missing' ? [iris('iris', 'Iris', 2_600_000), iris('sodium', 'Sodium', 1_300_000)] : []),
         ],
+        shaderMod: kind === 'shader' ? { project: 'iris', name: 'Iris', state: shaderState } : null,
         missing: [],
         conflicts: h.project_id === 'cielo' ? ['Rendimiento Plus'] : [],
       }
@@ -226,15 +260,23 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       // La muestra deja la importación en curso para ver el avance.
       window.dispatchEvent(new CustomEvent('mock-task', { detail: { id: 7, kind: 'import', target: 'importada', state: 'running', phase: 'files', doneFiles: 41, totalFiles: 112, doneBytes: 98_000_000, totalBytes: 286_000_000, error: null } }))
       return r({ task: 7, folder: 'importada' })
-    case 'mods_list': return r(instanceMods[String(args?.folder)] ?? [])
-    case 'mods_updates': return r([{ file: 'rendimiento-0.6.13.jar', versionId: 'r2', versionNumber: '0.6.14' }])
+    case 'mods_list': return r(rowsOf(args))
+    case 'packs_info': return r({ canEnable: true, shaderMod: args?.kind === 'shader' ? { project: 'iris', name: 'Iris', state: shaderState } : null })
+    case 'pack_move': {
+      const rows = [...instancePacks.resourcepack]
+      const at = rows.findIndex(x => x.file === args?.file)
+      const to = at + (args?.up ? -1 : 1)
+      ;[rows[at], rows[to]] = [rows[to], rows[at]]
+      instancePacks.resourcepack = rows
+      return r(undefined)
+    }
+    case 'mods_updates': return r(args?.kind === 'mod' ? [{ file: 'rendimiento-0.6.13.jar', versionId: 'r2', versionNumber: '0.6.14' }] : args?.kind === 'shader' ? [] : [{ file: 'Hojas frondosas 9.4.zip', versionId: 'h2', versionNumber: '9.5' }])
     case 'mod_set_enabled': {
-      const rows = instanceMods[String(args?.folder)] ?? []
-      instanceMods[String(args?.folder)] = rows.map(m => m.file === args?.file ? { ...m, enabled: Boolean(args?.enabled) } : m)
+      setRows(args, rowsOf(args).map(m => m.file === args?.file ? { ...m, enabled: Boolean(args?.enabled) } : args?.kind === 'shader' && args?.enabled ? { ...m, enabled: false } : m))
       return r(undefined)
     }
     case 'mod_remove': {
-      instanceMods[String(args?.folder)] = (instanceMods[String(args?.folder)] ?? []).filter(m => m.file !== args?.file)
+      setRows(args, rowsOf(args).filter(m => m.file !== args?.file))
       return r(undefined)
     }
     case 'mods_open_dir': return r(undefined)

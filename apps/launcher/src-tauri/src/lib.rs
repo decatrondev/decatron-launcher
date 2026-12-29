@@ -129,6 +129,8 @@ pub fn run() {
             mods::mod_set_enabled,
             mods::mod_remove,
             mods::mods_open_dir,
+            mods::packs_info,
+            mods::pack_move,
             import::import_inspect,
             import::import_start,
             import::modpacks_search,

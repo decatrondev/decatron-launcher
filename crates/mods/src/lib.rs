@@ -1,22 +1,42 @@
-//! Mods de Modrinth (L4): buscar, ver las versiones de un mod, instalar con sus dependencias
-//! obligatorias, reconocer los mods de una instancia por su huella, actualizar, activar, desactivar y
+//! Mods, paquetes de recursos y shaders de Modrinth (L4 y L11): buscar, ver las versiones, instalar con sus dependencias
+//! obligatorias, reconocer lo que hay en una instancia por su huella, actualizar, activar, desactivar y
 //! quitar. Las reglas (qué versión, qué dependencias) están en `launcher_core::modrinth`.
 
+pub mod active;
 mod api;
 pub mod index;
 pub mod install;
 
 pub use api::{url_part, Hit, Modrinth, Project, SearchPage, Sort};
 pub use index::{list, ModRow};
-pub use install::{install, plan, remove_with, set_enabled, update_check, InstallPlan, PlanItem, Update};
+pub use install::{install, plan, remove_with, set_enabled, shader_state, update_check, InstallPlan, PlanItem, ShaderNeed, ShaderState, Update, Wanted};
+pub use launcher_core::modrinth::Content;
 
-/// La instancia sobre la que se trabaja: dónde está, su versión de Minecraft y las etiquetas de su loader.
+use launcher_core::loader::LoaderKind;
+
+/// La instancia sobre la que se trabaja (dónde está, su versión de Minecraft y su loader) y con qué tipo
+/// de contenido.
 #[derive(Clone, Copy)]
 pub struct Target<'a> {
     pub layout: &'a launcher_core::layout::Layout,
     pub folder: &'a str,
     pub mc: &'a str,
-    pub tags: &'a [&'a str],
+    pub loader: Option<LoaderKind>,
+    pub kind: Content,
+}
+
+impl Target<'_> {
+    pub fn tags(&self) -> Vec<&'static str> {
+        self.kind.tags(self.loader, self.mc)
+    }
+
+    pub fn with(self, kind: Content) -> Self {
+        Target { kind, ..self }
+    }
+
+    pub fn dir(&self) -> std::path::PathBuf {
+        self.layout.instance_game_dir(self.folder).join(self.kind.dir())
+    }
 }
 
 /// Dirección de la API. En las pruebas apunta a un servidor falso local.

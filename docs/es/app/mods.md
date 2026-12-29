@@ -20,7 +20,7 @@ El launcher busca e instala mods de [Modrinth](https://modrinth.com). Un mod sol
 5. Confirma. El avance se ve a la derecha, en **Descargas**.
 
 ## Los mods de una instancia
-En **Instancias**, abre una y baja a **Mods**. Ahí está lo que hay en su carpeta `mods`:
+En **Instancias**, abre una y elige **Mods**. Ahí está lo que hay en su carpeta `mods`:
 - los de Modrinth muestran su nombre y versión; los archivos que pusiste tú salen como **Agregado a mano**;
 - sin conexión, los archivos nuevos se muestran por su nombre hasta que se puedan reconocer;
 - un mod que no es para el loader o la versión de Minecraft actual de la instancia (por ejemplo, tras cambiar el loader) se marca.

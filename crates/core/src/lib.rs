@@ -13,6 +13,7 @@ pub mod library;
 pub mod loader;
 pub mod modrinth;
 pub mod model;
+pub mod packs;
 pub mod plan;
 pub mod platform;
 pub mod rules;

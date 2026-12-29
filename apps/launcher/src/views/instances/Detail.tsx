@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Field, Modal, Notice, Segmented } from '@launcher/ui/react'
-import { api, errorCode, pickPath, type Instance, type InstanceOptions, type Probe } from '../../api'
+import { api, errorCode, pickPath, type ContentKind, type Instance, type InstanceOptions, type Probe } from '../../api'
 import { formatMb, isReady, useInstalling, useStore } from '../../store'
 import { PlayButton, useGames } from '../../games'
 import { useVersionInstall } from '../../install'
 import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
 import { MissingNotice } from './Missing'
-import { InstanceMods } from './Mods'
+import { InstanceContent } from './Mods'
 
 type Ask = 'rename' | 'duplicate' | 'delete' | 'loader' | null
 
 /** Detalle de una instancia: acciones y ajustes propios (memoria, Java, argumentos y tamaño de ventana). */
-export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { instance: Instance; onBack: () => void; onExplore: () => void; onAccounts: () => void }) {
+export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { instance: Instance; onBack: () => void; onExplore: (kind: ContentKind) => void; onAccounts: () => void }) {
   const { t, i18n } = useTranslation()
   const { reload } = useStore()
   const { showLog } = useGames()
@@ -85,7 +85,7 @@ export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { in
         {i.gameDirEmpty && <small className="muted">{t('detail.folderEmpty')}</small>}
       </div>
 
-      <InstanceMods instance={i} onExplore={onExplore} />
+      <InstanceContent instance={i} onExplore={onExplore} />
 
       <OptionsForm key={i.id} instance={i} lang={i18n.language} />
 
