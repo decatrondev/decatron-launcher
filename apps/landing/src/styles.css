@@ -78,5 +78,5 @@ html { font-size: clamp(16px, 0.45vw + 8px, 28px); }
 /* /descargar */
 .download .cards { margin-top: 12px; }
 .download .card h2 { margin: 0; }
-.download .card .btn { align-self: flex-start; }
+.download .card .btn { align-self: stretch; justify-content: center; padding: 6px 12px; text-align: center; }
 .command { display: block; padding: 12px 14px; border-radius: 10px; background: var(--panel-2, var(--bg)); border: 1px solid var(--line); font: .875rem/1.5 ui-monospace, monospace; color: var(--strong); overflow-wrap: anywhere; user-select: all; }
