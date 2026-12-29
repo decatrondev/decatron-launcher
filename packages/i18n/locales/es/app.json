@@ -366,7 +366,8 @@
     "loader": "{{loader}} · Minecraft {{mc}}",
     "mods": "Instalar · {{name}}",
     "import": "Importar · {{name}}",
-    "packup": "Actualizar · {{name}}"
+    "packup": "Actualizar · {{name}}",
+    "series": "Instancia de la serie"
   },
   "errors": {
     "network": "No hay conexión con los servidores de Mojang. Revisa tu internet e inténtalo de nuevo.",
@@ -404,7 +405,8 @@
     "loader_version_missing": "El loader no publica la versión que pide.",
     "playing": "Primero cierra el juego: está abierto.",
     "pack_version_gone": "Modrinth ya no tiene una de las dos versiones del modpack, así que no se pueden comparar.",
-    "pack_not_updatable": "Esta instancia no viene de un modpack de Modrinth que se pueda actualizar."
+    "pack_not_updatable": "Esta instancia no viene de un modpack de Modrinth que se pueda actualizar.",
+    "series_managed": "Esta instancia es de una serie: la versión, el loader y los mods los decide el streamer. Si la quieres a tu manera, duplícala."
   },
   "discord": {
     "inLauncher": "En el launcher",
@@ -836,6 +838,30 @@
     "launch_failed": {
       "title": "No se pudo abrir el juego",
       "body": "Prueba a reparar la versión en Instancias → Versiones. Si sigue igual, revisa el Java elegido."
+    },
+    "series_outdated": {
+      "title": "La serie cambió",
+      "body": "Hay que actualizar la instancia antes de jugar. Se hace desde la serie."
+    },
+    "series_account": {
+      "title": "Estás usando otra cuenta de Minecraft",
+      "body": "El streamer aceptó a otra de tus cuentas. Cámbiala en «Cuentas» para entrar al servidor."
+    },
+    "series_closed": {
+      "title": "Se abrió sin entrar al servidor",
+      "body": "La serie terminó o ya no estás dentro. La instancia sigue siendo tuya."
+    },
+    "series_no_address": {
+      "title": "Se abrió sin entrar al servidor",
+      "body": "El streamer todavía no puso la dirección del servidor."
+    },
+    "series_no_decatron": {
+      "title": "Se abrió sin entrar al servidor",
+      "body": "Falta tu cuenta de Decatron, o hay que entrar otra vez. Míralo en la serie."
+    },
+    "series_unreachable": {
+      "title": "Se abrió sin entrar al servidor",
+      "body": "Decatron no respondió, así que no pudimos pedir la dirección. Cierra el juego e inténtalo en unos minutos."
     }
   },
   "update": {
@@ -1214,7 +1240,7 @@
       "s1": "Conecta tu cuenta de Decatron y ten en uso tu cuenta de Minecraft.",
       "s2": "Elige una serie pública o escribe el código que dio el streamer.",
       "s3": "Pulsa «Pedir entrar», acepta las reglas y responde la pregunta si la hay.",
-      "s4": "Espera la respuesta. Cuando te acepten, aquí verás la dirección del servidor.",
+      "s4": "Espera la respuesta. Cuando te acepten, pulsa «Preparar para jugar» y después «Jugar»: entras directo al servidor.",
       "go": "Ver series",
       "waitTitle": "«En revisión» no es un error",
       "waitBody": "El streamer responde cuando puede. Tu solicitud queda guardada aunque cierres el launcher.",
@@ -1222,8 +1248,28 @@
       "roleBody": "El requisito se revisa con las cuentas de Twitch y Kick que tengas vinculadas en Decatron. Comprueba que sean las que usas en ese canal.",
       "dataTitle": "Qué se envía",
       "dataBody": "Al pedir entrar, Decatron recibe tu nombre e identificador de Minecraft y tu respuesta. Tu sesión de Microsoft no se envía a Decatron.",
-      "docs": "Más sobre las series"
-    }
+      "docs": "Más sobre las series",
+      "modsTitle": "La instancia de la serie",
+      "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar."
+    },
+    "see": "Ver la serie",
+    "prepare": "Preparar para jugar",
+    "prepareBody": "Se creará una instancia aparte con {{game}}. Tus otras instancias no se tocan.",
+    "preparing": "Preparando la serie…",
+    "preparingHint": "Puedes seguir usando el launcher.",
+    "oldTitle": "La serie cambió: actualiza para jugar",
+    "oldBody": "Ahora usa {{game}}. Tus ajustes, shaders y paquetes de recursos se quedan.",
+    "playBody": "Entra directo al servidor de la serie.",
+    "installBody": "Falta instalar Minecraft para esta serie.",
+    "otherAccount": "Te aceptaron con {{name}}, y ahora usas {{current}}.",
+    "blocked": "Quizás el servidor no te deje entrar. Avísale al streamer:",
+    "kept": "Tu instancia «{{name}}» sigue en «Instancias», pero ya no entra al servidor.",
+    "instanceTitle": "Es de la serie «{{name}}»",
+    "instanceBody": "JUGAR entra directo a su servidor. La versión, el loader y los mods los decide el streamer; tú puedes agregar paquetes de recursos y shaders. Si la quieres a tu manera, duplícala.",
+    "modsTitle": "Los mods los pone la serie",
+    "modsBody": "Así todos juegan con los mismos. No se pueden agregar, desactivar ni quitar aquí.",
+    "shadersTitle": "Esta serie no trae shaders",
+    "shadersBody": "Para usarlos hace falta un mod (Iris u Oculus) y los mods los pone el streamer. Puedes pedirle que lo agregue."
   },
   "seriesErrors": {
     "other": {
@@ -1325,6 +1371,14 @@
     "invalid_status": {
       "title": "Tu situación cambió",
       "body": "Vuelve a abrir la serie para ver cómo quedó."
+    },
+    "series_closed": {
+      "title": "Ya no puedes entrar a esta serie",
+      "body": "Terminó o ya no estás dentro."
+    },
+    "series_unsupported": {
+      "title": "Esta serie necesita un launcher más nuevo",
+      "body": "Busca actualizaciones en Ajustes."
     }
   }
 }

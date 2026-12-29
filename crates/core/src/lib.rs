@@ -18,3 +18,4 @@ pub mod packup;
 pub mod plan;
 pub mod platform;
 pub mod rules;
+pub mod series;

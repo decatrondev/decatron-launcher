@@ -366,7 +366,8 @@
     "loader": "{{loader}} · Minecraft {{mc}}",
     "mods": "Install · {{name}}",
     "import": "Import · {{name}}",
-    "packup": "Update · {{name}}"
+    "packup": "Update · {{name}}",
+    "series": "Series instance"
   },
   "errors": {
     "network": "Can't reach Mojang's servers. Check your internet and try again.",
@@ -404,7 +405,8 @@
     "loader_version_missing": "The loader does not publish the version it asks for.",
     "playing": "Close the game first: it's open.",
     "pack_version_gone": "Modrinth no longer has one of the two versions of the modpack, so they can't be compared.",
-    "pack_not_updatable": "This instance doesn't come from a Modrinth modpack that can be updated."
+    "pack_not_updatable": "This instance doesn't come from a Modrinth modpack that can be updated.",
+    "series_managed": "This instance belongs to a series: the streamer decides the version, loader and mods. If you want it your way, duplicate it."
   },
   "discord": {
     "inLauncher": "In the launcher",
@@ -836,6 +838,30 @@
     "launch_failed": {
       "title": "Couldn't open the game",
       "body": "Try repairing the version in Instances → Versions. If it stays the same, check the chosen Java."
+    },
+    "series_outdated": {
+      "title": "The series changed",
+      "body": "The instance has to be updated before playing. You do it from the series."
+    },
+    "series_account": {
+      "title": "You're using another Minecraft account",
+      "body": "The streamer accepted a different account of yours. Change it in “Accounts” to join the server."
+    },
+    "series_closed": {
+      "title": "Opened without joining the server",
+      "body": "The series ended or you're no longer in it. The instance is still yours."
+    },
+    "series_no_address": {
+      "title": "Opened without joining the server",
+      "body": "The streamer hasn't added the server address yet."
+    },
+    "series_no_decatron": {
+      "title": "Opened without joining the server",
+      "body": "Your Decatron account is missing, or you have to sign in again. Check it in the series."
+    },
+    "series_unreachable": {
+      "title": "Opened without joining the server",
+      "body": "Decatron didn't respond, so we couldn't get the address. Close the game and try again in a few minutes."
     }
   },
   "update": {
@@ -1214,7 +1240,7 @@
       "s1": "Connect your Decatron account and have your Minecraft account in use.",
       "s2": "Choose a public series or type the code the streamer gave you.",
       "s3": "Press “Ask to join”, accept the rules and answer the question if there is one.",
-      "s4": "Wait for the reply. Once accepted, you'll see the server address here.",
+      "s4": "Wait for the reply. Once accepted, press “Get ready to play” and then “Play”: you join the server directly.",
       "go": "See series",
       "waitTitle": "“In review” isn't an error",
       "waitBody": "The streamer replies when they can. Your request stays saved even if you close the launcher.",
@@ -1222,8 +1248,28 @@
       "roleBody": "The requirement is checked with the Twitch and Kick accounts linked to your Decatron account. Make sure they're the ones you use on that channel.",
       "dataTitle": "What is sent",
       "dataBody": "When you ask to join, Decatron receives your Minecraft name and ID and your answer. Your Microsoft session isn't sent to Decatron.",
-      "docs": "More about series"
-    }
+      "docs": "More about series",
+      "modsTitle": "The series' instance",
+      "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing."
+    },
+    "see": "See the series",
+    "prepare": "Get ready to play",
+    "prepareBody": "A separate instance with {{game}} will be created. Your other instances are not touched.",
+    "preparing": "Getting the series ready…",
+    "preparingHint": "You can keep using the launcher.",
+    "oldTitle": "The series changed: update to play",
+    "oldBody": "It now uses {{game}}. Your settings, shaders and resource packs stay.",
+    "playBody": "Joins the series' server directly.",
+    "installBody": "Minecraft still has to be installed for this series.",
+    "otherAccount": "You were accepted as {{name}}, and you're now using {{current}}.",
+    "blocked": "The server may not let you in. Let the streamer know:",
+    "kept": "Your instance “{{name}}” is still in “Instances”, but it no longer joins the server.",
+    "instanceTitle": "It belongs to the series “{{name}}”",
+    "instanceBody": "PLAY joins its server directly. The streamer decides the version, loader and mods; you can add resource packs and shaders. If you want it your way, duplicate it.",
+    "modsTitle": "The series provides the mods",
+    "modsBody": "That way everyone plays with the same ones. They can't be added, turned off or removed here.",
+    "shadersTitle": "This series doesn't support shaders",
+    "shadersBody": "They need a mod (Iris or Oculus) and the streamer provides the mods. You can ask them to add it."
   },
   "seriesErrors": {
     "other": {
@@ -1325,6 +1371,14 @@
     "invalid_status": {
       "title": "Your situation changed",
       "body": "Open the series again to see where it stands."
+    },
+    "series_closed": {
+      "title": "You can no longer join this series",
+      "body": "It ended or you're no longer in it."
+    },
+    "series_unsupported": {
+      "title": "This series needs a newer launcher",
+      "body": "Check for updates in Settings."
     }
   }
 }

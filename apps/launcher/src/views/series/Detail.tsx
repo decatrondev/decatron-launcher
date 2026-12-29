@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Checkbox, Modal, Notice, Progress } from '@launcher/ui/react'
-import { api, errorCode, type SeriesDetail } from '../../api'
+import { api, errorCode, type Instance, type SeriesDetail } from '../../api'
 import { Face, useAccounts } from '../../accounts'
+import { PlayButton, useGames } from '../../games'
 import { LOADER_NAMES } from '../../loaders'
 import { BackIcon, CheckIcon } from '../../shell/icons'
+import { isReady, useStore } from '../../store'
+import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
 import { SeriesImage, StatusBadges, useDate, useSeriesError } from './parts'
 
@@ -16,6 +19,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   const { t } = useTranslation()
   const date = useDate()
   const explain = useSeriesError()
+  const { instances } = useStore()
   const [detail, setDetail] = useState<SeriesDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -43,6 +47,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   if (!detail) return <div className="series">{back}{error ? <SeriesProblem code={error} onRetry={load} /> : <Progress label={t('series.loading')} />}</div>
 
   const { series: s, me } = detail
+  const local = instances?.find(i => i.series?.code === s.code)
   const full = s.accepted >= s.maxPlayers
   const leave = () => {
     setOpen(null)
@@ -69,11 +74,11 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
           <StatusBadges status={s.status} me={me.blocked ? null : me.status} full={full} />
         </span>
       </div>
-      {s.description && <p className="series-text">{s.description}</p>}
-
       <Card className="series-me">
         <h2>{t(`series.now.${situation}.title`)}</h2>
         <p className="muted small">{t(`series.now.${situation}.body`, { name: me.mcName ?? '', host: s.host.displayName })}</p>
+        {situation === 'accepted' && <Ready detail={detail} onAccounts={onAccounts} />}
+        {situation !== 'accepted' && local && <p className="muted small">{t('series.kept', { name: local.name })}</p>}
         {situation === 'accepted' && (me.serverAddress
           ? <div className="setting-actions"><code className="series-address">{me.serverAddress}</code>
             <Button size="sm" variant="soft" onClick={() => copy(me.serverAddress!)}>{copied ? <><CheckIcon /> {t('series.copied')}</> : t('series.copy')}</Button></div>
@@ -84,6 +89,8 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
           {(situation === 'pending' || situation === 'accepted') && <Button variant="ghost" disabled={busy} onClick={() => setOpen('leave')}>{t(situation === 'pending' ? 'series.withdraw' : 'series.leave')}</Button>}
         </div>
       </Card>
+
+      {s.description && <p className="series-text">{s.description}</p>}
 
       <Card>
         <h2>{t('series.dataTitle')}</h2>
@@ -109,6 +116,61 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
         </Modal>
       )}
     </div>
+  )
+}
+
+/** ¿La instancia tiene lo que pide la serie? (El programa lo vuelve a comprobar al jugar.) */
+function upToDate(i: Instance, s: SeriesDetail['series']): boolean {
+  if (s.packProjectId) return i.pack?.projectId === s.packProjectId && i.pack.versionId === s.packVersionId
+  return !i.pack && i.version === s.mcVersion && (i.loader?.kind ?? 'vanilla') === s.loader
+}
+
+/** Preparar o actualizar la instancia de la serie y jugar. */
+function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail; onAccounts: () => void }) {
+  const { t, i18n } = useTranslation()
+  const { instances } = useStore()
+  const { active } = useAccounts()
+  const { preparing, prepare, installer } = useGames()
+  const tasks = useTasks()
+  const explain = useSeriesError()
+  const i = instances?.find(x => x.series?.code === s.code)
+  const p = preparing?.code === s.code ? preparing : null
+  const task = tasks.list.find(x => x.id === p?.task)
+  const known = task?.phase === 'files' && task.totalBytes > 0
+  const old = i && !upToDate(i, s)
+  const game = s.packTitle ? `${s.packTitle}${s.packVersionName ? ` (${s.packVersionName})` : ''}` : `Minecraft ${s.mcVersion}`
+  const other = active && me.mcUuid && active.id.replaceAll('-', '').toLowerCase() !== me.mcUuid.replaceAll('-', '').toLowerCase()
+  return (
+    <>
+      {other && <Notice tone="warn" title={t('playErrors.series_account.title')}>
+        {t('series.otherAccount', { name: me.mcName, current: active.name })} <Button size="sm" variant="soft" onClick={onAccounts}>{t('panel.changeAccount')}</Button>
+      </Notice>}
+      {p?.error && <Notice tone="warn" title={explain(p.error).title}>{explain(p.error).body}</Notice>}
+      {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
+      {p && p.blocked.length > 0 && <Notice tone="warn" title={t('import.blockedTitle', { count: p.blocked.length })}>{t('series.blocked')} {p.blocked.join(', ')}</Notice>}
+      {p?.busy ? (
+        <>
+          <Progress label={t('series.preparing')} value={known ? task.doneBytes / task.totalBytes : undefined} />
+          <span className="muted small">
+            {known ? t('tasks.bytes', { done: formatBytes(task.doneBytes, i18n.language), total: formatBytes(task.totalBytes, i18n.language) }) : t('series.preparing')} · {t('series.preparingHint')}
+          </span>
+        </>
+      ) : !i ? (
+        <>
+          <p className="muted small">{t('series.prepareBody', { game })}</p>
+          <span><Button variant="primary" disabled={!instances} onClick={() => prepare(s.code)}>{t('series.prepare')}</Button></span>
+        </>
+      ) : old ? (
+        <Notice title={t('series.oldTitle')}>
+          {t('series.oldBody', { game })} <Button size="sm" variant="primary" onClick={() => prepare(s.code)}>{t('mods.update')}</Button>
+        </Notice>
+      ) : (me.serverAddress || !isReady(i)) && (
+        <>
+          <p className="muted small">{t(isReady(i) ? 'series.playBody' : 'series.installBody')}</p>
+          <span><PlayButton instance={i} onNeedAccount={onAccounts} /></span>
+        </>
+      )}
+    </>
   )
 }
 

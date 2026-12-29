@@ -486,7 +486,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-card-text { display: flex; flex-direction: column; gap: .375rem; padding: .75rem .875rem; overflow-wrap: anywhere; }
 .series-card-text b { color: var(--strong); }
 .series-image { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: var(--chip); color: var(--muted); overflow: hidden; }
-.series-image--lg { aspect-ratio: auto; height: clamp(9rem, 30vh, 18rem); border-radius: .875rem; }
+.series-image--lg { aspect-ratio: auto; height: clamp(6rem, 20vh, 16rem); border-radius: .875rem; }
 .series-image img { width: 100%; height: 100%; object-fit: cover; }
 .series-text, .series-rules { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .series-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .375rem 1.25rem; line-height: 1.5; }

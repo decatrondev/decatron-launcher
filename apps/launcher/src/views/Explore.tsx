@@ -173,7 +173,9 @@ function ContentSearchView({ kind, onGo }: { kind: ContentKind; onGo: (v: View) 
         {instances.length > 1 && <Button size="sm" onClick={() => setPicking(true)}>{t('explore.change')}</Button>}
       </div>
 
-      {!loaderKey ? (
+      {target.series && kind === 'mod' ? <Notice title={t('series.modsTitle')}>{t('series.modsBody')}</Notice>
+        : target.series && kind === 'shader' && (!loaderKey || info?.shaderMod?.state === 'missing') ? <Notice title={t('series.shadersTitle')}>{t('series.shadersBody')}</Notice>
+        : !loaderKey ? (
         <Notice tone="warn" title={t('explore.vanillaTitle')}>
           {k('explore.vanillaBody')}{' '}
           <Button size="sm" variant="soft" onClick={openLoader}>{t('explore.vanillaAction')}</Button>

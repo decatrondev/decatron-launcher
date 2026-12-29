@@ -141,6 +141,8 @@ export type Instance = InstanceOptions & {
   gameDir: string
   /** De qué modpack o programa se importó. */
   pack: PackOrigin | null
+  /** La serie para la que se preparó: ella decide la versión y los mods. */
+  series: { code: string; name: string } | null
 }
 
 export type VersionKind = 'release' | 'snapshot' | 'old_beta' | 'old_alpha' | 'other'
@@ -280,7 +282,8 @@ export const api = {
   deleteInstance: (id: string) => call<void>('instance_delete', { id }),
   setMinimize: (on: boolean) => call<SettingsView>('settings_set_minimize', { on }),
   /** Responde cuando el juego ya está abierto (o falla). */
-  play: (id: string) => call<void>('play', { id }),
+  /** `withoutServer`: la instancia es de una serie, pero se abrió sin entrar a su servidor (por qué). */
+  play: (id: string) => call<{ withoutServer: string | null }>('play', { id }),
   stopGame: (id: string) => call<void>('game_stop', { id }),
   games: () => call<Game[]>('games_list'),
   gameLog: (id: string) => call<string>('game_log', { id }),
@@ -298,6 +301,8 @@ export const api = {
   /** `code`: el código o un enlace que termina en él. */
   getSeries: (code: string) => call<SeriesDetail>('series_get', { code }),
   joinSeries: (code: string, answer: string, acceptRules: boolean) => call<SeriesDetail>('series_join', { code, answer, acceptRules }),
+  /** Crea o actualiza la instancia de la serie. Sin `task`, ya está hecha. */
+  prepareSeries: (code: string) => call<{ folder: string; task: number | null; blocked: { path: string; reason: BlockReason }[] }>('series_prepare', { code }),
   leaveSeries: (code: string) => call<void>('series_leave', { code }),
   cancelLogin: () => call<void>('account_login_cancel'),
   update: () => call<UpdateView>('update_status'),

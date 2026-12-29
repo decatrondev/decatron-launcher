@@ -4,6 +4,7 @@
 
 use crate::commands::{err, CmdError, R};
 use crate::javaprobe::probe;
+use crate::series::Door;
 use crate::settings::JavaMode;
 use crate::state::AppState;
 use launcher_core::args::{self, LaunchCommand, LaunchInput};
@@ -99,9 +100,18 @@ fn announce(app: &AppHandle) {
     let _ = app.emit("games", app.state::<AppState>().games.list());
 }
 
+/// Cómo se abrió.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Opened {
+    /// La instancia es de una serie, pero se abrió sin entrar a su servidor: por qué.
+    without_server: Option<&'static str>,
+}
+
 /// Abre el juego. Responde cuando ya está abierto; el cierre llega con el evento «game-ended».
+/// La instancia de una serie entra directo a su servidor, si la persona puede.
 #[tauri::command]
-pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<()> {
+pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opened> {
     let i = inst::load(&s.layout(), &id)?;
     let stop = CancellationToken::new();
     let game = Game {
@@ -129,7 +139,7 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<()> {
         _ = stop.cancelled() => Err(err("cancelled")),
         r = open(&s, &i) => r,
     };
-    let opened = match opened {
+    let (opened, without_server) = match opened {
         Ok(o) => o,
         Err(e) => {
             s.games.0.lock().unwrap().remove(&id);
@@ -162,13 +172,17 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<()> {
             }
         }
     });
-    Ok(())
+    Ok(Opened { without_server })
 }
 
-async fn open(s: &AppState, i: &Instance) -> R<Running> {
+async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>)> {
     let l = s.layout();
     // Una actualización del modpack que quedó a medias y no se pudo deshacer: se intenta otra vez.
     launcher_import::update::recover_one(&l, &i.folder)?;
+    let door = match &i.config.series {
+        Some(link) => crate::series::door(s, i, &link.code).await?,
+        None => Door::NotSeries,
+    };
     let mc = &i.config.version;
     let loader = i.config.loader.as_ref();
     // Primero lo del equipo (no necesita internet) y después la cuenta.
@@ -186,6 +200,12 @@ async fn open(s: &AppState, i: &Instance) -> R<Running> {
     }
     let java = find_java(s, i, &v).await?;
     let account = s.accounts.for_play().await?;
+    if let Door::Open { player: Some(p), .. } = &door {
+        // El streamer aceptó a otra cuenta: el servidor no dejaría entrar a esta.
+        if !p.replace('-', "").eq_ignore_ascii_case(&account.uuid.replace('-', "")) {
+            return Err(err("series_account"));
+        }
+    }
 
     let game_dir = l.instance_game_dir(&i.folder);
     let (l2, v2, dir) = (l.clone(), v.clone(), game_dir.clone());
@@ -217,13 +237,18 @@ async fn open(s: &AppState, i: &Instance) -> R<Running> {
         launcher_name: &name,
         launcher_version: env!("CARGO_PKG_VERSION"),
         resolution: o.resolution.map(|r| (r.width, r.height)),
+        server: match &door {
+            Door::Open { address, .. } => Some(address),
+            _ => None,
+        },
         user_jvm: user_jvm(memory, &extra, &suggested_jvm(&v, &s.platform)),
     });
-    Running::start(&cmd, &l.instance_log(&i.folder), &account.access_token).map_err(|e| {
+    let running = Running::start(&cmd, &l.instance_log(&i.folder), &account.access_token).map_err(|e| {
         // Sin el comando: lleva datos de la sesión.
         eprintln!("no se pudo abrir el juego: {e}");
         err("launch_failed")
-    })
+    })?;
+    Ok((running, if let Door::Closed(why) = door { Some(why) } else { None }))
 }
 
 /// El Java con el que se abre: el de la instancia, el de Ajustes o el de Mojang que pide la versión.

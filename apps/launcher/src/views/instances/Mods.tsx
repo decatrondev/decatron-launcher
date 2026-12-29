@@ -60,15 +60,18 @@ function ContentList({ kind, instance: i, onExplore }: { kind: ContentKind; inst
   const active = rows?.filter(r => r.enabled) ?? []
   const canOrder = kind === 'resourcepack' && active.length > 1
   const canEnable = info?.canEnable ?? true
+  // Los mods de una serie los pone el streamer.
   const needsLoader = kind !== 'resourcepack' && !i.loader
+  const managed = kind === 'mod' && i.series !== null
+  const noShaders = kind === 'shader' && i.series !== null && (needsLoader || info?.shaderMod?.state === 'missing')
   const enabledCount = rows?.filter(r => r.enabled).length ?? 0
   return (
     <section className="instance-mods" aria-labelledby="mods-title">
       <div className="instance-mods-head">
         <h2 id="mods-title">{k('mods.title')}{rows ? ` (${rows.length})` : ''}</h2>
         <div className="setting-actions">
-          <Button size="sm" variant="soft" onClick={onExplore}><SearchIcon size={16} /> {k('mods.explore')}</Button>
-          {!needsLoader && rows && rows.some(r => r.source === 'modrinth') && (
+          {!managed && !noShaders && <Button size="sm" variant="soft" onClick={onExplore}><SearchIcon size={16} /> {k('mods.explore')}</Button>}
+          {!managed && !needsLoader && rows && rows.some(r => r.source === 'modrinth') && (
             <Button size="sm" onClick={check} disabled={checking || installing}>{checking ? t('mods.checking') : t('mods.checkUpdates')}</Button>
           )}
           {updates && updates.length > 0 && (
@@ -79,16 +82,18 @@ function ContentList({ kind, instance: i, onExplore }: { kind: ContentKind; inst
           <Button size="sm" variant="ghost" onClick={() => api.openModsDir(i.id, kind).catch(fail)}><FolderIcon /> {k('mods.openDir')}</Button>
         </div>
       </div>
-      <p className="muted small">{k('mods.desc')}</p>
+      {!managed && <p className="muted small">{k('mods.desc')}</p>}
 
-      {needsLoader && <Notice tone="warn" title={k('mods.vanillaTitle')}>{k('mods.vanillaBody')}</Notice>}
-      {info?.shaderMod && rows && rows.length > 0 && <ShaderModNotice need={info.shaderMod} onInstall={installing ? undefined : () => installer.open(i.id, 'mod', info.shaderMod!.project, info.shaderMod!.name)} />}
+      {managed && <Notice title={t('series.modsTitle')}>{t('series.modsBody')}</Notice>}
+      {noShaders && <Notice title={t('series.shadersTitle')}>{t('series.shadersBody')}</Notice>}
+      {needsLoader && !i.series && <Notice tone="warn" title={k('mods.vanillaTitle')}>{k('mods.vanillaBody')}</Notice>}
+      {info?.shaderMod && !noShaders && rows && rows.length > 0 && <ShaderModNotice need={info.shaderMod} onInstall={installing || i.series ? undefined : () => installer.open(i.id, 'mod', info.shaderMod!.project, info.shaderMod!.name)} />}
       {info && !info.canEnable && !needsLoader && <Notice title={t('content.manualTitle')}>{t('content.manualBody')}</Notice>}
       {installing && <Notice title={k('explore.installingTitle')}>{t('explore.installingBody')}</Notice>}
       {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
       {updates && updates.length === 0 && <Notice title={t('mods.upToDateTitle')}>{k('mods.upToDateBody')}</Notice>}
       {rows === null && <Progress label={k('mods.loading')} />}
-      {rows?.length === 0 && <p className="muted small">{k('mods.none')}</p>}
+      {rows?.length === 0 && !managed && <p className="muted small">{k('mods.none')}</p>}
       {rows && rows.some(r => r.source === 'unknown') && <Notice title={k('mods.unknownTitle')}>{t('mods.unknownBody')}</Notice>}
       {rows && rows.length > 0 && canEnable && <p className="muted small">{k('mods.enabledCount', { count: enabledCount, total: rows.length })}{canOrder ? ` ${t('content.orderHint')}` : ''}</p>}
 
@@ -118,8 +123,8 @@ function ContentList({ kind, instance: i, onExplore }: { kind: ContentKind; inst
                     <Button size="sm" variant="ghost" onClick={() => move(r, false)} disabled={installing || place === active.length - 1} aria-label={t('content.moveDown', { name: r.title ?? r.file })} title={t('content.down')}><DownIcon /></Button>
                   </>
                 )}
-                {canEnable && <Button size="sm" variant="ghost" onClick={() => toggle(r)} disabled={installing}>{r.enabled ? k('mods.disable') : k('mods.enable')}</Button>}
-                <Button size="sm" variant="ghost" onClick={() => setRemoveAsk(r)} disabled={installing}>{t('versions.remove')}</Button>
+                {canEnable && !managed && <Button size="sm" variant="ghost" onClick={() => toggle(r)} disabled={installing}>{r.enabled ? k('mods.disable') : k('mods.enable')}</Button>}
+                {!managed && <Button size="sm" variant="ghost" onClick={() => setRemoveAsk(r)} disabled={installing}>{t('versions.remove')}</Button>}
               </div>
             </li>
           )

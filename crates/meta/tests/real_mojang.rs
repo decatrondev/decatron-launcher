@@ -62,6 +62,7 @@ async fn installs_a_real_version_and_its_java() {
         launcher_name: "launcher-test",
         launcher_version: "0",
         resolution: None,
+        server: None,
         user_jvm: None,
     });
     assert!(cmd.program.is_file());

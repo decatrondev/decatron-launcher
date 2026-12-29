@@ -8,7 +8,7 @@
       "title": "Current status",
       "note": "The launcher is in testing and can already be downloaded from the download page. It creates instances, installs Minecraft versions, Java and loaders, brings in mods and modpacks from Modrinth, launches the game with your Microsoft account and updates itself.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); resource packs and shaders (turn on, order, update and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore), update them keeping what is yours, and import MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Series: see them, ask to join and follow your request. Playing: launch and stop the game, several instances at once and the game log.",
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); resource packs and shaders (turn on, order, update and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore), update them keeping what is yours, and import MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Series: see them, ask to join, follow your request, set up their instance and join the server directly. Playing: launch and stop the game, several instances at once and the game log.",
         "next": "Next: CurseForge (once we get access) and changing your skin."
       }
     },
@@ -36,7 +36,7 @@
         "session": "We never see your password. The session is stored encrypted on your computer and only used with Microsoft, Xbox and Mojang.",
         "renew": "The session renews itself. If you don't open the launcher for a long time or change your password, Microsoft may ask you to sign in again: it's not an error.",
         "gamepass": "With Game Pass, the first time you have to open the official Minecraft launcher and choose a player name.",
-        "decatron": "The Decatron account is optional and separate: in My accounts, press Sign in with Decatron and accept on decatron.net. It's used to ask to join streamers' series, in Series: choose a public one or type its code, accept the rules and wait for the reply. Sign out deletes the session from your computer."
+        "decatron": "The Decatron account is optional and separate: in My accounts, press Sign in with Decatron and accept on decatron.net. It's used to ask to join streamers' series, in Series: choose a public one or type its code, accept the rules and wait for the reply. Once accepted, the launcher sets up the series' instance and Play joins the server directly. Sign out deletes the session from your computer."
       }
     },
     "play": {

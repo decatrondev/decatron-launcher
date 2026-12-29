@@ -7,11 +7,17 @@ import { api, errorCode, onGameEnded, onGames, type Game, type Instance } from '
 import { useAccounts } from './accounts'
 import { refFromView } from './loaders'
 import { isReady, useInstalling, useStore } from './store'
-import { useTasks } from './tasks'
+import { rememberTaskName, useTasks } from './tasks'
 import { useVersionInstall } from './install'
+import { openSeries } from './views/series/open'
 import { CloseIcon, PlayIcon } from './shell/icons'
 
 type Problem = { id: string; kind: 'error'; code: string } | { id: string; kind: 'crash'; code: number | null }
+  /** Se abrió, pero sin entrar al servidor de la serie. */
+  | { id: string; kind: 'note'; code: string }
+
+/** Lo que se está preparando para una serie. */
+export type Preparing = { code: string; task: number | null; busy: boolean; error: string | null; blocked: string[] }
 
 type State = {
   games: Game[]
@@ -21,6 +27,8 @@ type State = {
   logOf: string | null
   showLog: (id: string | null) => void
   installer: ReturnType<typeof useVersionInstall>
+  preparing: Preparing | null
+  prepare: (code: string) => void
 }
 
 const Ctx = createContext<State | null>(null)
@@ -30,6 +38,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [problem, setProblem] = useState<Problem | null>(null)
   const [logOf, showLog] = useState<string | null>(null)
   const { setView } = useAccounts()
+  const { t } = useTranslation()
   const { reload } = useStore()
   const installer = useVersionInstall()
 
@@ -49,7 +58,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     installer.setNotice(null)
     const install = () => installer.install(i.version, refFromView(i.loader))
     if (!isReady(i)) { install(); return }
-    api.play(i.id).catch(e => {
+    api.play(i.id).then(r => { if (r.withoutServer) setProblem({ id: i.id, kind: 'note', code: r.withoutServer }) }).catch(e => {
       const code = errorCode(e)
       if (code === 'cancelled') return
       setProblem({ id: i.id, kind: 'error', code })
@@ -60,8 +69,40 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     })
   }, [installer, setView])
 
+  // Preparar una serie sigue aunque se cambie de pantalla: primero la instancia y después Minecraft y el loader.
+  const tasks = useTasks()
+  const [preparing, setPreparing] = useState<Preparing | null>(null)
+  const folder = useRef('')
+  const finish = () => {
+    setPreparing(p => p && { ...p, busy: false })
+    reload()
+    api.instances().then(list => {
+      const i = list.find(x => x.id === folder.current)
+      if (i && !isReady(i)) installer.install(i.version, refFromView(i.loader))
+    }).catch(() => {})
+  }
+  const prepare = (code: string) => {
+    if (preparing?.busy) return
+    setProblem(null)
+    installer.setNotice(null)
+    setPreparing({ code, task: null, busy: true, error: null, blocked: [] })
+    api.prepareSeries(code).then(r => {
+      folder.current = r.folder
+      if (r.task !== null) rememberTaskName(r.task, t('tasks.series'))
+      setPreparing({ code, task: r.task, busy: true, error: null, blocked: r.blocked.map(b => b.path) })
+      if (r.task === null) finish()
+    }).catch(e => setPreparing({ code, task: null, busy: false, error: errorCode(e), blocked: [] }))
+  }
+  const step = tasks.list.find(x => x.id === preparing?.task)
+  useEffect(() => {
+    if (!preparing?.busy || !step) return
+    if (step.state === 'done') finish()
+    if (step.state === 'cancelled') setPreparing(null)
+    if (step.state === 'failed') setPreparing({ ...preparing, busy: false, error: step.error ?? 'internal' })
+  }, [step?.state, preparing?.task])
+
   return (
-    <Ctx.Provider value={{ games, play, problem, dismiss: () => setProblem(null), logOf, showLog, installer }}>
+    <Ctx.Provider value={{ games, play, problem, dismiss: () => setProblem(null), logOf, showLog, installer, preparing, prepare }}>
       {children}
       {installer.modal}
       {logOf && <LogModal id={logOf} onClose={() => showLog(null)} />}
@@ -120,7 +161,7 @@ export function PlayButton({ instance: i, big, onNeedAccount }: { instance: Inst
 }
 
 /** Qué salió mal al jugar, con cómo seguir. */
-export function PlayProblem({ onAccounts }: { onAccounts: () => void }) {
+export function PlayProblem({ onAccounts, onSeries }: { onAccounts: () => void; onSeries: () => void }) {
   const { t, i18n } = useTranslation()
   const { problem, dismiss, showLog, installer } = useGames()
   const notice = installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>
@@ -131,14 +172,16 @@ export function PlayProblem({ onAccounts }: { onAccounts: () => void }) {
   const pick = (part: 'title' | 'body') => p.kind === 'crash'
     ? t(`play.crash${part === 'title' ? 'Title' : 'Body'}`, { name: instances?.find(i => i.id === p.id)?.name ?? p.id })
     : t([`playErrors.${p.code}.${part}`, `accountErrors.${p.code}.${part}`], { contact: brand.contact, defaultValue: part === 'title' ? t('versions.actionFailed') : t([`errors.${p.code}`, 'errors.internal']) })
-  const account = p.kind === 'error' && (p.code === 'no_account' || (i18n.exists(`accountErrors.${p.code}`) && !i18n.exists(`playErrors.${p.code}`)))
+  const series = p.kind !== 'crash' && p.code.startsWith('series_') ? instances?.find(i => i.id === p.id)?.series : null
+  const account = p.kind === 'error' && (p.code === 'no_account' || p.code === 'series_account' || (i18n.exists(`accountErrors.${p.code}`) && !i18n.exists(`playErrors.${p.code}`)))
   return (
     <>
-      <Notice tone="warn" title={pick('title')}>
+      <Notice tone={p.kind === 'note' ? 'info' : 'warn'} title={pick('title')}>
         {pick('body')}
         {p.kind === 'crash' && p.code !== null && <> {t('play.crashCode', { code: p.code })}</>}
         <span className="notice-actions">
           {p.kind === 'crash' && <Button size="sm" variant="soft" onClick={() => showLog(p.id)}>{t('play.seeLog')}</Button>}
+          {series && <Button size="sm" variant="soft" onClick={() => { openSeries(series.code); onSeries() }}>{t('series.see')}</Button>}
           {account && <Button size="sm" variant="soft" onClick={onAccounts}>{t('play.seeAccounts')}</Button>}
           <Button size="sm" variant="ghost" onClick={dismiss}>{t('play.dismiss')}</Button>
         </span>

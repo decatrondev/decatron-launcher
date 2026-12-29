@@ -12,6 +12,8 @@ Java, te pregunta si lo instala. Mientras dice **Preparando…** puedes cancelar
 
 Para abrir el juego hace falta conexión, porque hay que comprobar la cuenta. Jugar sin conexión todavía no está disponible.
 
+La instancia de una [serie](series.md) entra directo a su servidor.
+
 ## Mientras juegas
 - El launcher se minimiza y vuelve cuando cierras el juego. Se cambia en **Ajustes → Minimizar al jugar**.
 - Puedes abrir **varias instancias a la vez**, pero no la misma dos veces.

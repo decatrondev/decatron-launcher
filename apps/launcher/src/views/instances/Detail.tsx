@@ -8,13 +8,14 @@ import { useVersionInstall } from '../../install'
 import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
 import { PackUpdateNotice } from '../../packup'
+import { openSeries } from '../series/open'
 import { MissingNotice } from './Missing'
 import { InstanceContent } from './Mods'
 
 type Ask = 'rename' | 'duplicate' | 'delete' | 'loader' | null
 
 /** Detalle de una instancia: acciones y ajustes propios (memoria, Java, argumentos y tamaño de ventana). */
-export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { instance: Instance; onBack: () => void; onExplore: (kind: ContentKind) => void; onAccounts: () => void }) {
+export function InstanceDetail({ instance, onBack, onExplore, onAccounts, onSeries }: { instance: Instance; onBack: () => void; onExplore: (kind: ContentKind) => void; onAccounts: () => void; onSeries: () => void }) {
   const { t, i18n } = useTranslation()
   const { reload } = useStore()
   const { showLog } = useGames()
@@ -60,13 +61,16 @@ export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { in
 
       {error && <Notice tone="warn" title={t('versions.actionFailed')}>{t(`errors.${error}`, { defaultValue: t('errors.internal') })}</Notice>}
       {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
+      {i.series && <Notice title={t('series.instanceTitle', { name: i.series.name })}>
+        {t('series.instanceBody')} <Button size="sm" variant="soft" onClick={() => { openSeries(i.series!.code); onSeries() }}>{t('series.see')}</Button>
+      </Notice>}
       {!isReady(i) && !installing && <MissingNotice instance={i} installer={installer} />}
 
       <div className="setting">
         <span><b>{t('detail.loader')}</b><small>{t('detail.loaderDesc')}</small></span>
         <div className="setting-actions">
           <LoaderBadge loader={i.loader} />
-          <Button size="sm" onClick={() => setAsk('loader')} disabled={installing}>{t('detail.changeLoader')}</Button>
+          {!i.series && <Button size="sm" onClick={() => setAsk('loader')} disabled={installing}>{t('detail.changeLoader')}</Button>}
         </div>
       </div>
 
@@ -79,7 +83,7 @@ export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { in
           </div>
         </div>
       )}
-      <PackUpdateNotice key={`pack-${i.id}`} instance={i} installer={installer} />
+      {!i.series && <PackUpdateNotice key={`pack-${i.id}`} instance={i} installer={installer} />}
 
       <div className="setting setting--stack">
         <span><b>{t('detail.folder')}</b><small>{t('detail.folderDesc')}</small></span>

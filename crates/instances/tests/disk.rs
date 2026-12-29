@@ -190,3 +190,21 @@ fn aborted_and_leftover_staging_is_removed() {
     assert!(matches!(inst::commit(&l, &c, "../x", None, InstanceOptions::default(), None, 1), Err(Error::BadVersion)));
     assert!(inst::load(&l, &c.folder).is_err());
 }
+
+#[test]
+fn la_instancia_de_una_serie() {
+    use launcher_core::instance::SeriesLink;
+    let (_d, l) = layout();
+    let link = SeriesLink { code: "abcdefghij".into(), name: "Islas".into() };
+    let a = inst::create(&l, "Islas", "26.3", None, 0).unwrap();
+    assert!(inst::of_series(&l, "abcdefghij").is_none());
+    inst::set_series(&l, &a.folder, Some(link.clone())).unwrap();
+    assert_eq!(inst::of_series(&l, "abcdefghij").unwrap().folder, a.folder);
+    let fabric = LoaderRef { kind: LoaderKind::Fabric, version: "0.16.10".into() };
+    let b = inst::set_version(&l, &a.folder, "1.21.4", Some(fabric.clone())).unwrap();
+    assert_eq!((b.config.version.as_str(), b.config.loader, b.config.series), ("1.21.4", Some(fabric), Some(link)));
+    // La copia queda libre: no es de la serie.
+    assert_eq!(inst::duplicate(&l, &a.folder, "Mía", 1).unwrap().config.series, None);
+    assert!(inst::set_series(&l, &a.folder, None).unwrap().config.series.is_none());
+    assert!(inst::of_series(&l, "abcdefghij").is_none());
+}

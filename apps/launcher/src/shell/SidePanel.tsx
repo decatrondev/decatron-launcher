@@ -43,7 +43,7 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
 
       <PlayButton instance={selected} big onNeedAccount={() => onGo('accounts')} />
       {hint && <p id="play-hint" className="side-hint">{t(hint)}</p>}
-      <PlayProblem onAccounts={() => onGo('accounts')} />
+      <PlayProblem onAccounts={() => onGo('accounts')} onSeries={() => onGo('series')} />
       {others > 0 && <p className="side-hint">{t('play.others', { count: others })}</p>}
 
       <section className="side-downloads" aria-live="polite">

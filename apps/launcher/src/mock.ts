@@ -59,9 +59,13 @@ const base = '/home/jugador/.local/share/net.decatron.launcher/instances'
 const make = (id: string, name: string, version: string, extra: Partial<Instance> = {}): Instance => ({
   id, name, version, versionInstalled: true, created: 0, selected: false, autoMemoryMb: 4096,
   loader: null, loaderInstalled: true, profileId: version, gameDirEmpty: false,
-  gameDir: `${base}/${id}/minecraft`, memory: { mode: 'auto' }, javaPath: null, jvmArgs: '', resolution: null, pack: null, ...extra,
+  gameDir: `${base}/${id}/minecraft`, memory: { mode: 'auto' }, javaPath: null, jvmArgs: '', resolution: null, pack: null, series: null, ...extra,
 })
 let instances: Instance[] = demo() === 'empty' ? [] : [
+  ...(demo() === 'series-ready' || demo() === 'series-old' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.3', {
+    loader: { kind: 'fabric' as const, version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', series: { code: 'islas00001', name: 'Aventura en las islas' },
+    pack: { source: 'modrinth' as const, name: 'Aventura en grupo', version: '3.4.0', projectId: 'aventura', versionId: demo() === 'series-old' ? 'p1' : 'p2' },
+  })] : []),
   make('serie-de-invierno', 'Serie de invierno', '26.3', {
     selected: true, loader: { kind: 'fabric', version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', gameDirEmpty: demo() === 'fresh',
   }),
@@ -355,7 +359,9 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     }
     case 'settings_set_minimize': settings = { ...settings, minimizeOnPlay: Boolean(args?.on) }; return r(settings)
     case 'games_list': return r(demo() === 'playing' ? [{ id: 'serie-de-invierno', state: 'running', startedAt: 0 }] : [])
-    case 'play': if (demo() === 'crash') { window.dispatchEvent(new CustomEvent('mock-ended', { detail: { id: args?.id, how: 'crashed', code: 1 } })); return r(undefined) }
+    case 'play': if (demo() === 'crash') { window.dispatchEvent(new CustomEvent('mock-ended', { detail: { id: args?.id, how: 'crashed', code: 1 } })); return r({ withoutServer: null }) }
+      if (demo() === 'series-ready' && args?.id === 'aventura-en-las-islas') return r({ withoutServer: 'series_unreachable' })
+      if (demo() === 'series-old' && args?.id === 'aventura-en-las-islas') throw { code: 'series_outdated' }
       throw { code: demo()?.startsWith('play-') ? demo()!.slice(5) : 'network' }
     case 'game_log': return r(args?.id === 'serie-de-invierno' ? Array.from({ length: 40 }, (_, n) => `[18:0${n % 10}:12] [${n % 9 === 4 ? 'WARN' : 'INFO'}] Mensaje de ejemplo número ${n + 1} del juego`).join('\n') : '')
     case 'accounts_list': case 'accounts_check': case 'account_renew': return r(accounts)
@@ -367,7 +373,7 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     }
     case 'series_list': {
       const d = demo()
-      if (d?.startsWith('series-') && d !== 'series-none' && !d.startsWith('series-join-')) throw { code: d.slice(7) }
+      if (d?.startsWith('series-') && !['series-none', 'series-ready', 'series-old', 'series-prepare', 'series-other'].includes(d) && !d.startsWith('series-join-')) throw { code: d.slice(7) }
       return r(d === 'series-none' ? { mine: [], open: [] } : { mine: cards.filter(c => c.me), open: cards.filter(c => !c.me) })
     }
     case 'series_get': {
@@ -380,6 +386,10 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       cards = cards.map(c => c.code === args?.code ? { ...c, me: 'pending' } : c)
       return r(seriesDetail(cards.find(c => c.code === args?.code)!))
     }
+    case 'series_prepare':
+      // La muestra la deja a medias para ver el avance.
+      window.dispatchEvent(new CustomEvent('mock-task', { detail: { id: 9, kind: 'import', target: 'aventura-en-las-islas', state: 'running', phase: 'files', doneFiles: 41, totalFiles: 112, doneBytes: 98_000_000, totalBytes: 286_000_000, error: null } }))
+      return r({ folder: 'aventura-en-las-islas', task: 9, blocked: [] })
     case 'series_leave': cards = cards.map(c => c.code === args?.code ? { ...c, me: null } : c); return r(undefined)
     case 'decatron_renew': return r(accounts)
     case 'decatron_logout': accounts = { ...accounts, decatron: null }; return r(accounts)

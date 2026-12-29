@@ -77,6 +77,7 @@ async fn installs_a_real_loader() {
         launcher_name: "launcher",
         launcher_version: "0",
         resolution: None,
+        server: None,
         user_jvm: None,
     });
     assert!(cmd.args.contains(&v.main_class));

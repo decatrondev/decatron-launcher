@@ -33,6 +33,14 @@ fn spec(layout: Layout, folder: String, kind: Content) -> R<Spec> {
     Ok(Spec { layout, folder, mc: i.config.version.clone(), loader: i.config.loader.as_ref().map(|x| x.kind), kind })
 }
 
+/// En la instancia de una serie los mods los pone el streamer; los paquetes de recursos y los shaders, la persona.
+fn allowed(s: &AppState, folder: &str, kinds: impl IntoIterator<Item = Content>) -> R<()> {
+    match kinds.into_iter().any(|k| k == Content::Mod) {
+        true => crate::instances::not_managed(s, folder),
+        false => Ok(()),
+    }
+}
+
 /// Para instalar: los mods y los shaders necesitan un loader; los paquetes de recursos no.
 fn ready(layout: Layout, folder: String, kind: Content) -> R<Spec> {
     let sp = spec(layout, folder, kind)?;
@@ -79,6 +87,7 @@ pub async fn mod_plan(s: State<'_, AppState>, folder: String, kind: Content, pro
 /// Instala (o actualiza) esas versiones en la instancia, como una tarea con avance en «Descargas».
 #[tauri::command]
 pub fn mod_install(app: AppHandle, s: State<AppState>, folder: String, items: Vec<Wanted>) -> R<u64> {
+    allowed(&s, &folder, items.iter().map(|w| w.kind))?;
     // Si algo de lo pedido necesita loader, se exige.
     let kind = items.iter().map(|w| w.kind).find(|k| *k != Content::ResourcePack).unwrap_or(Content::ResourcePack);
     let sp = ready(s.layout(), folder.clone(), kind)?;
@@ -138,6 +147,7 @@ fn disk(e: Error) -> crate::commands::CmdError {
 
 #[tauri::command]
 pub fn mod_set_enabled(s: State<AppState>, folder: String, kind: Content, file: String, enabled: bool) -> R<()> {
+    allowed(&s, &folder, [kind])?;
     let sp = spec(s.layout(), folder, kind)?;
     idle(&s, &sp.folder)?;
     mods::set_enabled(sp.target(), &file, enabled).map_err(disk)
@@ -154,6 +164,7 @@ pub fn pack_move(s: State<AppState>, folder: String, file: String, up: bool) -> 
 /// Lo manda a la papelera del sistema.
 #[tauri::command]
 pub async fn mod_remove(s: State<'_, AppState>, folder: String, kind: Content, file: String) -> R<()> {
+    allowed(&s, &folder, [kind])?;
     let sp = spec(s.layout(), folder, kind)?;
     idle(&s, &sp.folder)?;
     tauri::async_runtime::spawn_blocking(move || mods::remove_with(sp.target(), &file, |p| launcher_instances::to_trash(p).map_err(Error::Trash)))

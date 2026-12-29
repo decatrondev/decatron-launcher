@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@launcher/ui/react'
 import type { SeriesMine, SeriesStatus } from '../../api'
+import brand from '@brand'
 import { SeriesIcon } from '../../shell/icons'
 
 /** Qué pasó y qué hacer, por el código del error. */
 export function useSeriesError() {
   const { t } = useTranslation()
   return (code: string) => ({
-    title: t(`seriesErrors.${code}.title`, { defaultValue: t(`accountErrors.${code}.title`, { defaultValue: t('seriesErrors.other.title') }) }),
-    body: t(`seriesErrors.${code}.body`, { defaultValue: t(`accountErrors.${code}.body`, { defaultValue: t('seriesErrors.other.body') }) }),
+    title: t([`seriesErrors.${code}.title`, `accountErrors.${code}.title`, 'seriesErrors.other.title']),
+    body: t([`seriesErrors.${code}.body`, `accountErrors.${code}.body`, `errors.${code}`, 'seriesErrors.other.body'], { contact: brand.contact }),
   })
 }
 

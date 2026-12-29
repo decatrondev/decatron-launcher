@@ -50,6 +50,7 @@ fn args_for(id: &str, p: &Platform, mode: AssetMode) -> Vec<String> {
         launcher_name: "launcher",
         launcher_version: "0.1.0",
         resolution: None,
+        server: None,
         user_jvm: None,
     };
     build(&input).args
@@ -199,6 +200,7 @@ fn user_jvm_replaces_the_suggestion() {
         launcher_name: "l",
         launcher_version: "1",
         resolution: Some((1920, 1080)),
+        server: None,
         user_jvm: Some(vec!["-Xmx6G".into()]),
     })
     .args;
@@ -220,4 +222,29 @@ fn instance_memory_keeps_mojang_options() {
     assert_eq!(&a[a.len() - 2..], &["-Xmx6144M".to_string(), "-Dx=1".to_string()]);
     // Una versión vieja no sugiere nada: 2 GB.
     assert_eq!(suggested_max_mb(&suggested_jvm(&load("1.12.2"), &linux())), 2048);
+}
+
+#[test]
+fn entrar_directo_a_un_servidor() {
+    let with = |id: &str, server: Option<&str>| {
+        let (l, v, acc, f, p) = (Layout::new("/d"), load(id), account(), Features::none(), linux());
+        build(&LaunchInput {
+            layout: &l, version: &v, platform: &p, features: &f, java: "/j".into(), game_dir: "/g".into(), asset_mode: AssetMode::Normal,
+            account: &acc, launcher_name: "l", launcher_version: "1", resolution: None, server, user_jvm: None,
+        })
+        .args
+    };
+    for id in ["26.3", "1.21.4"] {
+        let a = with(id, Some("play.ejemplo.net:25570"));
+        assert_eq!(after(&a, "--quickPlayMultiplayer"), "play.ejemplo.net:25570");
+        assert!(!a.contains(&"--server".to_string()));
+    }
+    for id in ["1.16.5", "1.12.2", "1.8.9"] {
+        let a = with(id, Some("play.ejemplo.net:25570"));
+        assert_eq!((after(&a, "--server"), after(&a, "--port")), ("play.ejemplo.net", "25570"));
+    }
+    for (id, server) in [("26.3", None), ("1.12.2", None), ("26.3", Some("--demo")), ("1.12.2", Some("a b"))] {
+        let a = with(id, server);
+        assert!(!a.iter().any(|x| x == "--quickPlayMultiplayer" || x == "--server" || x == "--demo"), "{id}");
+    }
 }

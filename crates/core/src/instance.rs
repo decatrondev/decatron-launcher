@@ -46,6 +46,15 @@ pub struct InstanceConfig {
     /// De qué modpack o programa se importó (L6). Sirve para mostrarlo y, más adelante, para actualizar el pack.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pack: Option<PackOrigin>,
+    /// La serie de Decatron para la que se preparó: ella decide la versión y los mods.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series: Option<SeriesLink>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SeriesLink {
+    pub code: String,
+    pub name: String,
 }
 
 /// Origen de una instancia importada.

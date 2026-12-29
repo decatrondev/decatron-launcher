@@ -12,6 +12,8 @@ Java is missing, it asks whether to install it. While it says **Getting ready…
 
 Launching the game needs a connection, because the account has to be checked. Playing offline is not available yet.
 
+The instance of a [series](series.md) joins its server directly.
+
 ## While you play
 - The launcher minimizes and comes back when you close the game. Change it in **Settings → Minimize when playing**.
 - You can open **several instances at once**, but not the same one twice.

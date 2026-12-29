@@ -11,7 +11,7 @@ series que los streamers crean desde Decatron.
 de cada archivo verificada ([cómo funciona](docs/es/app/versiones.md)), además de los loaders Fabric, Quilt, Forge
 y NeoForge ([loaders](docs/es/app/loaders.md)), mods de Modrinth ([mods](docs/es/app/mods.md)), paquetes de recursos y shaders ([detalle](docs/es/app/paquetes.md)) e importa modpacks de
 Modrinth e instancias de MultiMC/Prism ([importar](docs/es/app/importar.md)). Los modpacks de Modrinth se actualizan sin perder lo tuyo ([cómo](docs/es/app/actualizar-modpacks.md)).
-También abre el juego ([jugar](docs/es/app/jugar.md)) con una o varias cuentas de Microsoft ([cuentas](docs/es/app/cuentas.md)) y permite pedir entrar a las series de los streamers ([series](docs/es/app/series.md)).
+También abre el juego ([jugar](docs/es/app/jugar.md)) con una o varias cuentas de Microsoft ([cuentas](docs/es/app/cuentas.md)) y permite pedir entrar a las series de los streamers y jugar en su servidor ([series](docs/es/app/series.md)).
 Las [actualizaciones](docs/es/app/actualizaciones.md) el [instalador de Windows](docs/es/app/instalar.md) y el Flatpak para Linux ya están hechos. Todavía no se puede descargar: lo que sigue es la página de descarga.
 
 [English](README.md)

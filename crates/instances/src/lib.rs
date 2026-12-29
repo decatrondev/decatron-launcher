@@ -8,7 +8,7 @@
 //!
 //! Las versiones del juego, las bibliotecas y Java se comparten entre instancias (carpeta de datos).
 
-use launcher_core::instance::{clean_name, folder_name, valid_folder, InstanceConfig, InstanceOptions, OptionsError, PackOrigin};
+use launcher_core::instance::{clean_name, folder_name, valid_folder, InstanceConfig, InstanceOptions, OptionsError, PackOrigin, SeriesLink};
 use launcher_core::loader::LoaderRef;
 use launcher_core::layout::{valid_id, Layout};
 use std::collections::BTreeSet;
@@ -133,7 +133,7 @@ pub fn commit(l: &Layout, s: &Staged, version: &str, loader: Option<LoaderRef>, 
     }
     check_loader(version, loader.as_ref())?;
     options.validate().map_err(Error::BadOptions)?;
-    let config = InstanceConfig { format: 1, name: s.name.clone(), version: version.to_string(), loader, created: now, options, pack };
+    let config = InstanceConfig { format: 1, name: s.name.clone(), version: version.to_string(), loader, created: now, options, pack, series: None };
     let dir = s.dir(l);
     let path = dir.join(l.instance_config(&s.folder).file_name().expect("instance.json"));
     std::fs::write(&path, serde_json::to_vec_pretty(&config).map_err(|e| Error::BadData(e.to_string()))?)?;
@@ -181,7 +181,7 @@ pub fn create(l: &Layout, name: &str, version: &str, loader: Option<LoaderRef>, 
     check_loader(version, loader.as_ref())?;
     std::fs::create_dir_all(l.instances_dir())?;
     let folder = folder_name(&name, &taken(l));
-    let config = InstanceConfig { format: 1, name, version: version.to_string(), loader, created: now, options: InstanceOptions::default(), pack: None };
+    let config = InstanceConfig { format: 1, name, version: version.to_string(), loader, created: now, options: InstanceOptions::default(), pack: None, series: None };
     std::fs::create_dir(l.instance_dir(&folder))?;
     let made = std::fs::create_dir_all(l.instance_game_dir(&folder)).map_err(Error::from).and_then(|_| save(l, &folder, &config));
     if let Err(e) = made {
@@ -224,6 +224,31 @@ pub fn set_pack(l: &Layout, folder: &str, version: &str, loader: Option<LoaderRe
     Ok(i)
 }
 
+/// Une la instancia a una serie de Decatron, o la suelta (`None`).
+pub fn set_series(l: &Layout, folder: &str, series: Option<SeriesLink>) -> Result<Instance, Error> {
+    let mut i = load(l, folder)?;
+    i.config.series = series;
+    save(l, folder, &i.config)?;
+    Ok(i)
+}
+
+/// La instancia de una serie, si ya se preparó.
+pub fn of_series(l: &Layout, code: &str) -> Option<Instance> {
+    list(l).into_iter().find(|i| i.config.series.as_ref().is_some_and(|s| s.code == code))
+}
+
+/// Cambia la versión de Minecraft y el loader de una instancia sin modpack.
+pub fn set_version(l: &Layout, folder: &str, version: &str, loader: Option<LoaderRef>) -> Result<Instance, Error> {
+    if !valid_id(version) {
+        return Err(Error::BadVersion);
+    }
+    check_loader(version, loader.as_ref())?;
+    let mut i = load(l, folder)?;
+    (i.config.version, i.config.loader) = (version.to_string(), loader);
+    save(l, folder, &i.config)?;
+    Ok(i)
+}
+
 /// ¿La carpeta del juego está vacía? (Queda así hasta jugar por primera vez.)
 pub fn game_dir_empty(l: &Layout, folder: &str) -> bool {
     std::fs::read_dir(l.instance_game_dir(folder)).map(|mut d| d.next().is_none()).unwrap_or(true)
@@ -237,7 +262,7 @@ pub fn set_options(l: &Layout, folder: &str, options: InstanceOptions) -> Result
     Ok(i)
 }
 
-/// Copia la instancia entera (mundos incluidos) con otro nombre. Se copia primero a una carpeta
+/// Copia la instancia entera (mundos incluidos) con otro nombre. La copia de una instancia de una serie ya no es de la serie. Se copia primero a una carpeta
 /// temporal y se le pone su nombre al final: si algo falla, no queda una copia a medias.
 pub fn duplicate(l: &Layout, folder: &str, new_name: &str, now: u64) -> Result<Instance, Error> {
     let name = clean_name(new_name).ok_or(Error::BadName)?;
@@ -255,7 +280,7 @@ pub fn duplicate(l: &Layout, folder: &str, new_name: &str, now: u64) -> Result<I
         let _ = std::fs::remove_dir_all(&tmp);
         return Err(e.into());
     }
-    let config = InstanceConfig { name, created: now, ..src.config };
+    let config = InstanceConfig { name, created: now, series: None, ..src.config };
     save(l, &new_folder, &config)?;
     Ok(Instance { folder: new_folder, config })
 }

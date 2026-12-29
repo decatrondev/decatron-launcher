@@ -35,6 +35,8 @@ pub struct LaunchInput<'a> {
     pub launcher_name: &'a str,
     pub launcher_version: &'a str,
     pub resolution: Option<(u32, u32)>,
+    /// Servidor al que se entra directo al abrir («servidor:puerto»).
+    pub server: Option<&'a str>,
     /// Argumentos de Java propios de la persona. `None`: los que sugiere Mojang (o -Xmx2G si no sugiere nada).
     pub user_jvm: Option<Vec<String>>,
 }
@@ -64,6 +66,14 @@ pub fn classpath(l: &Layout, v: &VersionJson, p: &Platform, f: &Features) -> Vec
 /// (`arguments.jvm`), que van después de los de siempre.
 fn is_legacy(v: &VersionJson) -> bool {
     v.minecraft_arguments.is_some() && v.arguments.as_ref().is_none_or(|a| a.game.is_empty())
+}
+
+/// Desde 1.20 el juego trae su argumento para entrar directo a un servidor.
+const QUICK_PLAY: &str = "is_quick_play_multiplayer";
+
+fn has_quick_play(v: &VersionJson) -> bool {
+    let of = |a: &Arg| matches!(a, Arg::Ruled { rules, .. } if rules.iter().any(|r| r.features.as_ref().is_some_and(|f| f.contains_key(QUICK_PLAY))));
+    v.arguments.as_ref().is_some_and(|a| a.game.iter().any(of))
 }
 
 /// Carpeta de recursos que reciben las versiones antiguas en `${game_assets}`.
@@ -106,6 +116,14 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
     vars.insert("resolution_width", width.to_string());
     vars.insert("resolution_height", height.to_string());
 
+    let mut features = i.features.clone();
+    let server = i.server.and_then(crate::series::server);
+    let quick_play = has_quick_play(v);
+    if let (Some(address), Some(_), true) = (i.server, server, quick_play) {
+        vars.insert("quickPlayMultiplayer", address.trim().into());
+        features = features.with(QUICK_PLAY);
+    }
+
     let sub = |s: &str| substitute(s, &vars);
     let mut args: Vec<String> = Vec::new();
 
@@ -140,12 +158,16 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
     // 4. Clase principal y argumentos del juego.
     args.push(v.main_class.clone());
     match (&v.arguments, &v.minecraft_arguments) {
-        (Some(a), _) if !a.game.is_empty() => args.extend(expand(&a.game, p, i.features).iter().map(|s| sub(s))),
+        (Some(a), _) if !a.game.is_empty() => args.extend(expand(&a.game, p, &features).iter().map(|s| sub(s))),
         (_, Some(old)) => args.extend(old.split_whitespace().map(sub)),
         _ => {}
     }
     if legacy && i.features.has("has_custom_resolution") {
         args.extend(["--width".into(), width.to_string(), "--height".into(), height.to_string()]);
+    }
+
+    if let (Some((host, port)), false) = (server, quick_play) {
+        args.extend(["--server".into(), host.into(), "--port".into(), port.to_string()]);
     }
 
     LaunchCommand { program: i.java.clone(), args, cwd: i.game_dir.clone() }

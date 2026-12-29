@@ -162,6 +162,7 @@ pub fn run() {
             series::series_get,
             series::series_join,
             series::series_leave,
+            series::series_prepare,
             update::update_status,
             update::update_check,
             update::update_apply,

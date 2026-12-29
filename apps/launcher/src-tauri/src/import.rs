@@ -5,7 +5,7 @@
 use crate::commands::{err, start_task, R};
 use crate::state::AppState;
 use launcher_core::import::{Blocked, Need};
-use launcher_core::instance::{InstanceOptions, Memory, PackOrigin, Resolution};
+use launcher_core::instance::{InstanceOptions, Memory, PackOrigin, Resolution, SeriesLink};
 use launcher_core::loader::{LoaderKind, LoaderRef};
 use launcher_import::{self as imp, Inspected, Source};
 use launcher_instances as inst;
@@ -83,7 +83,7 @@ pub struct Preview {
     version_id: Option<String>,
 }
 
-async fn inspect_path(path: PathBuf) -> R<Inspected> {
+pub async fn inspect_path(path: PathBuf) -> R<Inspected> {
     tauri::async_runtime::spawn_blocking(move || imp::inspect(&path)).await.map_err(|_| err("internal"))?.map_err(Into::into)
 }
 
@@ -207,8 +207,8 @@ pub async fn modpack_fetch(s: State<'_, AppState>, project: String, version_id: 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Started {
-    task: u64,
-    folder: String,
+    pub task: u64,
+    pub folder: String,
 }
 
 fn now() -> u64 {
@@ -238,7 +238,24 @@ pub async fn import_start(
     }
     let path = PathBuf::from(path);
     let src = inspect_path(path.clone()).await?;
-    let loader = resolve(&s, &src).await?;
+    start(app, &s, New { path, src, name, optional, project_id, version_id, series: None }).await
+}
+
+/// Una instancia que se va a armar desde un archivo.
+pub struct New {
+    pub path: PathBuf,
+    pub src: Inspected,
+    pub name: String,
+    pub optional: Vec<String>,
+    pub project_id: Option<String>,
+    pub version_id: Option<String>,
+    /// La serie a la que queda unida.
+    pub series: Option<SeriesLink>,
+}
+
+pub async fn start(app: AppHandle, s: &AppState, new: New) -> R<Started> {
+    let New { path, src, name, optional, project_id, version_id, series } = new;
+    let loader = resolve(s, &src).await?;
     let l = s.layout();
     let staged = inst::stage(&l, &name)?;
     let folder = staged.folder.clone();
@@ -253,11 +270,11 @@ pub async fn import_start(
     let client = s.modrinth.client.clone();
     let downloaded = path.starts_with(imp::imports_dir(&l));
     let lt = l.clone();
-    let started = start_task(app, &s, "import", folder.clone(), move |_ctx, emit, cancel| async move {
+    let started = start_task(app, s, "import", folder.clone(), move |_ctx, emit, cancel| async move {
         let game = staged.game_dir(&lt);
         let opts = imp::Run { client: &client, optional: &optional, file_base: None };
         let result = match imp::run(&src, &game, opts, emit.clone() as Arc<dyn launcher_meta::Reporter>, &cancel).await {
-            Ok(()) => inst::commit(&lt, &staged, &mc, loader, options, Some(origin), now()).map(|_| ()).map_err(|e| match e {
+            Ok(()) => inst::commit(&lt, &staged, &mc, loader, options, Some(origin), now()).and_then(|i| crate::series::link(&lt, &i.folder, series)).map_err(|e| match e {
                 inst::Error::Io(io) => launcher_meta::Error::Io(io),
                 e => launcher_meta::Error::BadData(e.to_string()),
             }),

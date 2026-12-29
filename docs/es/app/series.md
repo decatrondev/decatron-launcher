@@ -33,9 +33,26 @@ En cada serie se entra con una sola cuenta de Minecraft por cuenta de Decatron.
 
 **Retirar solicitud** y **Salir de la serie** dejan tu lugar libre. Después puedes volver a pedir entrar.
 
-## Cómo jugar por ahora
-Con la dirección que ves al ser aceptado, entra desde **Multijugador** en Minecraft con la versión que indica la serie.
-El launcher todavía no prepara la instancia ni el modpack de la serie por ti. No compartas la dirección.
+## Jugar
+1. Cuando te acepten, abre la serie y pulsa **Preparar para jugar**. El launcher crea una instancia aparte, con el
+   modpack y la versión de la serie. Tus otras instancias no se tocan.
+2. Pulsa **Jugar**: se abre Minecraft y entra directo al servidor. Desde la instancia funciona igual.
+
+Hay que jugar con la misma cuenta de Minecraft con la que pediste entrar. No compartas la dirección del servidor.
+
+**Si la serie cambia** de versión o de modpack, hay que actualizar antes de jugar: el botón **Actualizar** aparece en la
+serie. Tus ajustes, shaders y paquetes de recursos se quedan. Si pasa a usar otro modpack, se crea una instancia nueva y
+la anterior queda como una instancia más.
+
+## La instancia de la serie
+- La versión, el loader y los mods los decide el streamer: el launcher no deja cambiarlos ahí.
+- Puedes agregar [paquetes de recursos y shaders](paquetes.md). Los shaders necesitan que el modpack traiga Iris u Oculus.
+- Si la quieres a tu manera, duplícala: la copia ya no es de la serie.
+- Si la serie termina o ya no estás dentro, la instancia se queda en tu equipo, pero no entra al servidor. Bórrala
+  cuando quieras.
+
+Si **Jugar** abre Minecraft sin entrar al servidor, el launcher te dice por qué: falta la dirección, la serie terminó,
+hay que entrar otra vez con Decatron o Decatron no respondió.
 
 ## Qué se envía
 - A Decatron: tu nombre e identificador de Minecraft, tu respuesta y si aceptaste las reglas.

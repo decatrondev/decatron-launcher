@@ -83,7 +83,7 @@ async fn loader_of(s: &AppState, p: &Prepared) -> Result<Option<launcher_core::l
 }
 
 /// No con el juego abierto ni con otra tarea sobre la instancia.
-fn idle(s: &AppState, id: &str) -> R<Instance> {
+pub fn idle(s: &AppState, id: &str) -> R<Instance> {
     if ["instance", "mod", "import"].iter().any(|k| s.busy(&format!("{k}:{id}"))) {
         return Err(err("busy"));
     }
@@ -122,16 +122,22 @@ pub async fn pack_update_preview(s: State<'_, AppState>, id: String, version_id:
 /// versión de Minecraft y el loader nuevos lo pide después la interfaz, como al importar.
 #[tauri::command]
 pub async fn pack_update_start(app: AppHandle, s: State<'_, AppState>, id: String, version_id: String, optional: Vec<String>, backup: Option<String>) -> R<u64> {
+    crate::instances::not_managed(&s, &id)?;
     if optional.len() > launcher_core::import::PACK_FILES_MAX {
         return Err(err("bad_data"));
     }
     if backup.as_deref().is_some_and(|b| launcher_core::instance::clean_name(b).is_none()) {
         return Err(err("bad_name"));
     }
-    let i = idle(&s, &id)?;
+    start(app, &s, id, version_id, optional, backup)
+}
+
+/// La tarea que actualiza (también la usa la instancia de una serie).
+pub fn start(app: AppHandle, s: &AppState, id: String, version_id: String, optional: Vec<String>, backup: Option<String>) -> R<u64> {
+    let i = idle(s, &id)?;
     let (m, l) = (s.modrinth.clone(), s.layout());
     // Con la clave de «importar»: mientras dura no se puede jugar, copiar, borrar ni cambiar los mods.
-    start_task(app.clone(), &s, "import", id, move |ctx, emit, cancel| async move {
+    start_task(app, s, "import", id, move |ctx, emit, cancel| async move {
         let p = prepare(&m, &l, &i, &version_id, &optional, &cancel).await?;
         let loader = match &p.plan().loader {
             None => None,

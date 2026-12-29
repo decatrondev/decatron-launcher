@@ -58,6 +58,7 @@ fn args(v: &VersionJson, p: &Platform) -> Vec<String> {
         launcher_name: "launcher",
         launcher_version: "0",
         resolution: None,
+        server: None,
         user_jvm: None,
     })
     .args

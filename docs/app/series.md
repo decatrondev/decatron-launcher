@@ -33,9 +33,26 @@ Each series allows one Minecraft account per Decatron account.
 
 **Withdraw request** and **Leave the series** free up your spot. You can ask to join again afterwards.
 
-## How to play for now
-With the address you see once accepted, join from **Multiplayer** in Minecraft using the version the series shows. The
-launcher doesn't set up the series' instance or modpack for you yet. Don't share the address.
+## Play
+1. Once accepted, open the series and press **Get ready to play**. The launcher creates a separate instance with the
+   series' modpack and version. Your other instances are not touched.
+2. Press **Play**: Minecraft opens and joins the server directly. It works the same from the instance.
+
+You have to play with the same Minecraft account you asked to join with. Don't share the server address.
+
+**If the series changes** its version or modpack, you have to update before playing: the **Update** button appears in the
+series. Your settings, shaders and resource packs stay. If it moves to a different modpack, a new instance is created and
+the previous one stays as a regular instance.
+
+## The series' instance
+- The streamer decides the version, loader and mods: the launcher doesn't let you change them there.
+- You can add [resource packs and shaders](packs.md). Shaders need the modpack to include Iris or Oculus.
+- If you want it your way, duplicate it: the copy no longer belongs to the series.
+- If the series ends or you're no longer in it, the instance stays on your computer, but it doesn't join the server.
+  Delete it whenever you want.
+
+If **Play** opens Minecraft without joining the server, the launcher tells you why: the address is missing, the series
+ended, you have to sign in with Decatron again or Decatron didn't respond.
 
 ## What is sent
 - To Decatron: your Minecraft name and ID, your answer and whether you accepted the rules.

@@ -41,6 +41,8 @@ pub struct InstanceView {
     game_dir_empty: bool,
     /// De qué modpack o programa se importó (L6).
     pack: Option<launcher_core::instance::PackOrigin>,
+    /// La serie para la que se preparó.
+    series: Option<launcher_core::instance::SeriesLink>,
 }
 
 #[derive(Serialize)]
@@ -85,6 +87,15 @@ fn to_view(s: &AppState, i: Instance) -> InstanceView {
         jvm_args: c.options.jvm_args,
         resolution: c.options.resolution,
         pack: c.pack,
+        series: c.series,
+    }
+}
+
+/// Una instancia de una serie está como la dejó el streamer: la versión, el loader y los mods no se tocan.
+pub(crate) fn not_managed(s: &AppState, id: &str) -> R<()> {
+    match inst::load(&s.layout(), id)?.config.series {
+        Some(_) => Err(err("series_managed")),
+        None => Ok(()),
     }
 }
 
@@ -131,6 +142,7 @@ pub fn instance_select(s: State<AppState>, id: Option<String>) -> R<()> {
 #[tauri::command]
 pub fn instance_set_loader(s: State<AppState>, id: String, loader: Option<LoaderRef>) -> R<InstanceView> {
     guard(&s, &id)?;
+    not_managed(&s, &id)?;
     let i = inst::set_loader(&s.layout(), &id, loader)?;
     Ok(to_view(&s, i))
 }

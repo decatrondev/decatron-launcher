@@ -10,7 +10,7 @@ accounts, and series that streamers create from Decatron.
 instances ([how they work](docs/app/instances.md)) and installs Minecraft versions and their Java from Mojang,
 checking every file's fingerprint ([how it works](docs/app/versions.md)), plus the Fabric, Quilt, Forge and
 NeoForge loaders ([loaders](docs/app/loaders.md)), mods from Modrinth ([mods](docs/app/mods.md)), resource packs and shaders ([details](docs/app/packs.md)), and imports Modrinth modpacks and MultiMC/Prism instances ([import](docs/app/import.md)). Modrinth modpacks can be updated keeping what is yours ([how](docs/app/update-modpacks.md)).
-It also launches the game ([playing](docs/app/playing.md)) with one or more Microsoft accounts ([accounts](docs/app/accounts.md)), and lets you ask to join streamers' series ([series](docs/app/series.md)).
+It also launches the game ([playing](docs/app/playing.md)) with one or more Microsoft accounts ([accounts](docs/app/accounts.md)), and lets you ask to join streamers' series and play on their server ([series](docs/app/series.md)).
 [Updates](docs/app/updates.md) the [Windows installer](docs/app/installing.md) and the Linux Flatpak are done. Download it from the [download page](https://launcher.decatron.net/descargar).
 
 [Español](README.es.md)

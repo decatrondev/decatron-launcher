@@ -8,6 +8,7 @@ import { useAccounts } from '../accounts'
 import { BookIcon, SeriesIcon } from '../shell/icons'
 import { LoginDecatron } from './accounts/Decatron'
 import { SeriesDetailView } from './series/Detail'
+import { onOpenSeries, takeWanted } from './series/open'
 import { SeriesImage, StatusBadges, useDate, useSeriesError } from './series/parts'
 
 type Tab = 'guide' | 'series'
@@ -18,10 +19,15 @@ let lastOpen: string | null = null
 /** Series de Decatron: verlas, abrir una con su código y pedir entrar. */
 export function Series({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useTranslation()
-  const [tab, setTabState] = useState<Tab>(lastTab)
-  const [open, setOpenState] = useState<string | null>(lastOpen)
+  const [wanted] = useState(takeWanted)
+  const [tab, setTabState] = useState<Tab>(wanted ? 'series' : lastTab)
+  const [open, setOpenState] = useState<string | null>(wanted ?? lastOpen)
   const setTab = (v: Tab) => { lastTab = v; setTabState(v) }
   const setOpen = (code: string | null) => { lastOpen = code; setOpenState(code) }
+  useEffect(() => {
+    onOpenSeries(code => { setTab('series'); setOpen(code) })
+    return () => onOpenSeries(null)
+  }, [])
   return (
     <div className="view">
       <h1>{t('series.title')}</h1>
@@ -51,6 +57,7 @@ function Guide({ onGo }: { onGo: () => void }) {
         <Button variant="soft" onClick={onGo}>{t('series.guide.go')}</Button>
       </Card>
       <Notice title={t('series.guide.waitTitle')}>{t('series.guide.waitBody')}</Notice>
+      <Notice title={t('series.guide.modsTitle')}>{t('series.guide.modsBody')}</Notice>
       <Notice title={t('series.guide.roleTitle')}>{t('series.guide.roleBody')}</Notice>
       <Notice title={t('series.guide.dataTitle')}>{t('series.guide.dataBody')}</Notice>
       <div className="setting-actions"><Button variant="ghost" onClick={() => openUrl(docs)}><BookIcon size={18} /> {t('series.guide.docs')}</Button></div>
