@@ -5,6 +5,7 @@
 //! para que no acaben en un registro por descuido.
 
 pub mod browser;
+pub mod decatron;
 mod error;
 pub mod store;
 pub mod vault;

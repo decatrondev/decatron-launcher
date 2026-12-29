@@ -5,6 +5,7 @@ import brand from '@brand'
 import { api, errorCode, openUrl, type Account } from '../api'
 import { Face, useAccounts } from '../accounts'
 import { BookIcon, CheckIcon, PlusIcon, UserIcon } from '../shell/icons'
+import { Decatron } from './accounts/Decatron'
 import { LoginModal } from './accounts/LoginModal'
 import { useAccountError } from './accounts/errors'
 
@@ -15,7 +16,7 @@ let lastTab: Tab = 'mine'
 /** Donde Microsoft deja retirar el permiso que se le dio a una app. */
 const CONSENT_URL = 'https://account.live.com/consent/Manage'
 
-/** Cuentas: Microsoft para jugar y, más adelante, Decatron para las series. */
+/** Cuentas: Microsoft para jugar y, si se quiere, la de Decatron. */
 export function Accounts() {
   const { t } = useTranslation()
   const [tab, setTabState] = useState<Tab>(lastTab)
@@ -46,6 +47,14 @@ function Guide({ onGo }: { onGo: () => void }) {
       <Card>
         <h2>{t('accounts.manyTitle')}</h2>
         <p className="muted small">{t('accounts.manyBody')}</p>
+      </Card>
+      <Card>
+        <h2>{t('decatron.guideTitle')}</h2>
+        <p className="muted small">{t('decatron.guideBody')}</p>
+        <ol className="guide-steps">
+          {(['g1', 'g2', 'g3'] as const).map(s => <li key={s}>{t(`decatron.${s}`)}</li>)}
+        </ol>
+        <p className="muted small">{t('decatron.guideRenew')}</p>
       </Card>
       <Notice title={t('accounts.safeTitle')}>{t('accounts.safeBody')}</Notice>
       <Notice title={t('accounts.gamePassTitle')}>{t('accounts.gamePassBody')}</Notice>
@@ -125,8 +134,7 @@ function Mine() {
       )}
       <p className="muted small">{t('accounts.privacy')}</p>
 
-      <h2>{t('accounts.decatron')}</h2>
-      <Notice title={t('accounts.decatronWaitTitle')}>{t('accounts.decatronWaitBody')}</Notice>
+      <Decatron />
 
       {adding && <LoginModal onClose={() => setAdding(false)} onDone={v => { setView(v); setAdding(false) }} />}
       {removing && (

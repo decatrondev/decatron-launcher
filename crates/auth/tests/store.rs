@@ -118,3 +118,18 @@ fn elegir_y_quitar() {
     a.remove("a");
     assert_eq!(a.active, None);
 }
+
+#[test]
+fn la_cuenta_de_decatron_se_guarda_cifrada_y_es_opcional() {
+    use launcher_auth::decatron::User;
+    use launcher_auth::store::{Accounts, DecatronAccount};
+    // Un archivo de antes de L10 no la trae.
+    let old: Accounts = serde_json::from_str(r#"{"active":null,"list":[]}"#).unwrap();
+    assert!(old.decatron.is_none());
+    let (dir, v) = (tempfile::tempdir().unwrap(), Fake::default());
+    let s = store(dir.path(), &v);
+    let user = User { id: "7".into(), login: "ana".into(), name: "Ana".into(), avatar: None };
+    s.save(&Accounts { decatron: Some(DecatronAccount { user, refresh_token: "secreto-d".into(), checked: 1, problem: None }), ..old }).unwrap();
+    assert!(!std::fs::read_to_string(&s.path).unwrap().contains("secreto"));
+    assert_eq!(s.open().ok().unwrap().accounts.decatron.unwrap().refresh_token, "secreto-d");
+}

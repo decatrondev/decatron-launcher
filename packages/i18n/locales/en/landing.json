@@ -111,5 +111,13 @@
     "whatsNew": "What's in it",
     "guide": "How to install and uninstall →",
     "href": "/download"
+  },
+  "decatronReturn": {
+    "title": "Sign in with Decatron",
+    "going": "Going back to the launcher…",
+    "wait": "One moment, we're finishing connecting your account.",
+    "slow": "If nothing happens, check that the launcher is still open and press the button. If you closed it, open it and sign in again from Accounts.",
+    "button": "Back to the launcher",
+    "direct": "This page is only used when you sign in with your Decatron account from the launcher. To start, open the launcher and go to Accounts."
   }
 }

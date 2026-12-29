@@ -1,5 +1,5 @@
 {
-  "updated": "Last updated: December 11, 2026",
+  "updated": "Last updated: December 28, 2026",
   "back": "Back to home",
   "privacy": {
     "title": "Privacy",
@@ -25,7 +25,7 @@
           "gamelog": "What the game writes while you play is saved in a log only on your computer, without your session's permission. It may contain your player name and paths on your computer. We don't receive it.",
           "crash": "If the launcher fails, it will be able to send us an error report so we can fix it. It will be optional, can be turned off in settings and will not include personal data.",
           "stats": "It does not collect usage statistics.",
-          "decatron": "If you link the launcher to your Decatron account to join series, what is needed to give you access will be shared. We will explain the details here before that feature exists.",
+          "decatron": "Connecting your Decatron account is optional. You sign in on decatron.net and, if you accept, the launcher receives your user number, username, display name and avatar, and stores them encrypted on your computer together with the session. On the way back, your browser goes through this website, which hands the launcher a single-use code. The session is renewed with Decatron at most once a day, when you open the launcher. When you sign out, it is deleted from your computer and Decatron is told so it stops being valid. The avatar is downloaded from Twitch, Kick or Discord, which see your IP address. Series don't exist yet: if they ever share anything else, we will explain it here first.",
           "downloads": "The game and Java are downloaded straight from Mojang's servers; as with any download, Mojang sees your IP address. Those downloads don't go through our servers.",
           "updates": "To know if there is a new version, the launcher asks our server when it opens and every 6 hours, and downloads it from there. The server sees your IP address, the version you have and your system, as with any visit to the website.",
           "discord": "If Discord is open, the launcher passes it what shows on your profile: that you're using it or playing, since when, and the instance's name, version and loader. It's a connection inside your computer and can be turned off in settings."

@@ -4,6 +4,7 @@
 // de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
 // ?demo=playing, jugando la elegida; ?demo=play-…, jugar falla con ese código.
 // ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused, system, available), actualizaciones del launcher.
+// ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
 import type { AccountsView, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
 
@@ -47,6 +48,7 @@ let accounts: AccountsView = {
     { id: 'a1', name: 'Jugadora_01', skin: null, active: true, problem: null },
     { id: 'a2', name: 'ElOtroJugador', skin: null, active: false, problem: 'sign_in_again' },
   ],
+  decatron: ['decatron', 'decatron-expired'].includes(demo() ?? '') ? { name: 'StreamerDeEjemplo', login: 'streamerdeejemplo', avatar: null, problem: demo() === 'decatron-expired' ? 'sign_in_again' : null } : null,
   storage: demo() === 'file' ? 'file' : 'vault',
   problem: demo() === 'vault' ? 'vault_locked' : null,
 }
@@ -268,6 +270,13 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       const list = accounts.accounts.filter(a => a.id !== args?.id)
       accounts = { ...accounts, accounts: list.map((a, i) => ({ ...a, active: list.some(x => x.active) ? a.active : i === 0 })) }
       return r(accounts)
+    }
+    case 'decatron_renew': return r(accounts)
+    case 'decatron_logout': accounts = { ...accounts, decatron: null }; return r(accounts)
+    case 'decatron_login': {
+      if (demo()?.startsWith('decatron-') && !['decatron-wait', 'decatron-expired'].includes(demo()!)) throw { code: demo()!.slice(9) }
+      window.dispatchEvent(new CustomEvent('mock-login', { detail: { step: 'browser', url: 'https://decatron.net/oauth/authorize' } }))
+      return new Promise<T>(() => {})
     }
     case 'account_login': {
       if (demo()?.startsWith('login-')) throw { code: demo()!.slice(6) }

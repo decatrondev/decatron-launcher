@@ -161,14 +161,11 @@
     "manyTitle": "Several accounts",
     "manyBody": "You can add as many as you want. You play with the one marked «In use»; to change it, press «Use» on another.",
     "safeTitle": "Your session stays on your computer",
-    "safeBody": "You only type your password on Microsoft's page. The launcher saves the session encrypted, with the key in your system's secure storage, and only uses it with Microsoft, Xbox and Mojang.",
+    "safeBody": "You only type your passwords on Microsoft's or Decatron's page. The launcher saves the session encrypted, with the key in your system's secure storage, and only uses it with Microsoft, Xbox and Mojang (the Decatron one, only with Decatron).",
     "gamePassTitle": "If you play with Game Pass",
     "gamePassBody": "The first time, open the official Minecraft launcher and choose a player name. After that you can add the account here.",
     "renewTitle": "The session renews itself",
     "renewBody": "If you don't open the launcher for a long time or change your password, Microsoft may ask you to sign in again. It's not an error.",
-    "decatron": "Decatron · for the bot's series",
-    "decatronWaitTitle": "Connecting to Decatron is still under construction",
-    "decatronWaitBody": "It will let you join your favorite streamers' series.",
     "privacy": "You always sign in on Microsoft's official page. We never see your password.",
     "docs": "Accounts documentation",
     "docsPlay": "Playing documentation"
@@ -878,5 +875,53 @@
     "systemHow": "Update it from your app store or in a terminal with",
     "systemStable": "This copy is a Flatpak: it updates with your system, from your app store. We'll let you know here when there's a new version.",
     "systemTest": "This copy is a Flatpak (testing version): it updates with your system, from your app store. We'll let you know here when there's a new version."
+  },
+  "decatron": {
+    "title": "Decatron · for the bot's series",
+    "emptyTitle": "Your Decatron account isn't connected",
+    "emptyBody": "It's optional: to play, the Microsoft one is enough.",
+    "purpose": "For now it only shows who you are. It will let you join series once they exist.",
+    "login": "Sign in with Decatron",
+    "connected": "Connected",
+    "logout": "Sign out",
+    "loginTitle": "Sign in with Decatron",
+    "loginBody": "decatron.net will open in your browser. Accept there and come back here.",
+    "loginWaiting": "decatron.net opened in your browser. Accept there and come back: this window closes on its own.",
+    "loginNeed": "You need a Decatron account. The launcher only asks to see your name and avatar.",
+    "checking": "Checking your Decatron account…",
+    "logoutTitle": "Sign out of your Decatron account?",
+    "logoutBody": "The launcher will forget the session on this computer and tell Decatron so it stops being valid. Your Microsoft accounts, instances and worlds are not touched.",
+    "guideTitle": "Your Decatron account (optional)",
+    "guideBody": "There is only one, separate from the Microsoft ones. For now it only shows your name and avatar; it will let you join series once they exist.",
+    "g1": "In «My accounts», scroll down to Decatron and press «Sign in with Decatron».",
+    "g2": "On the decatron.net page that opens, sign in if asked and accept the permission.",
+    "g3": "Come back to the launcher: your name shows as «Connected».",
+    "guideRenew": "The session renews itself when you open the launcher. If you go 30 days without opening it, you have to sign in again. It's not an error."
+  },
+  "decatronErrors": {
+    "network": {
+      "title": "No connection",
+      "body": "Couldn't reach Decatron. Check your internet and try again."
+    },
+    "service": {
+      "title": "Decatron isn't responding",
+      "body": "Decatron is having a problem right now. Try later. You can still play."
+    },
+    "too_many": {
+      "title": "Too many attempts",
+      "body": "Decatron asks to wait. Try again in a few minutes."
+    },
+    "bad_data": {
+      "title": "Unexpected answer",
+      "body": "Decatron answered something the launcher doesn't understand. Try later."
+    },
+    "declined": {
+      "title": "You didn't give permission",
+      "body": "To connect the account you need to accept on Decatron's page. You can try again."
+    },
+    "sign_in_again": {
+      "title": "You need to sign in again",
+      "body": "The Decatron session ended (it happens after 30 days without opening the launcher). It's not an error and you can still play."
+    }
   }
 }

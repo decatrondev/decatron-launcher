@@ -1,9 +1,11 @@
 //! Cuentas de Microsoft: entrar (navegador o código), elegir, quitar y renovar la sesión (L7).
+//! También la cuenta de Decatron: una sola, opcional, no hace falta para jugar (L10).
 //! La interfaz nunca recibe datos de la sesión: solo nombre, skin y estado.
 
 use crate::commands::{err, CmdError, R};
 use crate::state::AppState;
-use launcher_auth::store::{Accounts, KeyIn, Store};
+use launcher_auth::decatron::{Decatron, Tokens};
+use launcher_auth::store::{Accounts, DecatronAccount, KeyIn, Store};
 use launcher_auth::{browser, Auth, Error, MicrosoftTokens, Session};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -34,6 +36,9 @@ pub struct Book {
 
 pub struct AccountsState {
     pub auth: Auth,
+    decatron: Decatron,
+    /// Una renovación a la vez: el bot cambia la sesión en cada una y la anterior deja de servir.
+    decatron_turn: tokio::sync::Mutex<()>,
     store: Arc<Store>,
     book: tokio::sync::Mutex<Book>,
     /// Permisos de Minecraft ya obtenidos (id de cuenta → permiso y hasta cuándo). Solo en memoria.
@@ -43,8 +48,8 @@ pub struct AccountsState {
 }
 
 impl AccountsState {
-    pub fn new(auth: Auth, store: Store) -> Self {
-        AccountsState { auth, store: Arc::new(store), book: Default::default(), passes: Default::default(), login: Mutex::new(None) }
+    pub fn new(auth: Auth, decatron: Decatron, store: Store) -> Self {
+        AccountsState { auth, decatron, decatron_turn: Default::default(), store: Arc::new(store), book: Default::default(), passes: Default::default(), login: Mutex::new(None) }
     }
 
     /// Abre las cuentas la primera vez. Si el almacén está bloqueado, se vuelve a intentar en la próxima.
@@ -92,8 +97,75 @@ impl AccountsState {
                     problem: a.problem.clone(),
                 })
                 .collect(),
+            decatron: b.accounts.decatron.as_ref().map(|d| DecatronRow {
+                name: d.user.name.clone(),
+                login: d.user.login.clone(),
+                avatar: d.user.avatar.clone(),
+                problem: d.problem.clone(),
+            }),
             storage: b.key_in,
             problem,
+        }
+    }
+
+    /// Renueva la cuenta de Decatron y anota el resultado. Sin conexión no cambia nada.
+    async fn renew_decatron(&self) -> Result<(), Error> {
+        let _turn = self.decatron_turn.lock().await;
+        let old = {
+            let mut b = self.book.lock().await;
+            self.open(&mut b).await?;
+            match &b.accounts.decatron {
+                Some(d) => d.refresh_token.clone(),
+                None => return Ok(()),
+            }
+        };
+        let done = async {
+            let t = self.decatron.refresh(&old).await?;
+            // La anterior ya no sirve: se guarda la nueva antes de seguir.
+            self.change(|a| {
+                if let Some(d) = a.decatron.as_mut() {
+                    d.refresh_token = t.refresh_token.clone();
+                }
+                Ok(())
+            })
+            .await?;
+            self.decatron.user(&t.access_token).await
+        }
+        .await;
+        if done.as_ref().is_err_and(passing) {
+            return done.map(|_| ());
+        }
+        self.change(|a| {
+            if let Some(d) = a.decatron.as_mut() {
+                d.checked = now();
+                match &done {
+                    Ok(u) => {
+                        d.user = u.clone();
+                        d.problem = None;
+                    }
+                    Err(e) => d.problem = Some(e.code().into()),
+                }
+            }
+            Ok(())
+        })
+        .await?;
+        done.map(|_| ())
+    }
+
+    /// Olvida la cuenta de Decatron en este equipo y le avisa al bot. Sin conexión se olvida igual.
+    async fn leave_decatron(&self) -> Result<(), Error> {
+        let _turn = self.decatron_turn.lock().await;
+        let old = self.change(|a| Ok(a.decatron.take())).await?;
+        if let Some(d) = old {
+            self.revoke_decatron(&d.refresh_token).await;
+        }
+        Ok(())
+    }
+
+    async fn revoke_decatron(&self, refresh_token: &str) {
+        let sent = tokio::time::timeout(Duration::from_secs(8), self.decatron.revoke(refresh_token)).await;
+        if !matches!(sent, Ok(Ok(()))) {
+            eprintln!("cuentas: no se pudo avisar a Decatron de que la sesión terminó");
         }
     }
 
@@ -167,6 +239,24 @@ impl AccountsState {
         })
     }
 
+    /// Solo un inicio de sesión a la vez, sea de Microsoft o de Decatron.
+    fn begin_login(&self) -> R<CancellationToken> {
+        let mut l = self.login.lock().unwrap();
+        if l.is_some() {
+            return Err(err("login_busy"));
+        }
+        Ok(l.insert(CancellationToken::new()).clone())
+    }
+
+    async fn end_login(&self, app: &AppHandle, out: Result<(), Error>) -> R<AccountsView> {
+        *self.login.lock().unwrap() = None;
+        out?;
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.set_focus();
+        }
+        Ok(self.view().await)
+    }
+
     /// Anota por qué no se puede usar la cuenta y devuelve ese mismo error.
     async fn note_problem(&self, id: &str, e: Error) -> Result<(), Error> {
         if passing(&e) {
@@ -208,8 +298,17 @@ pub struct AccountRow {
 }
 
 #[derive(Serialize)]
+pub struct DecatronRow {
+    name: String,
+    login: String,
+    avatar: Option<String>,
+    problem: Option<String>,
+}
+
+#[derive(Serialize)]
 pub struct AccountsView {
     accounts: Vec<AccountRow>,
+    decatron: Option<DecatronRow>,
     /// «vault» o «file» (el equipo no tiene almacén seguro y la interfaz lo avisa).
     storage: Option<KeyIn>,
     /// `vault_locked` (no se pudieron abrir), `accounts_lost` (hay que volver a agregarlas) o `disk`.
@@ -225,14 +324,21 @@ pub async fn accounts_list(s: State<'_, AppState>) -> R<AccountsView> {
 #[tauri::command]
 pub async fn accounts_check(s: State<'_, AppState>) -> R<AccountsView> {
     let a = &s.accounts;
-    let due: Vec<String> = {
+    let (due, decatron): (Vec<String>, bool) = {
         let mut b = a.book.lock().await;
         if a.open(&mut b).await.is_err() {
-            vec![]
+            (vec![], false)
         } else {
-            b.accounts.list.iter().filter(|x| x.problem.is_none() && now().saturating_sub(x.checked) > CHECK_EVERY).map(|x| x.id.clone()).collect()
+            let old = |problem: &Option<String>, checked: u64| problem.is_none() && now().saturating_sub(checked) > CHECK_EVERY;
+            let due = b.accounts.list.iter().filter(|x| old(&x.problem, x.checked)).map(|x| x.id.clone()).collect();
+            (due, b.accounts.decatron.as_ref().is_some_and(|d| old(&d.problem, d.checked)))
         }
     };
+    if decatron {
+        if let Err(e) = a.renew_decatron().await {
+            eprintln!("cuentas: decatron: {e}");
+        }
+    }
     for id in due {
         if let Err(e) = a.renew(&id).await {
             eprintln!("cuentas: {e}");
@@ -285,6 +391,20 @@ pub struct PageTexts {
     body: String,
 }
 
+impl From<PageTexts> for browser::Page {
+    fn from(p: PageTexts) -> Self {
+        browser::Page { done_title: p.done_title, failed_title: p.failed_title, body: p.body }
+    }
+}
+
+/// Si el navegador no abre, la ventana ofrece abrirlo otra vez.
+fn open_browser(app: &AppHandle, url: &str) {
+    use tauri_plugin_opener::OpenerExt;
+    if app.opener().open_url(url, None::<&str>).is_err() {
+        eprintln!("cuentas: no se pudo abrir el navegador");
+    }
+}
+
 /// En qué va el inicio de sesión.
 #[derive(Clone, Serialize)]
 #[serde(tag = "step", rename_all = "lowercase", rename_all_fields = "camelCase")]
@@ -297,21 +417,9 @@ enum LoginStep {
 /// Entra con una cuenta y la deja como activa. Termina cuando la persona acaba, cancela o falla.
 #[tauri::command]
 pub async fn account_login(app: AppHandle, s: State<'_, AppState>, method: Method, page: PageTexts) -> R<AccountsView> {
-    let cancel = CancellationToken::new();
-    {
-        let mut l = s.accounts.login.lock().unwrap();
-        if l.is_some() {
-            return Err(err("login_busy"));
-        }
-        *l = Some(cancel.clone());
-    }
+    let cancel = s.accounts.begin_login()?;
     let out = login(&app, &s.accounts, method, page, &cancel).await;
-    *s.accounts.login.lock().unwrap() = None;
-    out?;
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.set_focus();
-    }
-    Ok(s.accounts.view().await)
+    s.accounts.end_login(&app, out).await
 }
 
 async fn login(app: &AppHandle, a: &AccountsState, method: Method, page: PageTexts, cancel: &CancellationToken) -> Result<(), Error> {
@@ -326,14 +434,10 @@ async fn login(app: &AppHandle, a: &AccountsState, method: Method, page: PageTex
     let work = async {
         let ms: MicrosoftTokens = match method {
             Method::Browser => {
-                let p = browser::Page { done_title: page.done_title, failed_title: page.failed_title, body: page.body };
+                let p = page.into();
                 let w = browser::Waiting::start(&a.auth, p).await?;
                 tell(LoginStep::Browser { url: w.url.clone() });
-                use tauri_plugin_opener::OpenerExt;
-                // Si el navegador no abre, la ventana ofrece abrirlo otra vez o usar un código.
-                if app.opener().open_url(&w.url, None::<&str>).is_err() {
-                    eprintln!("cuentas: no se pudo abrir el navegador");
-                }
+                open_browser(app, &w.url);
                 w.wait(&a.auth, cancel).await?
             }
             Method::Code => {
@@ -363,4 +467,58 @@ pub fn account_login_cancel(s: State<AppState>) {
     if let Some(c) = s.accounts.login.lock().unwrap().as_ref() {
         c.cancel();
     }
+}
+
+/// Entra con la cuenta de Decatron. Si ya había una, la nueva la reemplaza.
+#[tauri::command]
+pub async fn decatron_login(app: AppHandle, s: State<'_, AppState>, page: PageTexts) -> R<AccountsView> {
+    let cancel = s.accounts.begin_login()?;
+    let out = login_decatron(&app, &s.accounts, page, &cancel).await;
+    s.accounts.end_login(&app, out).await
+}
+
+async fn login_decatron(app: &AppHandle, a: &AccountsState, page: PageTexts, cancel: &CancellationToken) -> Result<(), Error> {
+    {
+        let mut b = a.book.lock().await;
+        a.open(&mut b).await?;
+    }
+    let w = a.decatron.start(page.into()).await?;
+    let _ = app.emit("login", LoginStep::Browser { url: w.url.clone() });
+    open_browser(app, &w.url);
+    let Tokens { access_token, refresh_token } = a.decatron.wait(w, cancel).await?;
+    let _ = app.emit("login", LoginStep::Checking);
+    let user = tokio::select! {
+        _ = cancel.cancelled() => Err(Error::Cancelled),
+        r = a.decatron.user(&access_token) => r,
+    };
+    let user = match user {
+        Ok(u) => u,
+        Err(e) => {
+            // La sesión ya existe en el bot, pero aquí no se va a guardar.
+            a.revoke_decatron(&refresh_token).await;
+            return Err(e);
+        }
+    };
+    let _turn = a.decatron_turn.lock().await;
+    let new = DecatronAccount { user, refresh_token, checked: now(), problem: None };
+    if let Some(old) = a.change(|x| Ok(x.decatron.replace(new))).await? {
+        a.revoke_decatron(&old.refresh_token).await;
+    }
+    Ok(())
+}
+
+/// Comprueba la cuenta de Decatron ahora (botón «Comprobar de nuevo»).
+#[tauri::command]
+pub async fn decatron_renew(s: State<'_, AppState>) -> R<AccountsView> {
+    match s.accounts.renew_decatron().await {
+        Err(e) if passing(&e) => return Err(e.into()),
+        _ => {}
+    }
+    Ok(s.accounts.view().await)
+}
+
+#[tauri::command]
+pub async fn decatron_logout(s: State<'_, AppState>) -> R<AccountsView> {
+    s.accounts.leave_decatron().await?;
+    Ok(s.accounts.view().await)
 }

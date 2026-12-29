@@ -26,7 +26,7 @@ It also launches the game ([playing](docs/app/playing.md)) with one or more Micr
 | `crates/meta` | Downloads from Mojang with fingerprint checks, retries and cancelling; install, repair and remove versions and Java |
 | `crates/loaders` | Loaders: version lists, Fabric and Quilt profiles, and the official Forge and NeoForge installers (run without a window) |
 | `crates/mods` | Mods from Modrinth: search, install with required dependencies, recognize files by fingerprint, update, turn on/off and remove |
-| `crates/auth` | Microsoft accounts: sign-in with the browser or a code, Xbox and Minecraft, purchase check, and the session encrypted on the computer |
+| `crates/auth` | Microsoft accounts: sign-in with the browser or a code, Xbox and Minecraft, purchase check, and the session encrypted on the computer; and the optional Decatron account |
 | `crates/release` | The launcher's version list: format, signature and verification |
 | `crates/updater` | Updater: checked download, replacement, and going back if the new version doesn't open |
 | `crates/import` | Import: Modrinth modpacks (`.mrpack`) and MultiMC/Prism instances, with checked paths, allowed servers and fingerprints |

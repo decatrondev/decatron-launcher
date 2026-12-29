@@ -149,7 +149,9 @@ export type TaskEvent = {
 
 // Cuentas (L7)
 export type Account = { id: string; name: string; skin: string | null; active: boolean; /** Por qué no se puede usar. */ problem: string | null }
-export type AccountsView = { accounts: Account[]; storage: 'vault' | 'file' | null; problem: 'vault_locked' | 'accounts_lost' | 'disk' | null }
+/** Cuenta de Decatron: una sola y opcional. */
+export type DecatronAccount = { name: string; login: string; avatar: string | null; problem: string | null }
+export type AccountsView = { accounts: Account[]; decatron: DecatronAccount | null; storage: 'vault' | 'file' | null; problem: 'vault_locked' | 'accounts_lost' | 'disk' | null }
 export type LoginMethod = 'browser' | 'code'
 export type LoginStep =
   | { step: 'browser'; url: string }
@@ -237,6 +239,9 @@ export const api = {
   removeAccount: (id: string) => call<AccountsView>('account_remove', { id }),
   /** Termina cuando la persona acaba de entrar (o cancela, o falla). */
   login: (method: LoginMethod, page: { doneTitle: string; failedTitle: string; body: string }) => call<AccountsView>('account_login', { method, page }),
+  loginDecatron: (page: { doneTitle: string; failedTitle: string; body: string }) => call<AccountsView>('decatron_login', { page }),
+  renewDecatron: () => call<AccountsView>('decatron_renew'),
+  logoutDecatron: () => call<AccountsView>('decatron_logout'),
   cancelLogin: () => call<void>('account_login_cancel'),
   update: () => call<UpdateView>('update_status'),
   checkUpdate: () => call<UpdateView>('update_check'),

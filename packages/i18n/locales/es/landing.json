@@ -111,5 +111,13 @@
     "whatsNew": "Qué trae",
     "guide": "Cómo instalar y desinstalar →",
     "href": "/descargar"
+  },
+  "decatronReturn": {
+    "title": "Entrar con Decatron",
+    "going": "Volviendo al launcher…",
+    "wait": "Un momento, terminamos de conectar tu cuenta.",
+    "slow": "Si no pasa nada, comprueba que el launcher siga abierto y pulsa el botón. Si lo cerraste, ábrelo y entra de nuevo desde Cuentas.",
+    "button": "Volver al launcher",
+    "direct": "Esta página solo se usa al entrar con tu cuenta de Decatron desde el launcher. Para empezar, abre el launcher y ve a Cuentas."
   }
 }

@@ -18,7 +18,7 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
     api.accounts()
       .then(v => { setView(v); return api.checkAccounts() })
       .then(setView)
-      .catch(() => { setView(v => v ?? { accounts: [], storage: null, problem: 'disk' }) })
+      .catch(() => { setView(v => v ?? { accounts: [], decatron: null, storage: null, problem: 'disk' }) })
   }, [])
   return <Ctx.Provider value={{ view, active: view?.accounts.find(a => a.active), setView }}>{children}</Ctx.Provider>
 }

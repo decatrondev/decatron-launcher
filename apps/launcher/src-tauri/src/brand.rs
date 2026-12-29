@@ -19,6 +19,9 @@ struct Brand {
     /// De dónde se bajan las versiones nuevas del launcher.
     #[serde(default)]
     downloads: String,
+    /// Sitio de Decatron (el bot), donde se entra con la cuenta de Decatron.
+    #[serde(default, rename = "orgUrl")]
+    org_url: String,
     /// Correo de contacto del proyecto (para el `User-Agent` que pide Modrinth).
     #[serde(default)]
     contact: String,
@@ -58,6 +61,10 @@ pub fn identifier() -> String {
 
 pub fn contact() -> String {
     brand().map(|b| b.contact).unwrap_or_default()
+}
+
+pub fn org_url() -> String {
+    brand().map(|b| b.org_url).unwrap_or_default()
 }
 
 pub fn discord_app_id() -> String {

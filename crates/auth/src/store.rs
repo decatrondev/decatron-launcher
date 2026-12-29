@@ -38,10 +38,25 @@ pub struct Account {
     pub problem: Option<String>,
 }
 
+/// La cuenta de Decatron (una sola, opcional): no hace falta para jugar.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct DecatronAccount {
+    pub user: crate::decatron::User,
+    pub refresh_token: String,
+    /// Última comprobación con Decatron (segundos desde 1970).
+    #[serde(default)]
+    pub checked: u64,
+    #[serde(default)]
+    pub problem: Option<String>,
+}
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Accounts {
     pub active: Option<String>,
     pub list: Vec<Account>,
+    /// No está en los archivos de versiones anteriores a L10.
+    #[serde(default)]
+    pub decatron: Option<DecatronAccount>,
 }
 
 impl Accounts {

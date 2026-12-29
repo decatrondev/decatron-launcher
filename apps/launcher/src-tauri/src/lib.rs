@@ -55,8 +55,10 @@ pub fn run() {
                 launcher_import::clean_imports(&l);
             }
             let version = app.package_info().version.to_string();
+            let agent = format!("{}/{version}", brand::slug());
             let accounts = accounts::AccountsState::new(
-                launcher_auth::Auth::new(&format!("{}/{version}", brand::slug()), Default::default()),
+                launcher_auth::Auth::new(&agent, Default::default()),
+                launcher_auth::decatron::Decatron::new(&agent, &brand::org_url(), &format!("{}/auth/decatron", brand::website())),
                 launcher_auth::store::Store {
                     path: paths.app_config_dir()?.join("accounts.json"),
                     vault: Box::new(launcher_auth::vault::System { service: app.config().identifier.clone() }),
@@ -144,6 +146,9 @@ pub fn run() {
             accounts::account_remove,
             accounts::account_login,
             accounts::account_login_cancel,
+            accounts::decatron_login,
+            accounts::decatron_renew,
+            accounts::decatron_logout,
             update::update_status,
             update::update_check,
             update::update_apply,

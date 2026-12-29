@@ -8,8 +8,8 @@
       "title": "Estado actual",
       "note": "El launcher está en pruebas y ya se puede descargar desde la página de descarga. Crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, abre el juego con tu cuenta de Microsoft y se actualiza solo.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo). Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
-        "next": "Después: CurseForge (cuando nos den acceso), actualizar modpacks, la cuenta de Decatron y cambiar la skin."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo) y, si quieres, tu cuenta de Decatron. Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
+        "next": "Después: CurseForge (cuando nos den acceso), actualizar modpacks y cambiar la skin."
       }
     },
     "instances": {
@@ -35,7 +35,8 @@
         "many": "Puedes agregar varias cuentas. Se juega con la que dice En uso; para cambiarla, pulsa Usar en otra.",
         "session": "Nunca vemos tu contraseña. La sesión se guarda cifrada en tu equipo y solo se usa con Microsoft, Xbox y Mojang.",
         "renew": "La sesión se renueva sola. Si pasas mucho tiempo sin abrir el launcher o cambias tu contraseña, Microsoft puede pedirte entrar de nuevo: no es un error.",
-        "gamepass": "Con Game Pass, la primera vez hay que abrir el launcher oficial de Minecraft y elegir un nombre de jugador."
+        "gamepass": "Con Game Pass, la primera vez hay que abrir el launcher oficial de Minecraft y elegir un nombre de jugador.",
+        "decatron": "La cuenta de Decatron es opcional y va aparte: en Mis cuentas, pulsa Entrar con Decatron y acepta en decatron.net. Por ahora solo muestra tu nombre y tu avatar; servirá para entrar a las series cuando existan. Salir borra la sesión de tu equipo."
       }
     },
     "play": {

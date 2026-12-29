@@ -8,6 +8,7 @@ import { Footer } from './sections/Footer'
 import { Legal, type LegalKind } from './sections/Legal'
 import { Docs } from './sections/Docs'
 import { Download } from './sections/Download'
+import { DecatronReturn } from './sections/DecatronReturn'
 
 // El panel /admin se carga aparte: la portada no descarga su código.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -21,6 +22,8 @@ const ROUTES: Record<string, LegalKind> = {
 }
 
 const DOCS = new Set(['/documentacion', '/docs'])
+/** A donde vuelve decatron.net al entrar desde la app (dirección registrada en el bot: no cambiarla sola). */
+const DECATRON_RETURN = '/auth/decatron'
 const DOWNLOAD = new Set(['/descargar', '/download'])
 
 export function App() {
@@ -33,7 +36,7 @@ export function App() {
     <div className="page">
       <Header />
       <main>
-        {DOCS.has(path) ? <Docs /> : DOWNLOAD.has(path) ? <Download /> : legal ? <Legal kind={legal} /> : (
+        {path === DECATRON_RETURN ? <DecatronReturn /> : DOCS.has(path) ? <Docs /> : DOWNLOAD.has(path) ? <Download /> : legal ? <Legal kind={legal} /> : (
           <>
             <Hero />
             <Features />

@@ -27,7 +27,7 @@ Las [actualizaciones](docs/es/app/actualizaciones.md) el [instalador de Windows]
 | `crates/meta` | Descargas desde Mojang con huella verificada, reintentos y cancelación; instalar, reparar y quitar versiones y Java |
 | `crates/loaders` | Loaders: listas de versiones, perfiles de Fabric y Quilt, y los instaladores oficiales de Forge y NeoForge (sin ventana) |
 | `crates/mods` | Mods de Modrinth: buscar, instalar con dependencias obligatorias, reconocer archivos por huella, actualizar, encender/apagar y quitar |
-| `crates/auth` | Cuentas de Microsoft: entrar con el navegador o un código, Xbox y Minecraft, comprobar la compra, y la sesión cifrada en el equipo |
+| `crates/auth` | Cuentas de Microsoft: entrar con el navegador o un código, Xbox y Minecraft, comprobar la compra, y la sesión cifrada en el equipo; y la cuenta de Decatron, opcional |
 | `crates/release` | Lista de versiones del launcher: formato, firma y verificación |
 | `crates/updater` | Actualizador: descarga verificada, reemplazo y vuelta atrás si la versión nueva no abre |
 | `crates/import` | Importar: modpacks de Modrinth (`.mrpack`) e instancias de MultiMC/Prism, con rutas, servidores y huellas revisados |

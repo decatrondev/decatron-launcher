@@ -25,14 +25,21 @@ pub struct Page {
     pub body: String,
 }
 
+/// Lo que escucha en este equipo el regreso del navegador (sirve para Microsoft y para Decatron).
+pub(crate) struct Local {
+    listeners: Vec<TcpListener>,
+    pub(crate) port: u16,
+    /// Lo que tiene que traer el regreso para saber que es el que se pidió.
+    pub(crate) state: String,
+    pub(crate) verifier: String,
+    page: Page,
+}
+
 pub struct Waiting {
     /// Dirección que hay que abrir en el navegador.
     pub url: String,
-    listeners: Vec<TcpListener>,
+    local: Local,
     redirect: String,
-    state: String,
-    verifier: String,
-    page: Page,
 }
 
 fn random() -> String {
@@ -41,8 +48,8 @@ fn random() -> String {
     URL_SAFE_NO_PAD.encode(b)
 }
 
-impl Waiting {
-    pub async fn start(auth: &Auth, page: Page) -> Result<Waiting, Error> {
+impl Local {
+    pub(crate) async fn open(page: Page) -> Result<Local, Error> {
         let main = TcpListener::bind(("127.0.0.1", 0)).await?;
         let port = main.local_addr()?.port();
         let mut listeners = vec![main];
@@ -50,50 +57,16 @@ impl Waiting {
         if let Ok(l) = TcpListener::bind(("::1", port)).await {
             listeners.push(l);
         }
-        let (state, verifier) = (random(), random());
-        let redirect = format!("http://localhost:{port}");
-        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(&verifier));
-        let mut url = Url::parse(&format!("{}/authorize", auth.at.microsoft)).map_err(|_| Error::BadData("microsoft"))?;
-        url.query_pairs_mut().extend_pairs([
-            ("client_id", CLIENT_ID),
-            ("response_type", "code"),
-            ("response_mode", "query"),
-            ("redirect_uri", &redirect),
-            ("scope", SCOPE),
-            ("state", &state),
-            ("code_challenge", &challenge),
-            ("code_challenge_method", "S256"),
-            // Siempre pregunta con qué cuenta: si no, entra sola la última que usó el navegador.
-            ("prompt", "select_account"),
-        ]);
-        Ok(Waiting { url: url.into(), listeners, redirect, state, verifier, page })
+        Ok(Local { listeners, port, state: random(), verifier: random(), page })
     }
 
-    pub async fn wait(self, auth: &Auth, cancel: &CancellationToken) -> Result<MicrosoftTokens, Error> {
-        let work = async {
-            let code = self.code().await?;
-            let form = [
-                ("grant_type", "authorization_code"),
-                ("client_id", CLIENT_ID),
-                ("code", &code),
-                ("redirect_uri", &self.redirect),
-                ("code_verifier", &self.verifier),
-            ];
-            let (status, v) = send(auth.client.post(format!("{}/token", auth.at.microsoft)).form(&form)).await?;
-            if !status.is_success() {
-                return Err(microsoft_error(status, &v));
-            }
-            parse(v, "microsoft")
-        };
-        tokio::select! {
-            _ = cancel.cancelled() => Err(Error::Cancelled),
-            r = tokio::time::timeout(LIMIT, work) => r.unwrap_or(Err(Error::CodeExpired)),
-        }
+    pub(crate) fn challenge(&self) -> String {
+        URL_SAFE_NO_PAD.encode(Sha256::digest(&self.verifier))
     }
 
     /// Espera el regreso del navegador. Cada conexión se atiende aparte: los navegadores abren algunas
     /// que no usan.
-    async fn code(&self) -> Result<String, Error> {
+    pub(crate) async fn code(&self) -> Result<String, Error> {
         let (tx, mut rx) = mpsc::channel(1);
         let state = Arc::new(self.state.clone());
         let pages = Arc::new((html(&self.page.done_title, &self.page.body), html(&self.page.failed_title, &self.page.body)));
@@ -112,6 +85,54 @@ impl Waiting {
                 let _ = tokio::time::timeout(Duration::from_secs(10), attend(conn, &state, &pages, tx)).await;
             });
         }
+    }
+}
+
+/// Espera a que termine `work`, a que la persona cancele o a que se acabe el tiempo.
+pub(crate) async fn within_limit<T>(cancel: &CancellationToken, work: impl std::future::Future<Output = Result<T, Error>>) -> Result<T, Error> {
+    tokio::select! {
+        _ = cancel.cancelled() => Err(Error::Cancelled),
+        r = tokio::time::timeout(LIMIT, work) => r.unwrap_or(Err(Error::CodeExpired)),
+    }
+}
+
+impl Waiting {
+    pub async fn start(auth: &Auth, page: Page) -> Result<Waiting, Error> {
+        let local = Local::open(page).await?;
+        let redirect = format!("http://localhost:{}", local.port);
+        let mut url = Url::parse(&format!("{}/authorize", auth.at.microsoft)).map_err(|_| Error::BadData("microsoft"))?;
+        url.query_pairs_mut().extend_pairs([
+            ("client_id", CLIENT_ID),
+            ("response_type", "code"),
+            ("response_mode", "query"),
+            ("redirect_uri", &redirect),
+            ("scope", SCOPE),
+            ("state", &local.state),
+            ("code_challenge", &local.challenge()),
+            ("code_challenge_method", "S256"),
+            // Siempre pregunta con qué cuenta: si no, entra sola la última que usó el navegador.
+            ("prompt", "select_account"),
+        ]);
+        Ok(Waiting { url: url.into(), local, redirect })
+    }
+
+    pub async fn wait(self, auth: &Auth, cancel: &CancellationToken) -> Result<MicrosoftTokens, Error> {
+        let work = async {
+            let code = self.local.code().await?;
+            let form = [
+                ("grant_type", "authorization_code"),
+                ("client_id", CLIENT_ID),
+                ("code", &code),
+                ("redirect_uri", &self.redirect),
+                ("code_verifier", &self.local.verifier),
+            ];
+            let (status, v) = send(auth.client.post(format!("{}/token", auth.at.microsoft)).form(&form)).await?;
+            if !status.is_success() {
+                return Err(microsoft_error(status, &v));
+            }
+            parse(v, "microsoft")
+        };
+        within_limit(cancel, work).await
     }
 }
 
@@ -158,7 +179,7 @@ fn read_return(path: &str, state: &str) -> Option<Result<String, Error>> {
     if let Some(e) = q.get("error") {
         return Some(Err(match e.as_ref() {
             "access_denied" => Error::Declined,
-            _ => Error::BadData("microsoft"),
+            _ => Error::BadData("browser"),
         }));
     }
     q.get("code").map(|c| Ok(c.to_string()))
