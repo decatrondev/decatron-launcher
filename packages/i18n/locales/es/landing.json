@@ -56,7 +56,7 @@
   "streamers": {
     "badge": "Próximamente",
     "title": "Para streamers de Twitch y Kick",
-    "lead": "Crea tu serie desde el panel de Decatron, publica el modpack y el servidor, y tu comunidad entra con un clic. Tú decides quién juega: seguidores, suscriptores o VIP.",
+    "lead": "Crea tu serie desde el panel de Decatron, publica el modpack y el servidor, y tu comunidad pide entrar desde el launcher. Tú eliges quién juega.",
     "link": "Conocer Decatron",
     "steps": {
       "link": "Vincula el launcher con tu cuenta de Decatron.",
