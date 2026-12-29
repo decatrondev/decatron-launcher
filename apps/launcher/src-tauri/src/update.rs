@@ -539,12 +539,15 @@ pub async fn update_apply(u: State<'_, Arc<UpdateService>>) -> R<UpdateView> {
     Ok(u.view())
 }
 
-/// Cambia de canal. Lo bajado del otro se descarta.
+/// Cambia de canal: lo bajado del otro se descarta y se busca al momento. Elegir el que ya está no hace nada.
 #[tauri::command]
 pub fn update_set_channel(u: State<Arc<UpdateService>>, s: State<AppState>, channel: String) -> R<UpdateView> {
     // En Flatpak el canal es la rama instalada: se cambia desde el sistema.
     if !CHANNELS.contains(&channel.as_str()) || u.flatpak.is_some() {
         return Err(err("internal"));
+    }
+    if channel == pick_channel(s.settings.lock().unwrap().update_channel.as_deref()) {
+        return Ok(u.view());
     }
     if matches!(u.view().stage, Stage::Checking | Stage::Downloading | Stage::Applying) {
         return Err(err("busy"));
@@ -558,8 +561,11 @@ pub fn update_set_channel(u: State<Arc<UpdateService>>, s: State<AppState>, chan
         i.offer = None;
         i.staged = None;
         i.error = None;
+        i.paused = None;
         i.checked_at = None;
     });
+    let me = u.inner().clone();
+    tauri::async_runtime::spawn(async move { me.check_now().await });
     Ok(u.view())
 }
 

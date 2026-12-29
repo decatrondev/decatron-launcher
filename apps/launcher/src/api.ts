@@ -98,6 +98,26 @@ export type PackVersionRow = {
   id: string; versionNumber: string; versionType: 'release' | 'beta' | 'alpha'; date: string; gameVersions: string[]; loaders: string[]
 }
 
+// Actualizar un modpack (L12)
+export type PackUpdates = { /** Modrinth ya no tiene la versión instalada. */ gone: boolean; versions: PackVersionRow[]; suggested: string | null }
+export type PackChange = { title: string | null; from: string | null; to: string | null }
+export type PackUpdatePreview = {
+  minecraft: string
+  loader: LoaderView | null; loaderError: string | null; loaderWanted: string | null
+  updated: PackChange[]; added: PackChange[]; removed: PackChange[]
+  /** Del pack, pero la persona los había quitado: no vuelven. */
+  leftOut: PackChange[]
+  optional: { path: string; size: number }[]
+  blocked: { path: string; reason: BlockReason }[]
+  settings: number
+  /** Archivos que cambió la persona (o el juego): se guardan aparte. */
+  saved: string[]
+  own: number
+  unfit: string[]
+  downloadSize: number
+  instanceSize: number
+}
+
 /** `name`: la versión que se muestra (en Forge, sin la de Minecraft). */
 export type LoaderView = LoaderRef & { name: string }
 export type LoaderVersion = { id: string; name: string; stable: boolean; recommended: boolean }
@@ -231,6 +251,10 @@ export const api = {
   searchPacks: (query: string, sort: ModSort, offset: number) => call<ModSearch>('modpacks_search', { query, sort, offset }),
   packVersions: (project: string) => call<PackVersionRow[]>('modpack_versions', { project }),
   fetchPack: (project: string, versionId: string | null) => call<ImportPreview>('modpack_fetch', { project, versionId }),
+  packUpdates: (id: string) => call<PackUpdates>('pack_updates', { id }),
+  previewPackUpdate: (id: string, versionId: string) => call<PackUpdatePreview>('pack_update_preview', { id, versionId }),
+  /** `backup`: nombre de la copia completa que se hace antes (`null`: sin copia). */
+  startPackUpdate: (id: string, versionId: string, optional: string[], backup: string | null) => call<number>('pack_update_start', { id, versionId, optional, backup }),
   selectInstance: (id: string | null) => call<void>('instance_select', { id }),
   renameInstance: (id: string, name: string) => call<Instance>('instance_rename', { id, name }),
   setInstanceOptions: (id: string, options: InstanceOptions) => call<Instance>('instance_set_options', { id, options }),

@@ -47,8 +47,8 @@ window size (from `instance.cfg`), and the whole game folder (`minecraft/` or `.
 resource packs and screenshots. Very old MultiMC instances (without `mmc-pack.json`) cannot be imported: open them once
 in MultiMC or Prism so they update them.
 
-The instance remembers which pack it came from (shown in its detail, “Imported from”). Updating a modpack to its new
-version will come later.
+The instance remembers which pack it came from (shown in its detail, “Imported from”). If it is from Modrinth, it can
+be [updated to its new version](update-modpacks.md).
 
 ## CurseForge
 CurseForge modpacks (zip with `manifest.json`) cannot be imported yet: that zip only lists each mod's numbers, and

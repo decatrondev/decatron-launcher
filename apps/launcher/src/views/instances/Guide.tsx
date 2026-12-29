@@ -35,6 +35,10 @@ export function Guide({ onGo }: { onGo: (tab: 'instances' | 'versions') => void 
         <p className="muted small">{t('guide.importBody')}</p>
       </Card>
       <Card>
+        <h2>{t('guide.packupTitle')}</h2>
+        <p className="muted small">{t('guide.packupBody')}</p>
+      </Card>
+      <Card>
         <h2>{t('guide.optionsTitle')}</h2>
         <p className="muted small">{t('guide.optionsBody')}</p>
       </Card>

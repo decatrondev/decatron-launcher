@@ -47,8 +47,8 @@ de Java y el tamaño de ventana (de `instance.cfg`), y toda la carpeta del juego
 mundos, mods, ajustes, paquetes de recursos y capturas. Las instancias muy viejas de MultiMC (sin `mmc-pack.json`)
 no se pueden importar: ábrelas una vez en MultiMC o Prism para que las actualicen.
 
-La instancia guarda de qué pack viene (se ve en su detalle, «Importada de»). Actualizar un modpack a su versión
-nueva llegará más adelante.
+La instancia guarda de qué pack viene (se ve en su detalle, «Importada de»). Si es de Modrinth, se puede
+[actualizar a su versión nueva](actualizar-modpacks.md).
 
 ## CurseForge
 Los modpacks de CurseForge (zip con `manifest.json`) todavía no se pueden importar: ese zip solo trae los números de

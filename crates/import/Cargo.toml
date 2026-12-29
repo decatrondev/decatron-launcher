@@ -12,15 +12,15 @@ launcher-core = { path = "../core" }
 launcher-meta = { path = "../meta" }
 launcher-loaders = { path = "../loaders" }
 launcher-mods = { path = "../mods" }
+launcher-instances = { path = "../instances" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 tokio-util = "0.7"
 reqwest = { version = "0.12", default-features = false }
+sha1 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
-launcher-instances = { path = "../instances" }
 axum = { workspace = true }
 tempfile = "3"
-sha1 = "0.10"

@@ -82,7 +82,7 @@ pub fn mod_install(app: AppHandle, s: State<AppState>, folder: String, items: Ve
     // Si algo de lo pedido necesita loader, se exige.
     let kind = items.iter().map(|w| w.kind).find(|k| *k != Content::ResourcePack).unwrap_or(Content::ResourcePack);
     let sp = ready(s.layout(), folder.clone(), kind)?;
-    if items.is_empty() || items.len() > 100 || s.busy(&format!("instance:{folder}")) {
+    if items.is_empty() || items.len() > 100 || s.busy(&format!("instance:{folder}")) || s.busy(&format!("import:{folder}")) {
         return Err(err("busy"));
     }
     s.games.free(&folder)?;
@@ -123,7 +123,7 @@ pub async fn packs_info(s: State<'_, AppState>, folder: String, kind: Content) -
 }
 
 fn idle(s: &AppState, folder: &str) -> R<()> {
-    if s.busy(&format!("mod:{folder}")) || s.busy(&format!("instance:{folder}")) {
+    if ["mod", "instance", "import"].iter().any(|k| s.busy(&format!("{k}:{folder}"))) {
         return Err(err("busy"));
     }
     s.games.free(folder)

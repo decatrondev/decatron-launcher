@@ -4,6 +4,7 @@
 // de importar (con &blocked, un archivo de un servidor no permitido). Cuentas: ?demo=noaccount, sin cuentas;
 // ?demo=playing, jugando la elegida; ?demo=play-…, jugar falla con ese código.
 // ?demo=update-… (ready, forced, downloading, applying, disabled, error, paused, system, available), actualizaciones del launcher.
+// ?demo=packup-… (none, gone, same, done, fail), actualizar un modpack.
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
 import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SettingsView, UpdateView, VersionList } from './api'
@@ -66,7 +67,7 @@ let instances: Instance[] = demo() === 'empty' ? [] : [
   make('creativo-con-amigos', 'Creativo con amigos', '1.20.1', {
     memory: { mode: 'fixed', mb: 6144 }, resolution: { width: 1600, height: 900 },
     loader: { kind: 'neoforge', version: '1.20.1-47.1.106', name: '47.1.106' }, profileId: 'neoforge-1.20.1-47.1.106',
-    pack: { source: 'modrinth', name: 'Aventura en grupo', version: '3.4.0' },
+    pack: { source: 'modrinth', name: 'Aventura en grupo', version: '3.4.0', projectId: 'aventura', versionId: 'p2' },
   }),
   make('clasico-con-mods', 'Clásico con mods', '1.12.2', {
     loader: { kind: 'forge', version: '1.12.2-14.23.5.2859', name: '14.23.5.2859' }, profileId: 'forge-1.12.2-14.23.5.2859', loaderInstalled: false, gameDirEmpty: true,
@@ -254,6 +255,33 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       { id: 'p2', versionNumber: '3.4.0', versionType: 'release', date: '2026-11-10T00:00:00Z', gameVersions: ['1.20.1'], loaders: ['fabric'] },
       { id: 'p1', versionNumber: '3.3.2', versionType: 'release', date: '2026-08-21T00:00:00Z', gameVersions: ['1.20.1'], loaders: ['fabric'] },
     ])
+    case 'pack_updates': return r({
+      gone: demo() === 'packup-gone', suggested: ['packup-none', 'packup-gone'].includes(demo() ?? '') ? null : 'p5',
+      versions: demo() === 'packup-gone' ? [] : [
+        { id: 'p6', versionNumber: '4.1.0-beta', versionType: 'beta', date: '2026-12-20T00:00:00Z', gameVersions: ['26.3'], loaders: ['neoforge'] },
+        ...(demo() === 'packup-none' ? [] : [
+          { id: 'p5', versionNumber: '4.0.0', versionType: 'release', date: '2026-12-12T00:00:00Z', gameVersions: [demo() === 'packup-same' ? '1.20.1' : '26.3'], loaders: ['neoforge'] },
+          { id: 'p4', versionNumber: '3.4.1', versionType: 'release', date: '2026-11-22T00:00:00Z', gameVersions: ['1.20.1'], loaders: ['neoforge'] },
+        ]),
+      ],
+    })
+    case 'pack_update_preview': {
+      const same = demo() === 'packup-same'
+      return r({
+        minecraft: same ? '1.20.1' : '26.3', loader: same ? { kind: 'neoforge', version: '1.20.1-47.1.106', name: '47.1.106' } : { kind: 'neoforge', version: '26.3.0.119', name: '26.3.0.119' },
+        loaderError: null, loaderWanted: '26.3.0.119',
+        updated: [['Rendimiento Plus', 'rendimiento-0.6.13.jar', 'rendimiento-0.7.0.jar'], ['Biblioteca común', 'biblioteca-0.112.0.jar', 'biblioteca-0.140.1.jar'], ['Minimapa simple', 'minimapa-3.2.jar', 'minimapa-4.0.jar'], [null, 'jefes-extra-1.1.jar', 'jefes-extra-1.2.jar']].map(([title, from, to]) => ({ title, from, to })),
+        added: [{ title: 'Muebles y decoración', from: null, to: 'muebles-2.0.jar' }], removed: [{ title: 'Herramientas antiguas', from: 'viejo-1.0.jar', to: null }],
+        leftOut: [{ title: 'Cielo nítido', from: null, to: 'cielo-1.4.jar' }], optional: same ? [] : [{ path: 'shaderpacks/sombras-suaves.zip', size: 4_100_000 }], blocked: [],
+        settings: 23, saved: ['config/minimapa.json', 'config/jefes-extra.toml'], own: 3, unfit: same ? [] : ['Inventario ordenado', 'mi-mod-casero.jar'], downloadSize: 164_000_000, instanceSize: 1_340_000_000,
+      })
+    }
+    case 'pack_update_start': {
+      if (demo() === 'packup-fail') throw { code: 'no_space' }
+      const done = demo() === 'packup-done'
+      window.dispatchEvent(new CustomEvent('mock-task', { detail: { id: 8, kind: 'import', target: args?.id, state: done ? 'done' : 'running', phase: 'files', doneFiles: 31, totalFiles: 84, doneBytes: 71_000_000, totalBytes: 164_000_000, error: null } }))
+      return r(8)
+    }
     case 'modpack_fetch': return r({ ...preview('mrpack'), projectId: String(args?.project), versionId: 'p2' })
     case 'import_inspect': return r(preview(String(args?.path).endsWith('.mrpack') ? 'mrpack' : 'mmc'))
     case 'import_start':

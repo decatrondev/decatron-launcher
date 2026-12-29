@@ -95,7 +95,7 @@ fn select(s: &AppState, id: Option<String>) -> R<()> {
 
 /// Mientras se copia una instancia no se puede borrar, renombrar ni copiar otra vez.
 fn guard(s: &AppState, id: &str) -> R<()> {
-    // También mientras se instalan mods en ella (L4).
+    // También mientras se instalan mods en ella (L4) o se actualiza su modpack (L12).
     if s.busy(&format!("instance:{id}")) || s.busy(&format!("mod:{id}")) || s.busy(&format!("import:{id}")) {
         return Err(err("busy"));
     }
@@ -157,6 +157,10 @@ pub async fn instance_set_options(s: State<'_, AppState>, id: String, options: I
 #[tauri::command]
 pub async fn instance_duplicate(s: State<'_, AppState>, id: String, name: String) -> R<InstanceView> {
     let key = format!("instance:{id}");
+    // Mientras se actualiza su modpack, los archivos están a medio cambiar.
+    if s.busy(&format!("import:{id}")) {
+        return Err(err("busy"));
+    }
     {
         let mut tasks = s.tasks.lock().unwrap();
         if tasks.values().any(|t| t.key == key) {

@@ -278,7 +278,9 @@
     "importBody": "With “Import” you bring in a Modrinth modpack (.mrpack) or a MultiMC or Prism instance (folder or .zip). You can also drop the file onto the window. You see what it brings before importing; if something fails or you cancel, nothing is left half done.",
     "docsImport": "Import",
     "docsAccounts": "Accounts documentation",
-    "docsPlay": "Playing documentation"
+    "docsPlay": "Playing documentation",
+    "packupTitle": "Update a modpack",
+    "packupBody": "If an instance comes from a Modrinth modpack, it tells you when there is a new version as you open it. You see what changes before accepting; your worlds, options and the mods you added stay. It never updates by itself, and if something fails it stays as it was."
   },
   "versions": {
     "search": "Search version",
@@ -362,7 +364,8 @@
     },
     "loader": "{{loader}} · Minecraft {{mc}}",
     "mods": "Install · {{name}}",
-    "import": "Import · {{name}}"
+    "import": "Import · {{name}}",
+    "packup": "Update · {{name}}"
   },
   "errors": {
     "network": "Can't reach Mojang's servers. Check your internet and try again.",
@@ -398,7 +401,9 @@
     "curseforge_needs_key": "It is a CurseForge modpack. It will come once CurseForge gives us access to its service: without it their mods cannot be downloaded.",
     "import_unknown": "It is not a modpack or instance that can be imported. Choose a .mrpack, a MultiMC or Prism .zip, or an instance folder.",
     "loader_version_missing": "The loader does not publish the version it asks for.",
-    "playing": "Close the game first: it's open."
+    "playing": "Close the game first: it's open.",
+    "pack_version_gone": "Modrinth no longer has one of the two versions of the modpack, so they can't be compared.",
+    "pack_not_updatable": "This instance doesn't come from a Modrinth modpack that can be updated."
   },
   "discord": {
     "inLauncher": "In the launcher",
@@ -1028,5 +1033,67 @@
         "installHint": "Installing picks the recommended version and turns it on instead of the one you had, which stays saved."
       }
     }
+  },
+  "packup": {
+    "unknown": "New versions of this modpack can't be looked up, because we don't know which one it is on Modrinth. This happens with files Modrinth doesn't recognize and with those imported before launcher version 0.2.3. It's not an error: the instance works the same.",
+    "goneTitle": "This modpack can't be updated",
+    "goneBody": "Modrinth no longer has the version this instance uses, so there is nothing to compare with. The instance works the same.",
+    "title": "There is a new version of the modpack: {{version}}",
+    "body": "Before anything changes you'll see what gets updated in “{{name}}” and what stays.",
+    "see": "View and update",
+    "upToDate": "The modpack is on its latest version.",
+    "seeTests": "View test versions",
+    "check": "Check again",
+    "checkFailed": "Couldn't check for a new version of the modpack.",
+    "modalTitle": "Update “{{name}}”",
+    "chooseBody": "You have version {{version}}. Choose which one to move to:",
+    "chooseHint": "Only versions newer than yours are shown. Those for an older Minecraft are not offered, because your worlds would not open properly.",
+    "look": "See what changes",
+    "back": "Back",
+    "comparing": "Downloading both versions and comparing with your instance…",
+    "confirm": "Update",
+    "failedTitle": "Couldn't update",
+    "sameMinecraft": "Stays on Minecraft {{mc}}.",
+    "newMinecraft": "Moves from Minecraft {{from}} to {{to}}.",
+    "newLoader": "The loader goes from {{from}} to {{to}}.",
+    "download": "{{size}} will be downloaded.",
+    "nothing": "No files change: only the version number.",
+    "staysTitle": "Your things stay",
+    "staysBody": "Your worlds, game options, server list and screenshots are not touched. What you disabled stays disabled.",
+    "unfitBody": "{{list}}. They stay in the instance, but we don't know if they work with the new version. If the game doesn't open, try disabling them or look for an update.",
+    "savedBody": "You or the game changed them, and the new modpack brings its own. Yours are kept in the instance's “launcher-backup” folder (“Open folder” button).",
+    "copy": "Make a full copy of the instance first ({{size}})",
+    "copyHint": "It's another instance, with its worlds, to go back to if you don't like something. You can delete it whenever you want.",
+    "copyHintMinecraft": "Recommended: the Minecraft version changes, and a world opened in a newer version doesn't go back properly. The copy is another instance and you can delete it whenever you want.",
+    "copySuffix": "(before updating)",
+    "running": "Updating “{{name}}”…",
+    "runningHint": "Progress also shows in Downloads. If it fails or you cancel, the instance stays as it was.",
+    "doneTitle": "“{{name}}” is up to date",
+    "doneBody": "It now has version {{version}}. If Minecraft or the loader still has to be installed, see the progress in Downloads.",
+    "doneCopy": "The copy is in your list as “{{name}}”.",
+    "settings_one": "{{count}} settings file changes.",
+    "settings_other": "{{count}} settings files change.",
+    "settings_many": "{{count}} settings files change.",
+    "updated_one": "{{count}} mod or pack changes",
+    "updated_other": "{{count}} mods or packs change",
+    "updated_many": "{{count}} mods or packs change",
+    "added_one": "{{count}} new",
+    "added_other": "{{count}} new",
+    "added_many": "{{count}} new",
+    "removed_one": "{{count}} leaves",
+    "removed_other": "{{count}} leave",
+    "removed_many": "{{count}} leave",
+    "leftOut_one": "{{count}} you removed doesn't come back",
+    "leftOut_other": "{{count}} you removed don't come back",
+    "leftOut_many": "{{count}} you removed don't come back",
+    "own_one": "What you added ({{count}}) stays too.",
+    "own_other": "What you added ({{count}}) stays too.",
+    "own_many": "What you added ({{count}}) stays too.",
+    "unfitTitle_one": "{{count}} mod of yours may not work",
+    "unfitTitle_other": "{{count}} mods of yours may not work",
+    "unfitTitle_many": "{{count}} mods of yours may not work",
+    "saved_one": "A copy of {{count}} changed file is kept",
+    "saved_other": "A copy of {{count}} changed files is kept",
+    "saved_many": "A copy of {{count}} changed files is kept"
   }
 }

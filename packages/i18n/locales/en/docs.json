@@ -8,8 +8,8 @@
       "title": "Current status",
       "note": "The launcher is in testing and can already be downloaded from the download page. It creates instances, installs Minecraft versions, Java and loaders, brings in mods and modpacks from Modrinth, launches the game with your Microsoft account and updates itself.",
       "items": {
-        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); resource packs and shaders (turn on, order, update and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore) and MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Playing: launch and stop the game, several instances at once and the game log.",
-        "next": "Next: CurseForge (once we get access), updating modpacks and changing your skin."
+        "done": "Done: instances (create, select, rename, duplicate, delete to the trash and per-instance settings); install, repair and remove versions; automatic Java; loaders (Fabric, Quilt, Forge and NeoForge); mods from Modrinth (search, install with dependencies, update, turn off and remove); resource packs and shaders (turn on, order, update and remove); Discord presence. Import Modrinth modpacks (.mrpack, also from Explore), update them keeping what is yours, and import MultiMC or Prism instances. Microsoft accounts (several, with the session encrypted on your computer) and, if you want, your Decatron account. Playing: launch and stop the game, several instances at once and the game log.",
+        "next": "Next: CurseForge (once we get access) and changing your skin."
       }
     },
     "instances": {
@@ -108,6 +108,19 @@
         "s3": "When it finishes, the instance appears in your list and Minecraft with its loader is installed. If it fails or you cancel, nothing is left half done.",
         "s4": "From MultiMC or Prism the game folder is copied (worlds, mods, settings) and the memory and Java arguments are brought over. Jar mods and another program's Java path are not, and you are told.",
         "s5": "CurseForge modpacks will come once CurseForge gives us access to its service: without it their mods cannot be downloaded."
+      }
+    },
+    "packup": {
+      "title": "Update a modpack",
+      "text": "If an instance comes from a Modrinth modpack, it tells you when there is a new version as you open it. It never updates by itself.",
+      "steps": {
+        "elegir": "Press View and update and choose the version. Only versions newer than yours are shown, and not those for an older Minecraft.",
+        "resumen": "Before accepting you see what changes, what comes in, what leaves and which of your mods may not work with the new version.",
+        "tuyo": "Your worlds, server list, game options and the mods you added stay. What you removed does not come back and what you disabled stays disabled.",
+        "ajustes": "Mod settings change only where the author changed them. If you had changed them too, a copy of yours is kept in the launcher-backup folder.",
+        "copia": "You can make a full copy of the instance first; it is ticked if the Minecraft version changes.",
+        "fallo": "Everything is downloaded and checked before anything changes. If it fails or you cancel, the instance stays as it was.",
+        "cuales": "It works for modpacks installed from Explore and for .mrpack files imported since version 0.2.3 that Modrinth recognizes."
       }
     },
     "versions": {

@@ -9,6 +9,9 @@ import { api, errorCode, openUrl, type LoaderKind, type LoaderRef, type LoaderVe
 export type LoaderChoice = 'vanilla' | LoaderKind
 export const LOADER_KINDS: LoaderKind[] = ['fabric', 'quilt', 'forge', 'neoforge']
 
+/** Como los escribe Modrinth. */
+export const LOADER_NAMES: Record<string, string> = { fabric: 'Fabric', quilt: 'Quilt', forge: 'Forge', neoforge: 'NeoForge' }
+
 /** Lo elegido en el selector. `version` es `null` mientras carga la lista o si el loader no tiene versiones. */
 export type LoaderSelection = { choice: LoaderChoice; version: string | null }
 

@@ -5,6 +5,8 @@
 //! Lo importado se arma en una carpeta temporal de `launcher-instances` (`stage`/`commit`): si algo falla
 //! o se cancela, no queda una instancia a medias. La instancia original de MultiMC/Prism nunca se toca.
 
+pub mod update;
+
 use launcher_core::import::{
     chosen_files, detect, loader_matches, mmc_game_dir, override_target, pack_file, parse_instance_cfg, pick_pack_version, plan_mmc, plan_mrpack,
     safe_rel_path, Kind, MmcPack, MmcPlan, MrpackIndex, PackPlan, INDEX_MAX_BYTES, PACK_HOSTS,
@@ -363,4 +365,12 @@ pub async fn fetch_pack(m: &Modrinth, l: &Layout, project: &str, version_id: Opt
     ensure_space(l.root(), f.size).await?;
     fetch_all(&m.client, vec![job], &Options::default(), cancel, &|_| {}).await?;
     Ok((path, v.clone()))
+}
+
+/// ¿Qué versión de qué modpack de Modrinth es este archivo? Por su huella, así que da igual su nombre.
+/// `None` si no está en Modrinth o no se pudo preguntar: es una ayuda, no hace falta para importar.
+pub async fn recognize(m: &Modrinth, path: &Path, cancel: &CancellationToken) -> Option<MrVersion> {
+    let sha1 = launcher_meta::download::file_sha1(path).await?;
+    let v = m.by_hashes(std::slice::from_ref(&sha1), cancel).await.ok()?.remove(&sha1)?;
+    pack_file(&v).is_some_and(|f| f.hashes.sha1.eq_ignore_ascii_case(&sha1)).then_some(v)
 }

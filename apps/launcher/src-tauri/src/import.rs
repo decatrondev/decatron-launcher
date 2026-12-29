@@ -28,18 +28,24 @@ pub struct LoaderPreview {
     name: String,
 }
 
+impl LoaderPreview {
+    pub fn new(l: LoaderRef, mc: &str) -> Self {
+        LoaderPreview { kind: l.kind, name: l.display_version(mc), version: l.version }
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OptionalFile {
-    path: String,
-    size: u64,
+    pub path: String,
+    pub size: u64,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BlockedFile {
-    path: String,
-    reason: Blocked,
+    pub path: String,
+    pub reason: Blocked,
 }
 
 /// Lo que se muestra antes de importar.
@@ -72,7 +78,7 @@ pub struct Preview {
     memory: Memory,
     jvm_args: String,
     resolution: Option<Resolution>,
-    /// Modpack de Explorar: sus ids de Modrinth.
+    /// Modpack de Explorar o reconocido por su huella: sus ids de Modrinth.
     project_id: Option<String>,
     version_id: Option<String>,
 }
@@ -116,7 +122,7 @@ async fn preview_of(s: &AppState, path: &Path, src: Inspected) -> Preview {
         pack_version: version,
         summary,
         loader_wanted: src.loader_raw().map(|(_, v)| v.clone()),
-        loader: loader.as_ref().ok().cloned().flatten().map(|l| LoaderPreview { kind: l.kind, name: l.display_version(&mc), version: l.version }),
+        loader: loader.as_ref().ok().cloned().flatten().map(|l| LoaderPreview::new(l, &mc)),
         loader_error: loader.as_ref().err().map(|e| e.code()),
         minecraft: mc,
         files: files.0,
@@ -142,7 +148,15 @@ async fn preview_of(s: &AppState, path: &Path, src: Inspected) -> Preview {
 pub async fn import_inspect(s: State<'_, AppState>, path: String) -> R<Preview> {
     let path = PathBuf::from(path);
     let src = inspect_path(path.clone()).await?;
-    Ok(preview_of(&s, &path, src).await)
+    let is_pack = matches!(src.source, Source::Mrpack { .. });
+    // Si Modrinth reconoce el archivo, la instancia se podrá actualizar (L12). Si no, se importa igual.
+    let cancel = CancellationToken::new();
+    let known = async { if is_pack { imp::recognize(&s.modrinth, &path, &cancel).await } else { None } };
+    let (mut p, known) = tokio::join!(preview_of(&s, &path, src), known);
+    if let Some(v) = known {
+        (p.project_id, p.version_id) = (Some(v.project_id), Some(v.id));
+    }
+    Ok(p)
 }
 
 /// Modpacks de Modrinth.
@@ -163,16 +177,19 @@ pub struct PackVersionRow {
     loaders: Vec<String>,
 }
 
+impl From<launcher_core::modrinth::MrVersion> for PackVersionRow {
+    fn from(v: launcher_core::modrinth::MrVersion) -> Self {
+        PackVersionRow { id: v.id, version_number: v.version_number, version_type: v.version_type, date: v.date_published, game_versions: v.game_versions, loaders: v.loaders }
+    }
+}
+
 /// Versiones de un modpack que traen su `.mrpack`, de la más nueva a la más vieja.
 #[tauri::command]
 pub async fn modpack_versions(s: State<'_, AppState>, project: String) -> R<Vec<PackVersionRow>> {
     let mut list = s.modrinth.all_versions(&project, &CancellationToken::new()).await?;
     list.retain(|v| launcher_core::import::pack_file(v).is_some());
     list.sort_by(|a, b| b.date_published.cmp(&a.date_published));
-    Ok(list
-        .into_iter()
-        .map(|v| PackVersionRow { id: v.id, version_number: v.version_number, version_type: v.version_type, date: v.date_published, game_versions: v.game_versions, loaders: v.loaders })
-        .collect())
+    Ok(list.into_iter().map(Into::into).collect())
 }
 
 /// Baja el `.mrpack` de esa versión (o de la mejor) y lo muestra como un archivo elegido a mano.

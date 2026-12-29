@@ -8,8 +8,8 @@
       "title": "Estado actual",
       "note": "El launcher está en pruebas y ya se puede descargar desde la página de descarga. Crea instancias, instala versiones de Minecraft, Java y loaders, trae mods y modpacks de Modrinth, abre el juego con tu cuenta de Microsoft y se actualiza solo.",
       "items": {
-        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); paquetes de recursos y shaders (activarlos, ordenarlos, actualizarlos y quitarlos); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar) e instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo) y, si quieres, tu cuenta de Decatron. Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
-        "next": "Después: CurseForge (cuando nos den acceso), actualizar modpacks y cambiar la skin."
+        "done": "Hecho: instancias (crear, elegir, renombrar, duplicar, borrar a la papelera y ajustes propios); instalar, reparar y quitar versiones; Java automático; loaders (Fabric, Quilt, Forge y NeoForge); mods de Modrinth (buscar, instalar con dependencias, actualizar, apagar y quitar); paquetes de recursos y shaders (activarlos, ordenarlos, actualizarlos y quitarlos); presencia en Discord. Importar modpacks de Modrinth (.mrpack, también desde Explorar), actualizarlos sin perder lo tuyo, e importar instancias de MultiMC o Prism. Cuentas de Microsoft (varias, con la sesión cifrada en tu equipo) y, si quieres, tu cuenta de Decatron. Jugar: abrir y detener el juego, varias instancias a la vez y registro del juego.",
+        "next": "Después: CurseForge (cuando nos den acceso) y cambiar la skin."
       }
     },
     "instances": {
@@ -108,6 +108,19 @@
         "s3": "Al terminar, la instancia aparece en tu lista y se instala Minecraft con su loader. Si falla o cancelas, no queda nada a medias.",
         "s4": "De MultiMC o Prism se copia la carpeta del juego (mundos, mods, ajustes) y se traen la memoria y los argumentos de Java. Los jar mods y la ruta de Java de otro programa no se traen, y se avisa.",
         "s5": "Los modpacks de CurseForge llegarán cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods."
+      }
+    },
+    "packup": {
+      "title": "Actualizar un modpack",
+      "text": "Si una instancia viene de un modpack de Modrinth, al abrirla te avisa cuando hay una versión nueva. Nunca se actualiza sola.",
+      "steps": {
+        "elegir": "Pulsa Ver y actualizar y elige la versión. Solo salen las más nuevas que la tuya, y no las de un Minecraft anterior.",
+        "resumen": "Antes de aceptar ves qué cambia, qué entra, qué sale y qué mods tuyos quizás no sirvan con la versión nueva.",
+        "tuyo": "Tus mundos, tu lista de servidores, tus opciones del juego y los mods que agregaste se quedan. Lo que quitaste no vuelve y lo que desactivaste sigue desactivado.",
+        "ajustes": "Los ajustes de los mods cambian solo donde los cambió el autor. Si los habías cambiado tú también, se guarda una copia de los tuyos en la carpeta launcher-backup.",
+        "copia": "Puedes hacer antes una copia completa de la instancia; sale marcada si cambia la versión de Minecraft.",
+        "fallo": "Todo se baja y se comprueba antes de cambiar nada. Si falla o cancelas, la instancia queda como estaba.",
+        "cuales": "Sirve para los modpacks instalados desde Explorar y para los .mrpack importados desde la versión 0.2.3 que Modrinth reconozca."
       }
     },
     "versions": {

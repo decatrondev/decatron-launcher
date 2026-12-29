@@ -21,6 +21,8 @@ En **Ajustes → Actualizaciones**:
 - **Estable**: solo versiones terminadas.
 - **Pruebas**: versiones nuevas antes que nadie; pueden tener errores.
 
+Al cambiar de canal se busca al momento. Pulsar el que ya tienes no hace nada.
+
 Si una versión vieja deja de servir, la actualización es obligatoria y el aviso no ofrece **Después**.
 
 ## Seguridad

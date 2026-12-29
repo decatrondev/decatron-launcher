@@ -6,7 +6,7 @@ import type { View } from '../App'
 import { api, errorCode, openUrl, type ContentKind, type Instance, type ModHit, type ModSearch, type ModSort, type ModVersionRow, type PackVersionRow, type PacksInfo } from '../api'
 import { useStore } from '../store'
 import { useTasks } from '../tasks'
-import { loaderText } from '../loaders'
+import { LOADER_NAMES, loaderText } from '../loaders'
 import { ModIcon, modrinthPage, ShaderModNotice, shortCount, useKindText, useModInstall } from '../mods'
 import { BookIcon, CheckIcon, SearchIcon } from '../shell/icons'
 
@@ -421,7 +421,6 @@ function PackMeta({ hit: h }: { hit: ModHit }) {
   return <small className="muted">{t('explore.byAuthor', { author: h.author })} · {t('explore.downloads', { count: h.downloads, short: shortCount(h.downloads, i18n.language) })}</small>
 }
 
-const LOADER_NAMES: Record<string, string> = { fabric: 'Fabric', quilt: 'Quilt', forge: 'Forge', neoforge: 'NeoForge' }
 
 /** Ficha del modpack: resumen, sus versiones (cada una con su Minecraft y loader) y «Ver en Modrinth». */
 function PackDetail({ hit: h, fetching, error, onClose, onInstall }: {

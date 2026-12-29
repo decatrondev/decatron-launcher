@@ -72,3 +72,52 @@ async fn forge_versions_from_packs_are_found_for_real() {
         assert_eq!(got.version, want);
     }
 }
+
+/// Actualiza un modpack real: instala una versión vieja, la usa un poco y pasa a la que se propone.
+#[tokio::test]
+#[ignore]
+async fn updates_a_real_modpack() {
+    use launcher_core::packup::{newer, suggested};
+    use launcher_import::update::{apply, prepare, Apply};
+    let dir = std::env::var("LAUNCHER_REAL_DIR").expect("LAUNCHER_REAL_DIR");
+    let l = Layout::new(&dir);
+    let m = Modrinth::new(&user_agent("https://github.com/decatrondev/decatron-launcher", "0.0.0-prueba", "support@decatron.net"), API);
+    let c = CancellationToken::new();
+    let project = std::env::var("LAUNCHER_REAL_PACK").unwrap_or_else(|_| "fabulously-optimized".into());
+    let all = m.all_versions(&project, &c).await.unwrap();
+    let mut stable: Vec<_> = all.iter().filter(|v| v.version_type == "release").collect();
+    stable.sort_by(|a, b| b.date_published.cmp(&a.date_published));
+    let from = stable[stable.len().min(6) - 1];
+    let (path, v) = fetch_pack(&m, &l, &project, Some(&from.id), &c).await.unwrap();
+    let known = launcher_import::recognize(&m, &path, &c).await.expect("reconocido por su huella");
+    assert_eq!(known.id, v.id);
+    let src = inspect(&path).unwrap();
+    let Source::Mrpack { plan, .. } = &src.source else { panic!("no es mrpack") };
+    let staged = inst::stage(&l, "Real").unwrap();
+    run(&src, &staged.game_dir(&l), Run { client: &m.client, optional: &[], file_base: None }, Arc::new(Silent), &c).await.unwrap();
+    let origin = launcher_core::instance::PackOrigin { source: "modrinth".into(), name: plan.name.clone(), version: Some(plan.version_id.clone()), project_id: Some(v.project_id.clone()), version_id: Some(v.id.clone()) };
+    let loader = plan.loader.as_ref().map(|(kind, version)| launcher_core::loader::LoaderRef { kind: *kind, version: version.clone() });
+    let i = inst::commit(&l, &staged, &plan.minecraft, loader.clone(), Default::default(), Some(origin), 1).unwrap();
+    let mods = l.instance_game_dir(&i.folder).join("mods");
+    let mut jars: Vec<_> = std::fs::read_dir(&mods).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "jar")).collect();
+    jars.sort();
+    std::fs::remove_file(&jars[0]).unwrap();
+    std::fs::rename(&jars[1], format!("{}.disabled", jars[1].display())).unwrap();
+    println!("{} {} (Minecraft {}), {} mods; quitado {:?}, apagado {:?}", plan.name, plan.version_id, plan.minecraft, jars.len(), jars[0].file_name(), jars[1].file_name());
+
+    let list = newer(&all, &v.id, &plan.minecraft).unwrap();
+    let to = suggested(&list, &v.version_type).expect("hay una más nueva");
+    let p = prepare(&m, &l, &i, &to.id, &[], &c).await.unwrap();
+    let ch = &p.changes;
+    println!("→ {} (Minecraft {}): cambian {}, entran {}, salen {}, no vuelven {:?}, ajustes {}, guardados {:?}, propios {:?}, bloqueados {:?}, {} bytes",
+        to.version_number, p.plan().minecraft, ch.updated.len(), ch.added.len(), ch.removed.len(), ch.left_out, ch.settings, ch.save, ch.own, p.plan().blocked, p.download_bytes());
+    println!("salen: {:?}", ch.removed.iter().map(|x| p.title(x)).collect::<Vec<_>>());
+    println!("entran: {:?}", ch.added.iter().map(|x| p.title(x)).collect::<Vec<_>>());
+    apply(&m, &l, &p, Apply { loader, backup: None, now: 2 }, Arc::new(Silent), &c).await.unwrap();
+    let i = inst::load(&l, &i.folder).unwrap();
+    assert_eq!(i.config.pack.as_ref().unwrap().version_id.as_deref(), Some(to.id.as_str()));
+    // Pasar otra vez a la misma no cambia nada: lo del disco es lo que trae el pack.
+    let again = prepare(&m, &l, &i, &to.id, &[], &c).await.unwrap().changes;
+    assert!(again.put.is_empty() && again.take.is_empty(), "{:?}", again.put);
+    println!("después: {} mods", std::fs::read_dir(mods).unwrap().count());
+}

@@ -210,6 +210,20 @@ pub fn set_loader(l: &Layout, folder: &str, loader: Option<LoaderRef>) -> Result
     Ok(i)
 }
 
+/// Después de actualizar un modpack: su versión de Minecraft, su loader y de qué versión del pack viene.
+pub fn set_pack(l: &Layout, folder: &str, version: &str, loader: Option<LoaderRef>, pack: PackOrigin) -> Result<Instance, Error> {
+    if !valid_id(version) {
+        return Err(Error::BadVersion);
+    }
+    check_loader(version, loader.as_ref())?;
+    let mut i = load(l, folder)?;
+    i.config.version = version.to_string();
+    i.config.loader = loader;
+    i.config.pack = Some(pack);
+    save(l, folder, &i.config)?;
+    Ok(i)
+}
+
 /// ¿La carpeta del juego está vacía? (Queda así hasta jugar por primera vez.)
 pub fn game_dir_empty(l: &Layout, folder: &str) -> bool {
     std::fs::read_dir(l.instance_game_dir(folder)).map(|mut d| d.next().is_none()).unwrap_or(true)

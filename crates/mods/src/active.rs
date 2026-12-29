@@ -22,6 +22,12 @@ fn shader_config(t: Target<'_>) -> Option<PathBuf> {
     Some(t.layout.instance_game_dir(t.folder).join("config").join(m.config))
 }
 
+/// Los archivos (dentro de la carpeta del juego) donde dice qué está activo.
+pub fn files(t: Target<'_>) -> Vec<String> {
+    let shader = packs::shader_mod(t.loader, t.mc).map(|m| format!("config/{}", m.config));
+    std::iter::once("options.txt".to_string()).chain(shader).collect()
+}
+
 /// ¿Se puede activar desde el launcher? No en Minecraft anterior a 1.7 ni, en los shaders, sin loader.
 pub fn possible(t: Target<'_>) -> bool {
     match t.kind {

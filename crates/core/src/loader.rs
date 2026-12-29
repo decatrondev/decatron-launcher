@@ -90,7 +90,7 @@ pub fn forge_display(full: &str, mc: &str) -> String {
 
 /// Partes numéricas de una versión de Minecraft oficial: «1.21.4» → [1, 21, 4], «26.3» → [26, 3].
 /// `None` para previas, antiguas o nombres raros («24w14a», «1.21-pre1», «b1.7.3»).
-fn release_parts(mc: &str) -> Option<Vec<u32>> {
+pub(crate) fn release_parts(mc: &str) -> Option<Vec<u32>> {
     let parts: Option<Vec<u32>> = mc.split('.').map(|p| p.parse().ok()).collect();
     parts.filter(|p| (2..=3).contains(&p.len()))
 }

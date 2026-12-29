@@ -278,7 +278,9 @@
     "importBody": "Con «Importar» traes un modpack de Modrinth (.mrpack) o una instancia de MultiMC o Prism (carpeta o .zip). También puedes soltar el archivo sobre la ventana. Antes de importar ves qué trae; si algo falla o cancelas, no queda nada a medias.",
     "docsImport": "Importar",
     "docsAccounts": "Documentación de cuentas",
-    "docsPlay": "Documentación de jugar"
+    "docsPlay": "Documentación de jugar",
+    "packupTitle": "Actualizar un modpack",
+    "packupBody": "Si una instancia viene de un modpack de Modrinth, al abrirla te avisa cuando hay una versión nueva. Ves qué cambia antes de aceptar; tus mundos, tus opciones y los mods que agregaste se quedan. Nunca se actualiza sola, y si algo falla queda como estaba."
   },
   "versions": {
     "search": "Buscar versión",
@@ -362,7 +364,8 @@
     },
     "loader": "{{loader}} · Minecraft {{mc}}",
     "mods": "Instalar · {{name}}",
-    "import": "Importar · {{name}}"
+    "import": "Importar · {{name}}",
+    "packup": "Actualizar · {{name}}"
   },
   "errors": {
     "network": "No hay conexión con los servidores de Mojang. Revisa tu internet e inténtalo de nuevo.",
@@ -398,7 +401,9 @@
     "curseforge_needs_key": "Es un modpack de CurseForge. Llegará cuando CurseForge nos dé acceso a su servicio: sin él no se pueden bajar sus mods.",
     "import_unknown": "No es un modpack ni una instancia que se pueda importar. Elige un .mrpack, un .zip de MultiMC o Prism, o la carpeta de una instancia.",
     "loader_version_missing": "El loader no publica la versión que pide.",
-    "playing": "Primero cierra el juego: está abierto."
+    "playing": "Primero cierra el juego: está abierto.",
+    "pack_version_gone": "Modrinth ya no tiene una de las dos versiones del modpack, así que no se pueden comparar.",
+    "pack_not_updatable": "Esta instancia no viene de un modpack de Modrinth que se pueda actualizar."
   },
   "discord": {
     "inLauncher": "En el launcher",
@@ -1028,5 +1033,67 @@
         "installHint": "Al instalar se elige la versión recomendada y queda activo en lugar del que tenías, que sigue guardado."
       }
     }
+  },
+  "packup": {
+    "unknown": "Las versiones nuevas de este modpack no se pueden buscar, porque no se sabe cuál es en Modrinth. Pasa con los archivos que Modrinth no reconoce y con los importados antes de la versión 0.2.3 del launcher. No es un error: la instancia funciona igual.",
+    "goneTitle": "No se puede actualizar este modpack",
+    "goneBody": "Modrinth ya no tiene la versión que usa esta instancia, así que no hay con qué comparar. La instancia funciona igual.",
+    "title": "Hay una versión nueva del modpack: {{version}}",
+    "body": "Antes de cambiar nada verás qué se actualiza en «{{name}}» y qué se queda.",
+    "see": "Ver y actualizar",
+    "upToDate": "El modpack está en su última versión.",
+    "seeTests": "Ver versiones de prueba",
+    "check": "Buscar de nuevo",
+    "checkFailed": "No se pudo buscar si hay una versión nueva del modpack.",
+    "modalTitle": "Actualizar «{{name}}»",
+    "chooseBody": "Tienes la versión {{version}}. Elige a cuál pasar:",
+    "chooseHint": "Solo salen las más nuevas que la tuya. No se ofrecen las de un Minecraft anterior, porque tus mundos no abrirían bien.",
+    "look": "Ver qué cambia",
+    "back": "Volver",
+    "comparing": "Bajando las dos versiones y comparando con tu instancia…",
+    "confirm": "Actualizar",
+    "failedTitle": "No se pudo actualizar",
+    "sameMinecraft": "Sigue en Minecraft {{mc}}.",
+    "newMinecraft": "Pasa de Minecraft {{from}} a {{to}}.",
+    "newLoader": "El loader pasa de {{from}} a {{to}}.",
+    "download": "Se bajan {{size}}.",
+    "nothing": "No cambia ningún archivo: solo el número de versión.",
+    "staysTitle": "Lo tuyo se queda",
+    "staysBody": "No se tocan tus mundos, tus opciones del juego, tu lista de servidores ni tus capturas de pantalla. Lo que desactivaste sigue desactivado.",
+    "unfitBody": "{{list}}. Se quedan en la instancia, pero no sabemos si funcionan con la versión nueva. Si el juego no abre, prueba a desactivarlos o búscales actualización.",
+    "savedBody": "Los cambiaste tú o el juego, y el modpack nuevo trae los suyos. Los tuyos se guardan en la carpeta «launcher-backup» de la instancia (botón «Abrir carpeta»).",
+    "copy": "Hacer antes una copia completa de la instancia ({{size}})",
+    "copyHint": "Es otra instancia, con sus mundos, para volver si algo no te gusta. La puedes borrar cuando quieras.",
+    "copyHintMinecraft": "Recomendado: cambia la versión de Minecraft, y un mundo abierto en una versión nueva no vuelve bien a la anterior. La copia es otra instancia y la puedes borrar cuando quieras.",
+    "copySuffix": "(antes de actualizar)",
+    "running": "Actualizando «{{name}}»…",
+    "runningHint": "El avance también se ve en Descargas. Si falla o cancelas, la instancia queda como estaba.",
+    "doneTitle": "«{{name}}» está actualizada",
+    "doneBody": "Ya tiene la versión {{version}}. Si falta instalar Minecraft o el loader, mira el avance en Descargas.",
+    "doneCopy": "La copia quedó en tu lista como «{{name}}».",
+    "settings_one": "Cambia {{count}} archivo de ajustes.",
+    "settings_other": "Cambian {{count}} archivos de ajustes.",
+    "settings_many": "Cambian {{count}} archivos de ajustes.",
+    "updated_one": "Cambia {{count}} mod o paquete",
+    "updated_other": "Cambian {{count}} mods o paquetes",
+    "updated_many": "Cambian {{count}} mods o paquetes",
+    "added_one": "Entra {{count}} nuevo",
+    "added_other": "Entran {{count}} nuevos",
+    "added_many": "Entran {{count}} nuevos",
+    "removed_one": "Sale {{count}}",
+    "removed_other": "Salen {{count}}",
+    "removed_many": "Salen {{count}}",
+    "leftOut_one": "{{count}} que quitaste no vuelve",
+    "leftOut_other": "{{count}} que quitaste no vuelven",
+    "leftOut_many": "{{count}} que quitaste no vuelven",
+    "own_one": "Lo que agregaste ({{count}}) también se queda.",
+    "own_other": "Lo que agregaste ({{count}}) también se queda.",
+    "own_many": "Lo que agregaste ({{count}}) también se queda.",
+    "unfitTitle_one": "{{count}} mod tuyo quizás no sirva",
+    "unfitTitle_other": "{{count}} mods tuyos quizás no sirvan",
+    "unfitTitle_many": "{{count}} mods tuyos quizás no sirvan",
+    "saved_one": "Se guarda una copia de {{count}} archivo cambiado",
+    "saved_other": "Se guarda una copia de {{count}} archivos cambiados",
+    "saved_many": "Se guarda una copia de {{count}} archivos cambiados"
   }
 }

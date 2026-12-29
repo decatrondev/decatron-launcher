@@ -167,6 +167,8 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<()> {
 
 async fn open(s: &AppState, i: &Instance) -> R<Running> {
     let l = s.layout();
+    // Una actualización del modpack que quedó a medias y no se pudo deshacer: se intenta otra vez.
+    launcher_import::update::recover_one(&l, &i.folder)?;
     let mc = &i.config.version;
     let loader = i.config.loader.as_ref();
     // Primero lo del equipo (no necesita internet) y después la cuenta.

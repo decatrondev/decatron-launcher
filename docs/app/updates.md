@@ -20,6 +20,8 @@ In **Settings → Updates**:
 - **Stable**: finished versions only.
 - **Testing**: new versions before anyone else; they may have bugs.
 
+Changing channel checks right away. Pressing the one you already have does nothing.
+
 If an old version stops being usable, the update is required and the notice doesn't offer **Later**.
 
 ## Safety

@@ -10,6 +10,7 @@ mod instances;
 mod javaprobe;
 mod loaders;
 mod mods;
+mod packup;
 mod settings;
 mod play;
 mod state;
@@ -48,10 +49,12 @@ pub fn run() {
                     let _ = handle.emit("discord-status", st);
                 },
             );
-            // Al abrir no hay tareas: se borra lo que quedó a medio importar o copiar y los modpacks bajados.
+            // Al abrir no hay tareas: se borra lo que quedó a medio importar o copiar y los modpacks bajados,
+            // y se deshace una actualización de modpack a medias.
             {
                 let l = launcher_core::layout::Layout::new(settings.data_dir.clone().unwrap_or_else(|| default_data_dir.clone()));
                 launcher_instances::clean_staging(&l);
+                launcher_import::update::recover(&l);
                 launcher_import::clean_imports(&l);
             }
             let version = app.package_info().version.to_string();
@@ -136,6 +139,9 @@ pub fn run() {
             import::modpacks_search,
             import::modpack_versions,
             import::modpack_fetch,
+            packup::pack_updates,
+            packup::pack_update_preview,
+            packup::pack_update_start,
             commands::settings_set_minimize,
             play::play,
             play::game_stop,

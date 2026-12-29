@@ -7,6 +7,7 @@ import { PlayButton, useGames } from '../../games'
 import { useVersionInstall } from '../../install'
 import { LoaderBadge, LoaderPicker, loaderText, refOf, selectionOf, type LoaderSelection } from '../../loaders'
 import { BackIcon, CheckIcon, CubeIcon, FolderIcon } from '../../shell/icons'
+import { PackUpdateNotice } from '../../packup'
 import { MissingNotice } from './Missing'
 import { InstanceContent } from './Mods'
 
@@ -78,6 +79,7 @@ export function InstanceDetail({ instance, onBack, onExplore, onAccounts }: { in
           </div>
         </div>
       )}
+      <PackUpdateNotice key={`pack-${i.id}`} instance={i} installer={installer} />
 
       <div className="setting setting--stack">
         <span><b>{t('detail.folder')}</b><small>{t('detail.folderDesc')}</small></span>
