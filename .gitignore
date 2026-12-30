@@ -22,3 +22,8 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Puerta del servidor (Gradle)
+server-gate/.gradle/
+server-gate/**/build/
+server-gate/**/.gradle/

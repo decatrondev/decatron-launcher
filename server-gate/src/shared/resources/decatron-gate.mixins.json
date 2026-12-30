@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.decatron.gate.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "server": ["DedicatedServerMixin", "PlayerListMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

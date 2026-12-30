@@ -1,0 +1,11 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+dependencies {
+    // Gson lo trae el propio Minecraft; se compila con la versión más vieja que hace falta
+    compileOnly 'com.google.code.gson:gson:2.10'
+    testImplementation 'com.google.code.gson:gson:2.10'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform(); testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' } }

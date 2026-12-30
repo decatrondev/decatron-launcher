@@ -1,0 +1,16 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }
+rootProject.name = 'decatron-gate'
+include 'core'
+// Una carpeta por versión de Minecraft. Con ONLY=1.21.1 se compila solo esa.
+def only = System.getenv('ONLY')?.split(',') as List
+file('versions').listFiles().findAll { it.directory && (!only || it.name in only) }.sort().each {
+    include "fabric-${it.name}"
+    project(":fabric-${it.name}").projectDir = it
+}

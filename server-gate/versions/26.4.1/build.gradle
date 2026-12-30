@@ -1,0 +1,7 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+ext { mc = '26.4.1'; jdk = 25; variant = 'modern' }
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+apply from: rootProject.file('fabric.gradle')

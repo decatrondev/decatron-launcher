@@ -1,0 +1,8 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' }
+ext { mc = '1.20.1'; jdk = 17; variant = 'legacy' }
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+apply from: rootProject.file('fabric.gradle')

@@ -1,0 +1,156 @@
+package net.decatron.gate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class GateTest {
+    static final Brand BRAND = new Brand("Launcher X", "Marca", "https://ejemplo.net", "9.9");
+    static final UUID ANA = UUID.fromString("11111111-1111-4111-8111-111111111111"), BETO = UUID.fromString("22222222-2222-4222-8222-222222222222");
+    static final String KEY = "dsg_secreta";
+
+    @TempDir Path dir;
+    HttpServer web;
+    volatile int status = 200;
+    volatile String reply;
+    final List<String> asked = new ArrayList<>(), log = new ArrayList<>();
+    int rechecks;
+
+    final Gate.Host host = new Gate.Host() {
+        public String minecraft() { return "1.21.1"; }
+        public String loader() { return "fabric"; }
+        public int online() { return 3; }
+        public void recheck() { rechecks++; }
+        public void info(String t) { log.add(t); }
+        public void warn(String t) { log.add(t); }
+    };
+
+    static String list(boolean active, String code, UUID... ids) {
+        return "{\"success\":true,\"series\":\"Islas\",\"active\":" + active + ",\"code\":" + (code == null ? "null" : "\"" + code + "\"") + ",\"pollSeconds\":20,\"players\":["
+                + String.join(",", java.util.Arrays.stream(ids).map(u -> "\"" + u.toString().replace("-", "") + "\"").toList()) + "]}";
+    }
+
+    @BeforeEach void up() throws IOException {
+        web = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        web.createContext("/api/series-gate/sync", x -> {
+            asked.add(x.getRequestHeaders().getFirst("Authorization") + " " + new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] b = reply.getBytes(StandardCharsets.UTF_8);
+            x.sendResponseHeaders(status, b.length);
+            x.getResponseBody().write(b);
+            x.close();
+        });
+        web.start();
+    }
+    @AfterEach void down() { web.stop(0); }
+
+    Gate gate(String key, String lang) throws IOException {
+        Files.writeString(dir.resolve(GateConfig.FILE), "key=" + key + "\nlanguage=" + lang + "\nurl=http://127.0.0.1:" + web.getAddress().getPort() + "/\n");
+        return new Gate(dir, host, BRAND);
+    }
+
+    @Test void soloEntranLosAceptadosYLosAdministradores() throws IOException {
+        Gate g = gate(KEY, "es");
+        assertTrue(g.open());
+        assertTrue(g.check(ANA, false).contains("arrancando"));
+        assertNull(g.check(BETO, true));
+        reply = list(true, "abc123", ANA);
+        g.sync();
+        assertNull(g.check(ANA, false));
+        assertEquals("No estás en la serie «Islas».\nSolicita entrar desde Launcher X con el código abc123.", g.check(BETO, false));
+        assertEquals("Bearer dsg_secreta {\"mod\":\"9.9\",\"minecraft\":\"1.21.1\",\"loader\":\"fabric\",\"online\":3}", asked.get(0));
+        assertEquals(1, rechecks);
+        reply = list(true, null);
+        g.sync();
+        assertTrue(g.check(ANA, false).contains("Pídele el código al streamer"));
+        assertEquals(2, rechecks);
+    }
+
+    @Test void serieQueNoEstaActiva() throws IOException {
+        Gate g = gate(KEY, "en");
+        g.open();
+        reply = list(false, null);
+        g.sync();
+        assertTrue(g.check(ANA, false).contains("not active"));
+        assertNull(g.check(ANA, true));
+    }
+
+    @Test void siDecatronSeCaeValeLaUltimaListaTambienTrasReiniciar() throws IOException {
+        Gate g = gate(KEY, "es");
+        g.open();
+        reply = list(true, null, ANA);
+        g.sync();
+        for (int s : new int[] {500, 502, 429, 404}) { status = s; g.sync(); }
+        status = 200; reply = "<html>mantenimiento</html>"; g.sync();
+        reply = "{\"series\":\"Islas\",\"active\":true,\"players\":[\"roto\"]}"; g.sync();
+        assertNull(g.check(ANA, false));
+        assertNotNull(g.check(BETO, false));
+        assertEquals(1, rechecks);
+        assertEquals(1, log.stream().filter(l -> l.contains("no responde")).count());
+        web.stop(0);
+        Gate again = gate(KEY, "es");
+        again.open();
+        again.sync();
+        assertNull(again.check(ANA, false));
+        assertNotNull(again.check(BETO, false));
+        // La copia de otra clave no sirve
+        Gate other = gate("dsg_otra", "es");
+        other.open();
+        other.sync();
+        assertNotNull(other.check(ANA, false));
+    }
+
+    @Test void claveQueYaNoSirveCierraSinSacarANadie() throws IOException {
+        Gate g = gate(KEY, "es");
+        g.open();
+        reply = list(true, null, ANA);
+        g.sync();
+        status = 401; reply = "{}";
+        g.sync(); g.sync();
+        assertTrue(g.check(ANA, false).contains("no está bien configurada"));
+        assertNull(g.check(ANA, true));
+        assertEquals(1, rechecks);
+        assertEquals(1, log.stream().filter(l -> l.contains("ya no sirve")).count());
+        status = 200; reply = list(true, null, ANA);
+        g.sync();
+        assertNull(g.check(ANA, false));
+    }
+
+    @Test void sinClaveCreaElArchivoYQuedaCerrada() throws IOException {
+        Gate g = new Gate(dir, host, BRAND);
+        assertFalse(g.open());
+        assertTrue(Files.readString(dir.resolve(GateConfig.FILE)).contains("key="));
+        assertNotNull(g.check(ANA, false));
+        assertNull(g.check(ANA, true));
+        assertNotNull(Gate.denied(ANA, true));
+    }
+
+    @Test void sinCuentasComprobadasNoEntraNadieNiUnAdministrador() throws IOException {
+        Gate g = gate(KEY, "es");
+        g.open();
+        UUID fake = UUID.nameUUIDFromBytes("OfflinePlayer:Ana".getBytes(StandardCharsets.UTF_8));
+        reply = list(true, null, fake);
+        g.sync();
+        assertTrue(g.check(fake, true).contains("online-mode"));
+        assertNotNull(g.check(null, true));
+    }
+
+    @Test void laClaveNoViajaSinCifrarNiSaleEnElRegistro() throws IOException {
+        Files.writeString(dir.resolve(GateConfig.FILE), "key=" + KEY + "\nurl=http://ejemplo.net\n");
+        Gate g = new Gate(dir, host, BRAND);
+        assertFalse(g.open());
+        assertNotNull(g.check(ANA, false));
+        Files.writeString(dir.resolve(GateConfig.FILE), "key=" + KEY + "\n");
+        assertFalse(GateConfig.load(dir, BRAND).toString().contains(KEY));
+        assertTrue(log.stream().noneMatch(l -> l.contains(KEY)));
+    }
+}

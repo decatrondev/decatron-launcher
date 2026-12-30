@@ -1,0 +1,5 @@
+plugins {
+    // Desde la 26.1 Minecraft ya no viene ofuscado: no hay nombres que traducir
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
