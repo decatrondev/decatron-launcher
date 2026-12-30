@@ -194,7 +194,7 @@ export type SeriesCard = {
 export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }

@@ -61,6 +61,9 @@ pub struct Series {
     pub name: String,
     pub description: String,
     pub image_url: Option<String>,
+    /// Franja de arriba de la ficha (1920×480); sin ella se usa la imagen.
+    #[serde(default)]
+    pub banner_url: Option<String>,
     pub status: String,
     pub max_players: u32,
     pub accepted: u32,
@@ -145,6 +148,7 @@ impl Decatron {
     async fn detail(&self, req: RequestBuilder, pass: &str) -> Result<Detail, Error> {
         let mut d: Detail = self.ask(req, pass).await?;
         d.series.image_url = self.image(d.series.image_url.take());
+        d.series.banner_url = self.image(d.series.banner_url.take());
         Ok(d)
     }
 

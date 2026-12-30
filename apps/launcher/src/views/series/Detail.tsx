@@ -9,7 +9,7 @@ import { BackIcon, CheckIcon } from '../../shell/icons'
 import { isReady, useStore } from '../../store'
 import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
-import { SeriesImage, StatusBadges, useDate, useSeriesError } from './parts'
+import { SeriesBanner, StatusBadges, useDate, useSeriesError } from './parts'
 
 /** Mientras se espera una respuesta, cada cuánto se vuelve a mirar. */
 const WAIT_MS = 60_000
@@ -66,7 +66,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
       {back}
       {/* Lo que se ve es de antes: se avisa sin quitarlo. */}
       {error && <SeriesProblem code={error} onRetry={load} />}
-      <SeriesImage url={s.imageUrl} large />
+      <SeriesBanner banner={s.bannerUrl} image={s.imageUrl} />
       <div className="detail-title">
         <h2>{s.name}</h2>
         <span className="version-meta">

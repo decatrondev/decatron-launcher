@@ -119,7 +119,7 @@ let cards: SeriesCard[] = [
 ]
 const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
   series: {
-    ...c, description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
+    ...c, bannerUrl: demo() === 'series-ready' ? '/banner.webp' : null, description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
     packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null,
     rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',
     requirement: { mode: c.code === 'abiert0005' ? 'followers' : 'subscribers', minSubTier: 1, minFollowDays: 30, approval: 'manual' },

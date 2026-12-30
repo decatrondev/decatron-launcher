@@ -492,6 +492,10 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-image img { width: 100%; height: 100%; object-fit: cover; }
 .series-image--lg img { position: relative; object-fit: contain; }
 .series-image--lg .series-image-back { object-fit: cover; filter: blur(1.5rem) brightness(.8); transform: scale(1.15); }
+/* 4:1. En ventanas bajas pierde un poco arriba y abajo, nunca más de lo que avisa el editor del panel (zona segura de 336 px sobre 1920). */
+.series-banner { display: block; width: 100%; aspect-ratio: 1920 / 480; border-radius: .875rem; overflow: hidden; background: var(--chip); }
+.series-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-height: 850px) { .series-banner { aspect-ratio: 1920 / 336; } }
 .series-text, .series-rules { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .series-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .375rem 1.25rem; line-height: 1.5; }
 .series-facts dt { color: var(--muted); }

@@ -35,7 +35,7 @@ fn card(code: &str, image: &str, me: Value) -> Value {
 
 fn detail(status: Value, address: Value) -> Value {
     json!({"success": true,
-        "series": {"code": "abcdefghij", "name": "Islas", "description": "", "imageUrl": "https://otro.example/x.webp", "status": "open", "maxPlayers": 20,
+        "series": {"code": "abcdefghij", "name": "Islas", "description": "", "imageUrl": "https://otro.example/x.webp", "bannerUrl": "/api/public/series/assets/1/b.webp", "status": "open", "maxPlayers": 20,
             "accepted": 3, "mcVersion": "26.1.2", "loader": "vanilla", "packProjectId": null, "packVersionId": null, "packTitle": null, "packVersionName": null,
             "startsAt": null, "endsAt": null, "rules": "No romper", "question": "", "host": host(),
             "requirement": {"mode": "everyone", "minSubTier": 1, "minFollowDays": 0, "approval": "manual"}},
@@ -112,6 +112,7 @@ async fn lista_detalle_pedir_y_salir() {
     // Una imagen de otro sitio no se carga.
     assert_eq!(l.open[0].image_url, None);
     let one = d.series_get("acc", "https://ejemplo.net/abcdefghij").await.unwrap();
+    assert_eq!(one.series.banner_url, Some(format!("{site}/api/public/series/assets/1/b.webp")));
     assert_eq!((one.series.image_url, one.me.server_address.as_deref()), (None, Some("play.ejemplo.net")));
     assert_eq!(d.series_proof("acc").await.unwrap(), NUMBER);
     let pending = d.series_join("acc", "abcdefghij", "Ana_MC", "hola", true).await.unwrap();

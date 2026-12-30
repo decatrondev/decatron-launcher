@@ -19,6 +19,17 @@ export function useDate() {
   return (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/** Lo de arriba de la ficha: el banner de la serie y, si no tiene o no carga, su imagen. */
+export function SeriesBanner({ banner, image }: { banner: string | null; image: string | null }) {
+  const [broken, setBroken] = useState<string | null>(null)
+  if (!banner || broken === banner) return <SeriesImage url={image} large />
+  return (
+    <span className="series-banner" aria-hidden="true">
+      <img src={banner} alt="" referrerPolicy="no-referrer" onError={() => setBroken(banner)} />
+    </span>
+  )
+}
+
 /** En grande se ve entera, sobre ella misma difuminada: es una franja ancha y si no se cortaría. */
 export function SeriesImage({ url, large }: { url: string | null; large?: boolean }) {
   const [broken, setBroken] = useState(false)
