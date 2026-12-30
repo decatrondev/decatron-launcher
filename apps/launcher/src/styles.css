@@ -485,9 +485,13 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .series-card-text { display: flex; flex-direction: column; gap: .375rem; padding: .75rem .875rem; overflow-wrap: anywhere; }
 .series-card-text b { color: var(--strong); }
-.series-image { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: var(--chip); color: var(--muted); overflow: hidden; }
+.series-image { display: grid; grid-template-rows: 100%; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: var(--chip); color: var(--muted); overflow: hidden; }
 .series-image--lg { aspect-ratio: auto; height: clamp(6rem, 20vh, 16rem); border-radius: .875rem; }
+.series-image--lg { position: relative; }
+.series-image > * { grid-area: 1 / 1; }
 .series-image img { width: 100%; height: 100%; object-fit: cover; }
+.series-image--lg img { position: relative; object-fit: contain; }
+.series-image--lg .series-image-back { object-fit: cover; filter: blur(1.5rem) brightness(.8); transform: scale(1.15); }
 .series-text, .series-rules { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .series-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .375rem 1.25rem; line-height: 1.5; }
 .series-facts dt { color: var(--muted); }

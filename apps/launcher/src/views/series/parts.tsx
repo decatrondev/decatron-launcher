@@ -19,10 +19,12 @@ export function useDate() {
   return (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/** En grande se ve entera, sobre ella misma difuminada: es una franja ancha y si no se cortaría. */
 export function SeriesImage({ url, large }: { url: string | null; large?: boolean }) {
   const [broken, setBroken] = useState(false)
   return (
     <span className={large ? 'series-image series-image--lg' : 'series-image'} aria-hidden="true">
+      {large && url && !broken && <img className="series-image-back" src={url} alt="" referrerPolicy="no-referrer" />}
       {url && !broken ? <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} /> : <SeriesIcon size={large ? 40 : 28} />}
     </span>
   )

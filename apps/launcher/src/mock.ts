@@ -110,7 +110,7 @@ const card = (code: string, name: string, extra: Partial<SeriesCard>): SeriesCar
   host: host('Canal_de_Ana', 'twitch'), me: null, ...extra,
 })
 let cards: SeriesCard[] = [
-  card('islas00001', 'Aventura en las islas', { me: 'accepted', loader: 'fabric', packTitle: 'Aventura en grupo' }),
+  card('islas00001', 'Aventura en las islas', { me: 'accepted', loader: 'fabric', packTitle: 'Aventura en grupo', imageUrl: demo() === 'series' ? null : '/portada.webp' }),
   card('invier0002', 'Una serie de invierno con un nombre bastante largo para revisar', { me: 'pending', host: host('BetoJuega', 'kick') }),
   card('viejas0003', 'Reino perdido', { me: 'accepted', status: 'ended', startsAt: null }),
   card('norol00004', 'Torre de cristal', { me: 'rejected', startsAt: null }),
