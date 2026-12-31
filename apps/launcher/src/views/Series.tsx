@@ -9,7 +9,7 @@ import { BookIcon, SeriesIcon } from '../shell/icons'
 import { LoginDecatron } from './accounts/Decatron'
 import { SeriesDetailView } from './series/Detail'
 import { onOpenSeries, takeWanted } from './series/open'
-import { SeriesImage, StatusBadges, useDate, useSeriesError } from './series/parts'
+import { SeriesImage, SeriesLogo, StatusBadges, useDate, useSeriesError } from './series/parts'
 
 type Tab = 'guide' | 'series'
 // Se recuerdan mientras la app está abierta.
@@ -155,8 +155,10 @@ function Cards({ list, onOpen }: { list: SeriesCard[]; onOpen: (code: string) =>
           <button type="button" className="series-card" onClick={() => onOpen(s.code)}>
             <SeriesImage url={s.imageUrl} />
             <span className="series-card-text">
-              <b>{s.name}</b>
-              <span className="muted small">{t('series.by', { name: s.host.displayName })}</span>
+              <span className="series-title">
+                <SeriesLogo url={s.logoUrl} size="sm" />
+                <span><b>{s.name}</b><span className="muted small">{t('series.by', { name: s.host.displayName })}</span></span>
+              </span>
               <span className="version-meta"><StatusBadges status={s.status} me={s.me} full={s.accepted >= s.maxPlayers} /></span>
               <span className="muted small">
                 {t('series.players', { n: s.accepted, max: s.maxPlayers })} · {s.packTitle ?? `Minecraft ${s.mcVersion}`}{s.startsAt && ` · ${date(s.startsAt)}`}

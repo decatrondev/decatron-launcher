@@ -58,6 +58,14 @@ the previous one stays as a regular instance.
 If **Play** opens Minecraft without joining the server, the launcher tells you why: the address is missing, the series
 ended, you have to sign in with Decatron again or Decatron didn't respond.
 
+## How the series looks
+Each streamer gives their series its own look: logo, color, banner, background and social links. You see it on the series page
+and also on **Home** when its instance is selected, with the **Play** button in its color. The social buttons open in your
+browser. When you select another instance, the launcher goes back to its usual look.
+
+If the streamer picked a color that is hard to read, the launcher makes it lighter or darker. Offline you see the name, the
+color and the links, but not the images. This isn't an error.
+
 ## What is sent
 - To Decatron: your Minecraft name and ID, your answer and whether you accepted the rules.
 - To Mojang: a check that the account is yours, the same one made when joining any server.

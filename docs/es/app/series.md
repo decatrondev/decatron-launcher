@@ -58,6 +58,14 @@ la anterior queda como una instancia más.
 Si **Jugar** abre Minecraft sin entrar al servidor, el launcher te dice por qué: falta la dirección, la serie terminó,
 hay que entrar otra vez con Decatron o Decatron no respondió.
 
+## El aspecto de la serie
+Cada streamer le da a su serie su propio aspecto: logo, color, banner, fondo y redes. Lo ves en la serie y también en
+**Inicio** cuando tienes elegida su instancia, con el botón **Jugar** en su color. Los botones de las redes se abren en tu
+navegador. Al elegir otra instancia, el launcher vuelve a verse como siempre.
+
+Si el streamer eligió un color difícil de leer, el launcher lo aclara u oscurece. Sin conexión se ven el nombre, el color y las
+redes, pero no las imágenes. No es un error.
+
 ## Qué se envía
 - A Decatron: tu nombre e identificador de Minecraft, tu respuesta y si aceptaste las reglas.
 - A Mojang: una comprobación de que la cuenta es tuya, la misma que se hace al entrar a cualquier servidor.

@@ -61,13 +61,16 @@ const make = (id: string, name: string, version: string, extra: Partial<Instance
   loader: null, loaderInstalled: true, profileId: version, gameDirEmpty: false,
   gameDir: `${base}/${id}/minecraft`, memory: { mode: 'auto' }, javaPath: null, jvmArgs: '', resolution: null, pack: null, series: null, ...extra,
 })
+/** &home: la instancia de la serie es la elegida (Inicio con su aspecto). */
+const homeOfSeries = () => new URLSearchParams(location.search).has('home')
 let instances: Instance[] = demo() === 'empty' ? [] : [
   ...(demo() === 'series-ready' || demo() === 'series-old' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.3', {
     loader: { kind: 'fabric' as const, version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', series: { code: 'islas00001', name: 'Aventura en las islas' },
     pack: { source: 'modrinth' as const, name: 'Aventura en grupo', version: '3.4.0', projectId: 'aventura', versionId: demo() === 'series-old' ? 'p1' : 'p2' },
+    selected: homeOfSeries(),
   })] : []),
   make('serie-de-invierno', 'Serie de invierno', '26.3', {
-    selected: true, loader: { kind: 'fabric', version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', gameDirEmpty: demo() === 'fresh',
+    selected: !homeOfSeries(), loader: { kind: 'fabric', version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', gameDirEmpty: demo() === 'fresh',
   }),
   make('creativo-con-amigos', 'Creativo con amigos', '1.20.1', {
     memory: { mode: 'fixed', mb: 6144 }, resolution: { width: 1600, height: 900 },
@@ -104,13 +107,15 @@ const loaderLists: Record<LoaderKind, (mc: string) => LoaderVersions['versions']
   ] : [],
 }
 
+/** ?demo=series-ready: la serie con todo su aspecto; &accent=RRGGBB cambia su color. */
+const styled = () => demo() === 'series-ready'
 const host = (displayName: string, platform: 'twitch' | 'kick'): SeriesCard['host'] => ({ login: displayName.toLowerCase(), displayName, platform })
 const card = (code: string, name: string, extra: Partial<SeriesCard>): SeriesCard => ({
-  code, name, imageUrl: null, status: 'open', maxPlayers: 20, accepted: 6, mcVersion: '26.3', loader: 'vanilla', packTitle: null, startsAt: '2027-01-09T01:00:00Z', endsAt: null,
+  code, name, imageUrl: null, logoUrl: null, status: 'open', maxPlayers: 20, accepted: 6, mcVersion: '26.3', loader: 'vanilla', packTitle: null, startsAt: '2027-01-09T01:00:00Z', endsAt: null,
   host: host('Canal_de_Ana', 'twitch'), me: null, ...extra,
 })
 let cards: SeriesCard[] = [
-  card('islas00001', 'Aventura en las islas', { me: 'accepted', loader: 'fabric', packTitle: 'Aventura en grupo', imageUrl: demo() === 'series' ? null : '/portada.webp' }),
+  card('islas00001', 'Aventura en las islas', { me: 'accepted', loader: 'fabric', packTitle: 'Aventura en grupo', imageUrl: demo() === 'series' ? null : '/portada.webp', logoUrl: styled() ? '/logo.webp' : null }),
   card('invier0002', 'Una serie de invierno con un nombre bastante largo para revisar', { me: 'pending', host: host('BetoJuega', 'kick') }),
   card('viejas0003', 'Reino perdido', { me: 'accepted', status: 'ended', startsAt: null }),
   card('norol00004', 'Torre de cristal', { me: 'rejected', startsAt: null }),
@@ -119,7 +124,10 @@ let cards: SeriesCard[] = [
 ]
 const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
   series: {
-    ...c, bannerUrl: demo() === 'series-ready' ? '/banner.webp' : null, description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
+    ...c, bannerUrl: styled() ? '/banner.webp' : null, backgroundUrl: styled() ? '/fondo.webp' : null,
+    accent: styled() ? `#${new URLSearchParams(location.search).get('accent') ?? '22c55e'}` : null,
+    links: styled() ? (['twitch', 'kick', 'youtube', 'discord', 'tiktok', 'instagram', 'x', 'web'] as const).map(kind => ({ kind, url: `https://ejemplo.net/${kind}` })) : [],
+    description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
     packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null,
     rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',
     requirement: { mode: c.code === 'abiert0005' ? 'followers' : 'subscribers', minSubTier: 1, minFollowDays: 30, approval: 'manual' },

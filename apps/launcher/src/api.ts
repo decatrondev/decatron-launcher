@@ -187,14 +187,16 @@ export type SeriesHost = { login: string; displayName: string; platform: 'twitch
 export type SeriesStatus = 'draft' | 'open' | 'closed' | 'ended'
 export type SeriesMine = 'pending' | 'accepted' | 'rejected' | 'removed'
 export type SeriesCard = {
-  code: string; name: string; imageUrl: string | null; status: SeriesStatus; maxPlayers: number; accepted: number
+  code: string; name: string; imageUrl: string | null; logoUrl: string | null; status: SeriesStatus; maxPlayers: number; accepted: number
   mcVersion: string; loader: 'vanilla' | LoaderKind; packTitle: string | null; startsAt: string | null; endsAt: string | null
   host: SeriesHost; me: SeriesMine | null
 }
 export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
+export type SeriesLinkKind = 'twitch' | 'kick' | 'youtube' | 'discord' | 'tiktok' | 'instagram' | 'x' | 'web'
+export type SeriesLink = { kind: SeriesLinkKind; url: string }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }

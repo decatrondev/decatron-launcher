@@ -7,6 +7,8 @@ import { PlayButton, PlayProblem, useGames } from '../games'
 import { isReady, useStore } from '../store'
 import { Face, useAccounts } from '../accounts'
 import { loaderText } from '../loaders'
+import { useAccent } from '../accent'
+import { useSeriesLook } from '../views/series/look'
 import { CloseIcon, UserIcon } from './icons'
 
 /** Panel fijo de la derecha: cuenta, instancia elegida, JUGAR y descargas. */
@@ -16,6 +18,7 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
   const { selected, setFocus } = useStore()
   const { active } = useAccounts()
   const { games } = useGames()
+  const style = useAccent(useSeriesLook(selected?.series?.code)?.accent)
   const others = games.filter(g => g.id !== selected?.id).length
   const hint = !selected ? 'panel.playBlocked' : games.some(g => g.id === selected.id) ? null
     : !isReady(selected) ? 'panel.playInstall' : !active ? 'panel.playBlockedAccount' : null
@@ -41,7 +44,7 @@ export function SidePanel({ onGo }: { onGo: (v: View) => void }) {
         <b className="side-instance">{t('panel.noInstance')}</b>
       )}
 
-      <PlayButton instance={selected} big onNeedAccount={() => onGo('accounts')} />
+      <div className="side-play" style={style}><PlayButton instance={selected} big onNeedAccount={() => onGo('accounts')} /></div>
       {hint && <p id="play-hint" className="side-hint">{t(hint)}</p>}
       <PlayProblem onAccounts={() => onGo('accounts')} onSeries={() => onGo('series')} />
       {others > 0 && <p className="side-hint">{t('play.others', { count: others })}</p>}

@@ -30,6 +30,13 @@ export function SeriesBanner({ banner, image }: { banner: string | null; image: 
   )
 }
 
+/** El logo de la serie; sin él, o si no carga, no ocupa sitio. */
+export function SeriesLogo({ url, size }: { url: string | null; size: 'sm' | 'md' | 'lg' }) {
+  const [broken, setBroken] = useState<string | null>(null)
+  if (!url || broken === url) return null
+  return <img className={`series-logo series-logo--${size}`} src={url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(url)} />
+}
+
 /** En grande se ve entera, sobre ella misma difuminada: es una franja ancha y si no se cortaría. */
 export function SeriesImage({ url, large }: { url: string | null; large?: boolean }) {
   const [broken, setBroken] = useState(false)

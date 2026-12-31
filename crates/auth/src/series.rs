@@ -26,6 +26,8 @@ pub struct Card {
     pub code: String,
     pub name: String,
     pub image_url: Option<String>,
+    #[serde(default)]
+    pub logo_url: Option<String>,
     pub status: String,
     pub max_players: u32,
     pub accepted: u32,
@@ -54,6 +56,13 @@ pub struct Requirement {
     pub approval: String,
 }
 
+/// Una red de la serie: twitch, kick, youtube, discord, tiktok, instagram, x o web.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Link {
+    pub kind: String,
+    pub url: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Series {
@@ -64,6 +73,16 @@ pub struct Series {
     /// Franja de arriba de la ficha (1920×480); sin ella se usa la imagen.
     #[serde(default)]
     pub banner_url: Option<String>,
+    #[serde(default)]
+    pub logo_url: Option<String>,
+    /// Fondo del Inicio; sin él se usa la imagen.
+    #[serde(default)]
+    pub background_url: Option<String>,
+    /// Color propio, `#rrggbb`.
+    #[serde(default)]
+    pub accent: Option<String>,
+    #[serde(default)]
+    pub links: Vec<Link>,
     pub status: String,
     pub max_players: u32,
     pub accepted: u32,
@@ -125,6 +144,7 @@ impl Decatron {
         let mut l: List = self.ask(self.client.get(self.at("")), pass).await?;
         for c in l.mine.iter_mut().chain(l.open.iter_mut()) {
             c.image_url = self.image(c.image_url.take());
+            c.logo_url = self.image(c.logo_url.take());
         }
         Ok(l)
     }
@@ -172,6 +192,10 @@ impl Decatron {
         let mut d: Detail = self.ask(req, pass).await?;
         d.series.image_url = self.image(d.series.image_url.take());
         d.series.banner_url = self.image(d.series.banner_url.take());
+        d.series.logo_url = self.image(d.series.logo_url.take());
+        d.series.background_url = self.image(d.series.background_url.take());
+        d.series.accent = d.series.accent.take().filter(|c| is_color(c));
+        d.series.links.retain(|l| is_web(&l.url));
         Ok(d)
     }
 
@@ -190,6 +214,15 @@ impl Decatron {
     fn image(&self, path: Option<String>) -> Option<String> {
         path.filter(|p| p.starts_with(IMAGES) && !p.contains("..")).map(|p| format!("{}{p}", self.site))
     }
+}
+
+fn is_color(c: &str) -> bool {
+    c.strip_prefix('#').is_some_and(|h| h.len() == 6 && h.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// Los enlaces se abren en el navegador: solo páginas https.
+fn is_web(url: &str) -> bool {
+    url.len() <= 300 && reqwest::Url::parse(url).is_ok_and(|u| u.scheme() == "https" && u.host_str().is_some() && u.username().is_empty())
 }
 
 fn checked(code: &str) -> Result<String, Error> {

@@ -24,7 +24,8 @@
     "selected": "Instancia elegida",
     "memory": "Memoria: {{size}}",
     "manage": "Ver la instancia",
-    "change": "Elegir otra"
+    "change": "Elegir otra",
+    "series": "Serie de {{name}}"
   },
   "instances": {
     "title": "Instancias",
@@ -1267,7 +1268,9 @@
     "modsTitle": "Los mods los pone la serie",
     "modsBody": "Así todos juegan con los mismos. No se pueden agregar, desactivar ni quitar aquí.",
     "shadersTitle": "Esta serie no trae shaders",
-    "shadersBody": "Para usarlos hace falta un mod (Iris u Oculus) y los mods los pone el streamer. Puedes pedirle que lo agregue."
+    "shadersBody": "Para usarlos hace falta un mod (Iris u Oculus) y los mods los pone el streamer. Puedes pedirle que lo agregue.",
+    "links": "Redes de la serie",
+    "web": "Página web"
   },
   "seriesErrors": {
     "other": {

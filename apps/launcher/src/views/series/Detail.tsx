@@ -9,7 +9,10 @@ import { BackIcon } from '../../shell/icons'
 import { isReady, useStore } from '../../store'
 import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
-import { SeriesBanner, StatusBadges, useDate, useSeriesError } from './parts'
+import { useAccent } from '../../accent'
+import { SeriesLinks } from './links'
+import { rememberLook } from './look'
+import { SeriesBanner, SeriesLogo, StatusBadges, useDate, useSeriesError } from './parts'
 
 /** Mientras se espera una respuesta, cada cuánto se vuelve a mirar. */
 const WAIT_MS = 60_000
@@ -26,8 +29,10 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   const [open, setOpen] = useState<'join' | 'leave' | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const style = useAccent(detail?.series.accent)
+
   const load = useCallback(() => {
-    api.getSeries(code).then(d => { setDetail(d); setError(null) }).catch(e => setError(errorCode(e)))
+    api.getSeries(code).then(d => { setDetail(d); setError(null); rememberLook(d) }).catch(e => setError(errorCode(e)))
   }, [code])
   useEffect(load, [load])
   // La lista pudo quedar a media página: la ficha se lee desde arriba.
@@ -60,18 +65,22 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   const situation = me.blocked ? 'blocked' : s.status === 'ended' ? 'ended' : me.status ?? (s.status !== 'open' ? 'closed' : full ? 'full' : 'can')
 
   return (
-    <div className="series">
+    <div className="series" style={style}>
       {back}
       {/* Lo que se ve es de antes: se avisa sin quitarlo. */}
       {error && <SeriesProblem code={error} onRetry={load} />}
       <SeriesBanner banner={s.bannerUrl} image={s.imageUrl} />
-      <div className="detail-title">
-        <h2>{s.name}</h2>
-        <span className="version-meta">
-          <span>{t('series.by', { name: s.host.displayName })}</span>
-          <StatusBadges status={s.status} me={me.blocked ? null : me.status} full={full} />
-        </span>
+      <div className="series-title">
+        <SeriesLogo url={s.logoUrl} size="md" />
+        <div className="detail-title">
+          <h2>{s.name}</h2>
+          <span className="version-meta">
+            <span>{t('series.by', { name: s.host.displayName })}</span>
+            <StatusBadges status={s.status} me={me.blocked ? null : me.status} full={full} />
+          </span>
+        </div>
       </div>
+      <SeriesLinks links={s.links} />
       <Card className="series-me">
         <h2>{t(`series.now.${situation}.title`)}</h2>
         <p className="muted small">{t(`series.now.${situation}.body`, { name: me.mcName ?? '', host: s.host.displayName })}</p>

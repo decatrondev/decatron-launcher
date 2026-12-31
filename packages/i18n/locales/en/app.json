@@ -24,7 +24,8 @@
     "selected": "Selected instance",
     "memory": "Memory: {{size}}",
     "manage": "Open instance",
-    "change": "Choose another"
+    "change": "Choose another",
+    "series": "Series by {{name}}"
   },
   "instances": {
     "title": "Instances",
@@ -1267,7 +1268,9 @@
     "modsTitle": "The series provides the mods",
     "modsBody": "That way everyone plays with the same ones. They can't be added, turned off or removed here.",
     "shadersTitle": "This series doesn't support shaders",
-    "shadersBody": "They need a mod (Iris or Oculus) and the streamer provides the mods. You can ask them to add it."
+    "shadersBody": "They need a mod (Iris or Oculus) and the streamer provides the mods. You can ask them to add it.",
+    "links": "Series links",
+    "web": "Website"
   },
   "seriesErrors": {
     "other": {
