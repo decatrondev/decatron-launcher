@@ -66,6 +66,15 @@ browser. When you select another instance, the launcher goes back to its usual l
 If the streamer picked a color that is hard to read, the launcher makes it lighter or darker. Offline you see the name, the
 color and the links, but not the images. This isn't an error.
 
+## News and sponsors
+The streamer can publish news on the series page. The one they pinned comes first, marked **Pinned**; the rest go from newest
+to oldest. If there are more than three, press **See all posts** to read them.
+
+The series' sponsors may appear at the end of the page. Those with a website open in your browser. The streamer chooses them,
+and they are only shown in the launcher: never inside Minecraft.
+
+If you don't see these parts, the streamer hasn't added any. This isn't an error.
+
 ## What is sent
 - To Decatron: your Minecraft name and ID, your answer and whether you accepted the rules.
 - To Mojang: a check that the account is yours, the same one made when joining any server.

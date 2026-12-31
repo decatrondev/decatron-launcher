@@ -194,9 +194,12 @@ export type SeriesCard = {
 export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
 export type SeriesLinkKind = 'twitch' | 'kick' | 'youtube' | 'discord' | 'tiktok' | 'instagram' | 'x' | 'web'
 export type SeriesLink = { kind: SeriesLinkKind; url: string }
+export type SeriesNews = { id: number; title: string; body: string; imageUrl: string | null; pinned: boolean; createdAt: string }
+/** Sin página, `url` va vacía. */
+export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }

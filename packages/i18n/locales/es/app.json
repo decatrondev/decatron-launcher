@@ -1270,7 +1270,12 @@
     "shadersTitle": "Esta serie no trae shaders",
     "shadersBody": "Para usarlos hace falta un mod (Iris u Oculus) y los mods los pone el streamer. Puedes pedirle que lo agregue.",
     "links": "Redes de la serie",
-    "web": "Página web"
+    "web": "Página web",
+    "news": "Noticias",
+    "pinned": "Fijada",
+    "moreNews": "Ver las {{count}} noticias",
+    "lessNews": "Ver menos",
+    "sponsors": "Patrocinadores de la serie"
   },
   "seriesErrors": {
     "other": {

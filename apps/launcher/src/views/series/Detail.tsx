@@ -12,6 +12,7 @@ import { SeriesProblem } from '../Series'
 import { useAccent } from '../../accent'
 import { SeriesLinks } from './links'
 import { rememberLook } from './look'
+import { SeriesNews, SeriesSponsors } from './news'
 import { SeriesBanner, SeriesLogo, StatusBadges, useDate, useSeriesError } from './parts'
 
 /** Mientras se espera una respuesta, cada cuánto se vuelve a mirar. */
@@ -94,6 +95,8 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
         </div>
       </Card>
 
+      <SeriesNews news={s.news} />
+
       {s.description && <p className="series-text">{s.description}</p>}
 
       <Card>
@@ -108,6 +111,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
         </dl>
       </Card>
       {s.rules && <Card><h2>{t('series.rules')}</h2><p className="series-text">{s.rules}</p></Card>}
+      <SeriesSponsors sponsors={s.sponsors} />
 
       {open === 'join' && <JoinModal detail={detail} onClose={() => setOpen(null)} onAccounts={onAccounts} onDone={d => { setDetail(d); setOpen(null) }} />}
       {open === 'leave' && (

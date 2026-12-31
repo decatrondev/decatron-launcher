@@ -63,6 +63,26 @@ pub struct Link {
     pub url: String,
 }
 
+/// Una noticia de la serie: la fijada llega primero y después las más nuevas.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct News {
+    pub id: u64,
+    pub title: String,
+    pub body: String,
+    pub image_url: Option<String>,
+    pub pinned: bool,
+    pub created_at: String,
+}
+
+/// Quien apoya la serie. Sin página, `url` va vacía. Solo se muestra en el launcher, nunca en Minecraft.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Sponsor {
+    pub name: String,
+    pub url: String,
+    pub logo: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Series {
@@ -83,6 +103,10 @@ pub struct Series {
     pub accent: Option<String>,
     #[serde(default)]
     pub links: Vec<Link>,
+    #[serde(default)]
+    pub news: Vec<News>,
+    #[serde(default)]
+    pub sponsors: Vec<Sponsor>,
     pub status: String,
     pub max_players: u32,
     pub accepted: u32,
@@ -196,6 +220,15 @@ impl Decatron {
         d.series.background_url = self.image(d.series.background_url.take());
         d.series.accent = d.series.accent.take().filter(|c| is_color(c));
         d.series.links.retain(|l| is_web(&l.url));
+        for n in &mut d.series.news {
+            n.image_url = self.image(n.image_url.take());
+        }
+        for s in &mut d.series.sponsors {
+            s.logo = self.image(s.logo.take());
+            if !is_web(&s.url) {
+                s.url.clear();
+            }
+        }
         Ok(d)
     }
 

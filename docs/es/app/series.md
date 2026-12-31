@@ -66,6 +66,15 @@ navegador. Al elegir otra instancia, el launcher vuelve a verse como siempre.
 Si el streamer eligió un color difícil de leer, el launcher lo aclara u oscurece. Sin conexión se ven el nombre, el color y las
 redes, pero no las imágenes. No es un error.
 
+## Noticias y patrocinadores
+En la ficha de la serie, el streamer puede publicar noticias. La que fijó sale primero, con la marca **Fijada**; las demás, de
+la más nueva a la más vieja. Si hay más de tres, pulsa **Ver las noticias** para leerlas todas.
+
+Al final de la ficha pueden salir los patrocinadores de la serie. Los que tienen página se abren en tu navegador. Los elige el
+streamer, y solo se muestran en el launcher: nunca dentro de Minecraft.
+
+Si no ves estas partes, el streamer no agregó ninguna. No es un error.
+
 ## Qué se envía
 - A Decatron: tu nombre e identificador de Minecraft, tu respuesta y si aceptaste las reglas.
 - A Mojang: una comprobación de que la cuenta es tuya, la misma que se hace al entrar a cualquier servidor.

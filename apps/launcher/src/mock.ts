@@ -127,6 +127,16 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
     ...c, bannerUrl: styled() ? '/banner.webp' : null, backgroundUrl: styled() ? '/fondo.webp' : null,
     accent: styled() ? `#${new URLSearchParams(location.search).get('accent') ?? '22c55e'}` : null,
     links: styled() ? (['twitch', 'kick', 'youtube', 'discord', 'tiktok', 'instagram', 'x', 'web'] as const).map(kind => ({ kind, url: `https://ejemplo.net/${kind}` })) : [],
+    news: styled() ? [
+      { id: 5, title: 'Nuevo evento este viernes', body: 'A las 20:00 abrimos la isla nueva. Traigan comida y una cama.\n\nLa zona vieja sigue abierta para quien quiera terminar su casa.', imageUrl: '/banner.webp', pinned: true, createdAt: '2026-12-30T20:00:00Z' },
+      { id: 4, title: 'Mantenimiento', body: 'El servidor estará cerrado el martes por la mañana.', imageUrl: null, pinned: false, createdAt: '2026-12-29T20:00:00Z' },
+      { id: 3, title: 'Un título bastante largo para revisar cómo se acomoda en ventanas de cualquier tamaño', body: '', imageUrl: null, pinned: false, createdAt: '2026-12-28T20:00:00Z' },
+      { id: 2, title: 'Primeros días', body: 'Gracias a todos por venir.', imageUrl: null, pinned: false, createdAt: '2026-12-27T20:00:00Z' },
+    ] : [],
+    sponsors: styled() ? [
+      { name: 'Patrocinador uno', url: 'https://ejemplo.net/uno', logo: '/logo.webp' }, { name: 'Sin página', url: '', logo: '/logo.webp' },
+      { name: 'Un patrocinador con un nombre bastante largo', url: 'https://ejemplo.net/tres', logo: null },
+    ] : [],
     description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
     packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null,
     rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',

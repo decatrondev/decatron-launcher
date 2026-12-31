@@ -1270,7 +1270,12 @@
     "shadersTitle": "This series doesn't support shaders",
     "shadersBody": "They need a mod (Iris or Oculus) and the streamer provides the mods. You can ask them to add it.",
     "links": "Series links",
-    "web": "Website"
+    "web": "Website",
+    "news": "News",
+    "pinned": "Pinned",
+    "moreNews": "See all {{count}} posts",
+    "lessNews": "See fewer",
+    "sponsors": "Series sponsors"
   },
   "seriesErrors": {
     "other": {
