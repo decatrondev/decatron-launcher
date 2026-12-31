@@ -142,6 +142,10 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
     let (opened, without_server, renew) = match opened {
         Ok(o) => o,
         Err(e) => {
+            // Pudo recibir el pase antes de fallar.
+            if let Some(link) = &i.config.series {
+                crate::series::give_back(&s, &link.code).await;
+            }
             s.games.0.lock().unwrap().remove(&id);
             announce(&app);
             return Err(e);
@@ -170,6 +174,10 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
             end = opened.wait(&stop) => end,
             _ = keep => unreachable!(),
         };
+        // Antes de darlo por cerrado: si se vuelve a abrir enseguida, no se borra el pase nuevo.
+        if let Some((code, _)) = &renew {
+            crate::series::give_back(&s, code).await;
+        }
         s.games.0.lock().unwrap().remove(&id);
         announce(&app);
         let _ = app.emit("game-ended", Ended { id, how, code });

@@ -93,6 +93,7 @@ async fn start() -> String {
         .route("/api/launcher/series/{code}", get(one))
         .route("/api/launcher/series/{code}/join", post(join))
         .route("/api/launcher/series/{code}/play", post(play))
+        .route("/api/launcher/series/{code}/stop", post(|h: HeaderMap| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(json!({"success": true})))) }))
         .route("/api/launcher/series/{code}/leave", post(|| async { Json(json!({"success": true})) }))
         .route("/session/minecraft/join", post(mojang));
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -126,6 +127,7 @@ async fn lista_detalle_pedir_y_salir() {
     // La dirección llega solo al jugar.
     let p = d.series_play("acc", "abcdefghij").await.unwrap();
     assert_eq!((p.server_address.as_str(), p.renew_seconds), ("play.ejemplo.net", 180));
+    d.series_stop("acc", "abcdefghij").await.unwrap();
     for (code, why) in [("sindireccion", "no_address"), ("otraserie1", "cannot_play")] {
         assert!(matches!(d.series_play("acc", code).await, Err(launcher_auth::Error::Refused(w)) if w == why));
     }

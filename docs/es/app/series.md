@@ -42,7 +42,7 @@ Hay que jugar con la misma cuenta de Minecraft con la que pediste entrar.
 
 La dirección del servidor no se muestra. Si el streamer instaló la puerta del servidor, solo se entra con **Jugar**: ni
 copiando la dirección en Multijugador ni desde otro launcher. Mientras el juego siga abierto puedes salir y volver a
-conectarte; deja también abierto el launcher.
+conectarte; deja también abierto el launcher. Al cerrar el juego, para volver a entrar hay que pulsar **Jugar** otra vez.
 
 **Si la serie cambia** de versión o de modpack, hay que actualizar antes de jugar: el botón **Actualizar** aparece en la
 serie. Tus ajustes, shaders y paquetes de recursos se quedan. Si pasa a usar otro modpack, se crea una instancia nueva y

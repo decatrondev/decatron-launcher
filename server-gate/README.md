@@ -21,7 +21,7 @@ A Fabric mod for the streamer's Minecraft server. Only the players accepted in t
 ## Rules
 
 - When in doubt, closed. Without a key, or with one that no longer works, only server operators (ops) get in.
-- Pressing “Play” gets the launcher a 10-minute pass, renewed while the game is open. Without a pass nobody joins; if it expires, those already playing aren't removed.
+- Pressing “Play” gets the launcher a 10-minute pass, renewed while the game is open and returned when it closes. Without a pass nobody joins; if it expires, those already playing aren't removed.
 - If Decatron doesn't respond, the last saved list applies (`config/decatron-gate-list.json`).
 - It needs `online-mode=true`. Without it, nobody gets in.
 - The server calls Decatron every 10 seconds over HTTPS; no ports to open. It sends the Minecraft version, the mod version and how many are playing.

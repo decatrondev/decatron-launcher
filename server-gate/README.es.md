@@ -21,7 +21,7 @@ Un mod de Fabric para el servidor de Minecraft del streamer. Solo entran los jug
 ## Reglas
 
 - Ante la duda, cerrada. Sin clave, o con una que ya no sirve, solo entran los administradores del servidor (ops).
-- Al pulsar «Jugar», el launcher consigue un pase de 10 minutos y lo renueva mientras el juego está abierto. Sin pase no se entra; si vence, a quien ya juega no se le saca.
+- Al pulsar «Jugar», el launcher consigue un pase de 10 minutos y lo renueva mientras el juego está abierto y lo devuelve al cerrarlo. Sin pase no se entra; si vence, a quien ya juega no se le saca.
 - Si Decatron no responde, vale la última lista guardada (`config/decatron-gate-list.json`).
 - Necesita `online-mode=true`. Sin eso no entra nadie.
 - El servidor llama a Decatron cada 10 segundos por HTTPS; no hay que abrir puertos. Manda la versión de Minecraft, la del mod y cuántos juegan.

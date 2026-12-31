@@ -42,7 +42,7 @@ You have to play with the same Minecraft account you asked to join with.
 
 The server address isn't shown. If the streamer installed the server gate, you can only join with **Play**: not by typing
 the address in Multiplayer or from another launcher. While the game stays open you can leave and reconnect; keep the
-launcher open too.
+launcher open too. Once you close the game, press **Play** again to get back in.
 
 **If the series changes** its version or modpack, you have to update before playing: the **Update** button appears in the
 series. Your settings, shaders and resource packs stay. If it moves to a different modpack, a new instance is created and

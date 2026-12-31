@@ -140,6 +140,12 @@ impl Decatron {
         self.ask(self.client.post(self.at(&format!("/{code}/play"))), pass).await
     }
 
+    /// Devuelve el pase al cerrar el juego.
+    pub async fn series_stop(&self, pass: &str, code: &str) -> Result<(), Error> {
+        let code = checked(code)?;
+        self.ask::<Value>(self.client.post(self.at(&format!("/{code}/stop"))), pass).await.map(|_| ())
+    }
+
     /// El número que hay que presentar a Mojang antes de pedir entrar. Sirve una vez.
     pub async fn series_proof(&self, pass: &str) -> Result<String, Error> {
         let v: Value = self.ask(self.client.post(self.at("/minecraft-proof")), pass).await?;

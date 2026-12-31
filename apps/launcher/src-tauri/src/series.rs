@@ -19,6 +19,8 @@ use tokio_util::sync::CancellationToken;
 
 /// Cuánto se espera a Decatron al pulsar JUGAR.
 const DOOR_WAIT: Duration = Duration::from_secs(15);
+/// Cuánto se espera al devolver el pase: mientras tanto la instancia no se puede volver a abrir.
+const GIVE_BACK_WAIT: Duration = Duration::from_secs(5);
 
 #[tauri::command]
 pub async fn series_list(s: State<'_, AppState>) -> R<List> {
@@ -115,6 +117,12 @@ pub async fn keep(s: &AppState, code: &str, every: Duration) {
             }
         }
     }
+}
+
+/// Devuelve el pase: sin el juego abierto no se entra. Si no se puede, vence solo.
+pub async fn give_back(s: &AppState, code: &str) {
+    let stop = s.accounts.with_decatron(|d, pass| async move { d.series_stop(&pass, code).await });
+    let _ = tokio::time::timeout(GIVE_BACK_WAIT, stop).await;
 }
 
 /// `Ok(Err(por qué))`: se juega sin entrar al servidor.
