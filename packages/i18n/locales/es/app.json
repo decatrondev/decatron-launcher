@@ -1164,7 +1164,7 @@
       },
       "accepted": {
         "title": "Estás dentro",
-        "body": "Juega con {{name}}, la cuenta con la que pediste entrar. No compartas la dirección del servidor."
+        "body": "Juega con {{name}}, la cuenta con la que pediste entrar. Se entra siempre con «Jugar»."
       },
       "rejected": {
         "title": "No te aceptaron en esta serie",
@@ -1191,8 +1191,6 @@
         "body": "Ya no se puede entrar a su servidor."
       }
     },
-    "copy": "Copiar dirección",
-    "copied": "Copiada",
     "noAddress": "El streamer todavía no puso la dirección del servidor.",
     "join": "Pedir entrar",
     "withdraw": "Retirar solicitud",

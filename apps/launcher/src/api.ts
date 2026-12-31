@@ -198,7 +198,7 @@ export type SeriesDetail = {
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }
-  me: { isOwner: boolean; blocked: boolean; status: SeriesMine | null; mcName: string | null; mcUuid: string | null; canPlay: boolean; serverAddress: string | null }
+  me: { isOwner: boolean; blocked: boolean; status: SeriesMine | null; mcName: string | null; mcUuid: string | null; canPlay: boolean; hasAddress: boolean }
 }
 export type LoginMethod = 'browser' | 'code'
 export type LoginStep =

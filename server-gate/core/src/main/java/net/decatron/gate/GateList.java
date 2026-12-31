@@ -1,6 +1,7 @@
 package net.decatron.gate;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -17,25 +18,40 @@ import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
 
-/** Quién puede entrar, tal como lo dijo Decatron. Se guarda en disco por si Decatron no responde. */
-public record GateList(String series, String code, boolean active, int pollSeconds, Set<UUID> players) {
+/**
+ * Quién puede entrar, tal como lo dijo Decatron. «passes»: de ellos, quién pulsó «Jugar» en el launcher; null si Decatron no lo manda.
+ * Se guarda en disco por si Decatron no responde.
+ */
+public record GateList(String series, String code, boolean active, int pollSeconds, Set<UUID> players, Set<UUID> passes) {
     public static final String FILE = "decatron-gate-list.json";
 
-    public GateList { players = Set.copyOf(players); }
+    public GateList { players = Set.copyOf(players); passes = passes == null ? null : Set.copyOf(passes); }
+
+    /** Entró con «Jugar» del launcher. */
+    boolean hasPass(UUID id) { return passes == null || passes.contains(id); }
+
+    /** Lo mismo, sin contar los pases: cambian todo el tiempo y no son noticia. */
+    boolean sameAs(GateList o) {
+        return o != null && series.equals(o.series) && java.util.Objects.equals(code, o.code) && active == o.active && players.equals(o.players);
+    }
 
     /** Lanza JsonParseException si la respuesta no es la esperada: una lista a medias no vale. */
     public static GateList parse(String json) {
         try {
             JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-            Set<UUID> players = new HashSet<>();
-            for (JsonElement e : o.getAsJsonArray("players")) players.add(uuid(e.getAsString()));
             JsonElement code = o.get("code");
             int poll = o.has("pollSeconds") ? o.get("pollSeconds").getAsInt() : 20;
             return new GateList(o.get("series").getAsString(), code == null || code.isJsonNull() ? null : code.getAsString(),
-                    o.get("active").getAsBoolean(), Math.max(10, Math.min(300, poll)), players);
+                    o.get("active").getAsBoolean(), Math.max(10, Math.min(300, poll)), ids(o, "players"), o.has("passes") ? ids(o, "passes") : null);
         } catch (RuntimeException e) {
             throw new JsonParseException("Respuesta inesperada", e);
         }
+    }
+
+    private static Set<UUID> ids(JsonObject o, String field) {
+        Set<UUID> out = new HashSet<>();
+        for (JsonElement e : o.getAsJsonArray(field)) out.add(uuid(e.getAsString()));
+        return out;
     }
 
     static UUID uuid(String s) {
@@ -57,12 +73,17 @@ public record GateList(String series, String code, boolean active, int pollSecon
         o.addProperty("code", code);
         o.addProperty("active", active);
         o.addProperty("pollSeconds", pollSeconds);
-        com.google.gson.JsonArray a = new com.google.gson.JsonArray();
-        players.stream().map(UUID::toString).sorted().forEach(a::add);
-        o.add("players", a);
+        o.add("players", array(players));
+        if (passes != null) o.add("passes", array(passes));
         Path tmp = dir.resolve(FILE + ".tmp");
         Files.writeString(tmp, new Gson().toJson(o), StandardCharsets.UTF_8);
         Files.move(tmp, dir.resolve(FILE), StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static JsonArray array(Set<UUID> ids) {
+        JsonArray a = new JsonArray();
+        ids.stream().map(UUID::toString).sorted().forEach(a::add);
+        return a;
     }
 
     static GateList load(Path dir, String key) {

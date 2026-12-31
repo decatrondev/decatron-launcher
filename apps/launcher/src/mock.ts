@@ -124,7 +124,7 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
     rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',
     requirement: { mode: c.code === 'abiert0005' ? 'followers' : 'subscribers', minSubTier: 1, minFollowDays: 30, approval: 'manual' },
   },
-  me: { isOwner: false, blocked: false, status: me, mcName: me && 'Ana_Builds', mcUuid: me && 'a', canPlay: me === 'accepted' && c.status !== 'ended', serverAddress: me === 'accepted' && c.status !== 'ended' ? 'play.ejemplo.net' : null },
+  me: { isOwner: false, blocked: false, status: me, mcName: me && 'Ana_Builds', mcUuid: me && 'a', canPlay: me === 'accepted' && c.status !== 'ended', hasAddress: true },
 })
 
 const installedLoaders: LoaderRow[] = [

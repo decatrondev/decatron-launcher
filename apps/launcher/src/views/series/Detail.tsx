@@ -5,7 +5,7 @@ import { api, errorCode, type Instance, type SeriesDetail } from '../../api'
 import { Face, useAccounts } from '../../accounts'
 import { PlayButton, useGames } from '../../games'
 import { LOADER_NAMES } from '../../loaders'
-import { BackIcon, CheckIcon } from '../../shell/icons'
+import { BackIcon } from '../../shell/icons'
 import { isReady, useStore } from '../../store'
 import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
@@ -25,7 +25,6 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   const [actionError, setActionError] = useState<string | null>(null)
   const [open, setOpen] = useState<'join' | 'leave' | null>(null)
   const [busy, setBusy] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const load = useCallback(() => {
     api.getSeries(code).then(d => { setDetail(d); setError(null) }).catch(e => setError(errorCode(e)))
@@ -55,7 +54,6 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
     setActionError(null)
     api.leaveSeries(s.code).then(load).catch(e => setActionError(errorCode(e))).finally(() => setBusy(false))
   }
-  const copy = (text: string) => { navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }).catch(() => {}) }
   const r = s.requirement
   const need = t(`series.need.${r.mode}`, { tier: r.minSubTier })
     + (r.mode === 'followers' && r.minFollowDays > 0 ? ` ${t('series.needDays', { count: r.minFollowDays })}` : '')
@@ -79,10 +77,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
         <p className="muted small">{t(`series.now.${situation}.body`, { name: me.mcName ?? '', host: s.host.displayName })}</p>
         {situation === 'accepted' && <Ready detail={detail} onAccounts={onAccounts} />}
         {situation !== 'accepted' && local && <p className="muted small">{t('series.kept', { name: local.name })}</p>}
-        {situation === 'accepted' && (me.serverAddress
-          ? <div className="setting-actions"><code className="series-address">{me.serverAddress}</code>
-            <Button size="sm" variant="soft" onClick={() => copy(me.serverAddress!)}>{copied ? <><CheckIcon /> {t('series.copied')}</> : t('series.copy')}</Button></div>
-          : <p className="muted small">{t('series.noAddress')}</p>)}
+        {situation === 'accepted' && !me.hasAddress && <p className="muted small">{t('series.noAddress')}</p>}
         {actionError && <Notice tone="warn" title={explain(actionError).title}>{explain(actionError).body}</Notice>}
         <div className="setting-actions">
           {situation === 'can' && <Button variant="primary" onClick={() => setOpen('join')}>{t('series.join')}</Button>}
@@ -164,7 +159,7 @@ function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail
         <Notice title={t('series.oldTitle')}>
           {t('series.oldBody', { game })} <Button size="sm" variant="primary" onClick={() => prepare(s.code)}>{t('mods.update')}</Button>
         </Notice>
-      ) : (me.serverAddress || !isReady(i)) && (
+      ) : (me.hasAddress || !isReady(i)) && (
         <>
           <p className="muted small">{t(isReady(i) ? 'series.playBody' : 'series.installBody')}</p>
           <span><PlayButton instance={i} onNeedAccount={onAccounts} /></span>

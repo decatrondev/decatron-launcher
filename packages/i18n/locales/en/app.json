@@ -1164,7 +1164,7 @@
       },
       "accepted": {
         "title": "You're in",
-        "body": "Play as {{name}}, the account you asked to join with. Don't share the server address."
+        "body": "Play as {{name}}, the account you asked to join with. You always join with “Play”."
       },
       "rejected": {
         "title": "You weren't accepted in this series",
@@ -1191,8 +1191,6 @@
         "body": "Its server can no longer be joined."
       }
     },
-    "copy": "Copy address",
-    "copied": "Copied",
     "noAddress": "The streamer hasn't added the server address yet.",
     "join": "Ask to join",
     "withdraw": "Withdraw request",

@@ -500,7 +500,6 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .375rem 1.25rem; line-height: 1.5; }
 .series-facts dt { color: var(--muted); }
 .series-facts dd { margin: 0; overflow-wrap: anywhere; }
-.series-address { padding: .375rem .625rem; background: var(--chip); border-radius: .5rem; color: var(--strong); user-select: all; overflow-wrap: anywhere; }
 .series-player { display: flex; align-items: center; gap: .75rem; }
 .series-player > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .series-rules { max-height: 11rem; overflow-y: auto; padding: .625rem .75rem; background: var(--chip); border-radius: .625rem; }

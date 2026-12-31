@@ -26,7 +26,7 @@ En cada serie se entra con una sola cuenta de Minecraft por cuenta de Decatron.
 | Estado | Qué pasa |
 |--------|----------|
 | En revisión | El streamer todavía no respondió. Puedes cerrar el launcher: la solicitud queda guardada. |
-| Aceptado | Estás dentro. Cuando el streamer la ponga, verás la dirección del servidor. |
+| Aceptado | Estás dentro. Cuando el streamer tenga listo el servidor, podrás jugar. |
 | No aceptado | El streamer dijo que no. Solo él puede cambiarlo. |
 | Fuera de la serie | Estabas dentro y el streamer te sacó. |
 | Terminada | La serie acabó y ya no se entra a su servidor. |
@@ -38,7 +38,11 @@ En cada serie se entra con una sola cuenta de Minecraft por cuenta de Decatron.
    modpack y la versión de la serie. Tus otras instancias no se tocan.
 2. Pulsa **Jugar**: se abre Minecraft y entra directo al servidor. Desde la instancia funciona igual.
 
-Hay que jugar con la misma cuenta de Minecraft con la que pediste entrar. No compartas la dirección del servidor.
+Hay que jugar con la misma cuenta de Minecraft con la que pediste entrar. 
+
+La dirección del servidor no se muestra. Si el streamer instaló la puerta del servidor, solo se entra con **Jugar**: ni
+copiando la dirección en Multijugador ni desde otro launcher. Mientras el juego siga abierto puedes salir y volver a
+conectarte; deja también abierto el launcher.
 
 **Si la serie cambia** de versión o de modpack, hay que actualizar antes de jugar: el botón **Actualizar** aparece en la
 serie. Tus ajustes, shaders y paquetes de recursos se quedan. Si pasa a usar otro modpack, se crea una instancia nueva y
@@ -61,6 +65,9 @@ hay que entrar otra vez con Decatron o Decatron no respondió.
 - El streamer y su equipo ven tu nombre de Decatron, tu nombre de Minecraft y tu respuesta.
 
 ## Si algo falla
+
+Si al entrar el servidor dice que se entra con «Jugar» y acabas de pulsarlo, espera unos segundos y vuelve a conectarte. No
+es un error.
 
 | Aviso | Qué hacer |
 |-------|-----------|

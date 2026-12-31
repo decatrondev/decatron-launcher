@@ -40,6 +40,8 @@ public final class Gate {
     private volatile State state = State.STARTING;
     private volatile GateList list;
     private boolean offline;
+    private final Object bell = new Object();
+    private long lastSync;
 
     Gate(Path dir, Host host, Brand brand) { this.dir = dir; this.host = host; this.brand = brand; }
 
@@ -52,7 +54,13 @@ public final class Gate {
         t.start();
     }
 
-    /** null = puede entrar; si no, el mensaje que verá. Antes de arrancar, cerrada. */
+    /** Al entrar: null = puede; si no, el mensaje que verá. Hace falta el pase del launcher. Antes de arrancar, cerrada. */
+    public static String entry(UUID id, boolean admin) {
+        Gate g = current;
+        return g == null ? "Decatron Gate..." : g.enter(id, admin);
+    }
+
+    /** Lo mismo para quien ya está dentro: que se le venza el pase no lo saca. */
     public static String denied(UUID id, boolean admin) {
         Gate g = current;
         return g == null ? "Decatron Gate..." : g.check(id, admin);
@@ -80,9 +88,17 @@ public final class Gate {
         while (true) {
             sync();
             GateList l = list;
-            try { Thread.sleep(1000L * (state == State.BAD_KEY ? 60 : l == null ? 20 : l.pollSeconds())); }
-            catch (InterruptedException e) { return; }
+            synchronized (bell) {
+                lastSync = System.nanoTime();
+                try { bell.wait(1000L * (state == State.BAD_KEY ? 60 : l == null ? 20 : l.pollSeconds())); }
+                catch (InterruptedException e) { return; }
+            }
         }
+    }
+
+    /** Alguien llegó sin pase: puede que acabe de pulsar «Jugar». Se pregunta ya, como mucho cada 3 segundos. */
+    private void hurry() {
+        synchronized (bell) { if (System.nanoTime() - lastSync > 3_000_000_000L) bell.notifyAll(); }
     }
 
     /** Una vuelta: pide la lista y, si llegó, revisa a los que están dentro. */
@@ -106,12 +122,15 @@ public final class Gate {
             if (res.statusCode() != 200) throw new IOException("HTTP " + res.statusCode());
             GateList fresh = GateList.parse(res.body());
             GateList before = list;
-            boolean news = state != State.READY || offline || !fresh.equals(before);
+            boolean news = state != State.READY || offline || !fresh.sameAs(before);
+            boolean save = news || !fresh.equals(before);
             list = fresh;
             state = State.READY;
             offline = false;
             if (news) {
                 host.info("Serie «" + fresh.series() + "»: " + (fresh.active() ? fresh.players().size() + " jugadores aceptados / accepted players" : "no está activa, solo entran los administradores / not active, operators only"));
+            }
+            if (save) {
                 try { fresh.save(dir, config.key()); }
                 catch (IOException e) { host.warn("No se pudo guardar la lista: " + e.getMessage()); }
             }
@@ -126,6 +145,16 @@ public final class Gate {
             // Nada de aquí puede tumbar el hilo: la lista dejaría de actualizarse en silencio
             host.warn("Error inesperado: " + e);
         }
+    }
+
+    String enter(UUID id, boolean admin) {
+        String why = check(id, admin);
+        if (why != null || admin) return why;
+        GateList l = list;
+        if (l == null || l.hasPass(id)) return null;
+        hurry();
+        return text("A esta serie se entra con «Jugar» desde " + brand.launcher() + ".\nSi acabas de pulsarlo, vuelve a intentarlo en unos segundos.",
+                "Join this series with “Play” in " + brand.launcher() + ".\nIf you just pressed it, try again in a few seconds.");
     }
 
     String check(UUID id, boolean admin) {

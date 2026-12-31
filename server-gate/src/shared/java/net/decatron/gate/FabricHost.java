@@ -17,6 +17,7 @@ public final class FabricHost implements Gate.Host {
 
     public static void started(DedicatedServer server) {
         if (!server.usesAuthentication()) LOG.warn("online-mode=false: la puerta no puede saber quien es cada jugador y no deja entrar a nadie. / online-mode=false: nobody can join.");
+        if (server.getPlayerList().isUsingWhitelist()) LOG.warn("La lista blanca de Minecraft esta encendida y tambien rechaza a los aceptados: pon white-list=false en server.properties. / Minecraft's whitelist is on and also rejects accepted players: set white-list=false in server.properties.");
         Gate.start(FabricLoader.getInstance().getConfigDir(), new FabricHost(server));
     }
 

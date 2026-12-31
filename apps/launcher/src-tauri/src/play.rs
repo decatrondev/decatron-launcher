@@ -139,7 +139,7 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
         _ = stop.cancelled() => Err(err("cancelled")),
         r = open(&s, &i) => r,
     };
-    let (opened, without_server) = match opened {
+    let (opened, without_server, renew) = match opened {
         Ok(o) => o,
         Err(e) => {
             s.games.0.lock().unwrap().remove(&id);
@@ -159,8 +159,17 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
         }
     }
     tauri::async_runtime::spawn(async move {
-        let (how, code) = opened.wait(&stop).await;
         let s = app.state::<AppState>();
+        let keep = async {
+            if let Some((code, every)) = &renew {
+                crate::series::keep(&s, code, *every).await;
+            }
+            std::future::pending::<()>().await
+        };
+        let (how, code) = tokio::select! {
+            end = opened.wait(&stop) => end,
+            _ = keep => unreachable!(),
+        };
         s.games.0.lock().unwrap().remove(&id);
         announce(&app);
         let _ = app.emit("game-ended", Ended { id, how, code });
@@ -175,7 +184,10 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
     Ok(Opened { without_server })
 }
 
-async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>)> {
+/// El pase de la serie que hay que renovar mientras se juega: su código y cada cuánto.
+type Renew = Option<(String, Duration)>;
+
+async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, Renew)> {
     let l = s.layout();
     // Una actualización del modpack que quedó a medias y no se pudo deshacer: se intenta otra vez.
     launcher_import::update::recover_one(&l, &i.folder)?;
@@ -243,12 +255,21 @@ async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>)> 
         },
         user_jvm: user_jvm(memory, &extra, &suggested_jvm(&v, &s.platform)),
     });
-    let running = Running::start(&cmd, &l.instance_log(&i.folder), &account.access_token).map_err(|e| {
+    // Lo que no se escribe en el registro que guarda y muestra el launcher.
+    let mut hidden = vec![account.access_token.clone()];
+    if let Door::Open { address, .. } = &door {
+        hidden.extend(launcher_core::series::server(address).map(|(host, _)| host.to_string()));
+    }
+    let running = Running::start(&cmd, &l.instance_log(&i.folder), hidden).map_err(|e| {
         // Sin el comando: lleva datos de la sesión.
         eprintln!("no se pudo abrir el juego: {e}");
         err("launch_failed")
     })?;
-    Ok((running, if let Door::Closed(why) = door { Some(why) } else { None }))
+    Ok(match (door, &i.config.series) {
+        (Door::Closed(why), _) => (running, Some(why), None),
+        (Door::Open { renew, .. }, Some(link)) => (running, None, Some((link.code.clone(), renew))),
+        _ => (running, None, None),
+    })
 }
 
 /// El Java con el que se abre: el de la instancia, el de Ajustes o el de Mojang que pide la versión.
@@ -285,7 +306,7 @@ struct Running {
 struct Log {
     file: std::fs::File,
     written: u64,
-    secret: String,
+    hidden: Vec<String>,
 }
 
 impl Log {
@@ -293,8 +314,8 @@ impl Log {
         if self.written > LOG_MAX {
             return;
         }
-        // Las versiones viejas escriben la sesión en su registro: nunca se guarda.
-        let clean = text.replace(&self.secret, "***");
+        // Las versiones viejas escriben la sesión en su registro, y todas la dirección a la que entran: nunca se guardan.
+        let clean = self.hidden.iter().filter(|h| !h.is_empty()).fold(text.to_string(), |t, h| t.replace(h.as_str(), "***"));
         self.written += clean.len() as u64 + 1;
         let _ = writeln!(self.file, "{clean}");
         if self.written > LOG_MAX {
@@ -304,8 +325,8 @@ impl Log {
 }
 
 impl Running {
-    fn start(cmd: &LaunchCommand, log: &Path, secret: &str) -> std::io::Result<Running> {
-        let log = Arc::new(Mutex::new(Log { file: std::fs::File::create(log)?, written: 0, secret: secret.into() }));
+    fn start(cmd: &LaunchCommand, log: &Path, hidden: Vec<String>) -> std::io::Result<Running> {
+        let log = Arc::new(Mutex::new(Log { file: std::fs::File::create(log)?, written: 0, hidden }));
         let mut c = tokio::process::Command::new(&cmd.program);
         c.args(&cmd.args).current_dir(&cmd.cwd).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
         #[cfg(windows)]
@@ -411,16 +432,16 @@ mod tests {
     async fn run(script: &str, stop: &CancellationToken) -> ((&'static str, Option<i32>), String) {
         let dir = tempfile::tempdir().unwrap();
         let log = dir.path().join("game.log");
-        let r = Running::start(&sh(dir.path(), script), &log, "SECRETO").unwrap();
+        let r = Running::start(&sh(dir.path(), script), &log, vec!["SECRETO".into(), "play.ejemplo.net".into()]).unwrap();
         let end = r.wait(stop).await;
         (end, tail(&log).unwrap())
     }
 
     #[tokio::test]
     async fn cierre_normal_y_registro_sin_la_sesion() {
-        let (end, log) = run("echo Hola; echo 'Session ID is token:SECRETO:x' >&2", &CancellationToken::new()).await;
+        let (end, log) = run("echo Hola; echo 'Session ID is token:SECRETO:x' >&2; echo 'Connecting to play.ejemplo.net, 25565'", &CancellationToken::new()).await;
         assert_eq!(end, ("closed", Some(0)));
-        assert!(log.contains("Hola") && log.contains("token:***:x") && !log.contains("SECRETO"));
+        assert!(log.contains("Hola") && log.contains("token:***:x") && !log.contains("SECRETO") && log.contains("Connecting to ***, 25565"));
     }
 
     #[tokio::test]

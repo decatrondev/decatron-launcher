@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Un mod de Fabric para el servidor de Minecraft del streamer. Solo entran los jugadores aceptados en su serie de Decatron; a quien se expulsa o bloquea en el panel lo saca en segundos. Va solo en el servidor: los jugadores no instalan nada, y no necesita Fabric API.
+Un mod de Fabric para el servidor de Minecraft del streamer. Solo entran los jugadores aceptados en su serie de Decatron, y solo con «Jugar» en Decatron Launcher; a quien se expulsa o bloquea en el panel lo saca en segundos. Va solo en el servidor: los jugadores no instalan nada, y no necesita Fabric API.
 
 | Minecraft | Java | Archivo |
 |---|---|---|
@@ -15,14 +15,16 @@ Un mod de Fabric para el servidor de Minecraft del streamer. Solo entran los jug
 1. Haz una copia del mundo. El servidor necesita [Fabric](https://fabricmc.net/use/server/).
 2. Pon el archivo en `mods`.
 3. En el panel: Series > tu serie > Juego y servidor > Puerta del servidor. Crea la clave y pon el archivo descargado en `config`.
-4. Reinicia. El panel muestra «Conectada».
+4. En `server.properties` pon `white-list=false`. En las versiones nuevas de Minecraft viene encendida y rechaza también a los aceptados.
+5. Reinicia. El panel muestra «Conectada».
 
 ## Reglas
 
 - Ante la duda, cerrada. Sin clave, o con una que ya no sirve, solo entran los administradores del servidor (ops).
+- Al pulsar «Jugar», el launcher consigue un pase de 10 minutos y lo renueva mientras el juego está abierto. Sin pase no se entra; si vence, a quien ya juega no se le saca.
 - Si Decatron no responde, vale la última lista guardada (`config/decatron-gate-list.json`).
 - Necesita `online-mode=true`. Sin eso no entra nadie.
-- El servidor llama a Decatron cada 20 segundos por HTTPS; no hay que abrir puertos. Manda la versión de Minecraft, la del mod y cuántos juegan.
+- El servidor llama a Decatron cada 10 segundos por HTTPS; no hay que abrir puertos. Manda la versión de Minecraft, la del mod y cuántos juegan.
 
 ## Compilar
 

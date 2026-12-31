@@ -1,5 +1,5 @@
 //! Las series de Minecraft de Decatron: verlas, pedir entrar y salir, en nombre de la cuenta conectada.
-//! La dirección del servidor solo llega si la persona fue aceptada y la serie está activa.
+//! La dirección del servidor solo llega al jugar, a quien fue aceptado, y no se muestra.
 
 use crate::decatron::Decatron;
 use crate::{parse, send, service, Error};
@@ -91,7 +91,18 @@ pub struct Me {
     pub mc_name: Option<String>,
     pub mc_uuid: Option<String>,
     pub can_play: bool,
-    pub server_address: Option<String>,
+    /// Si el streamer ya puso la dirección. La dirección no viaja aquí.
+    #[serde(default)]
+    pub has_address: bool,
+}
+
+/// Lo que se recibe al jugar. Sin `Debug` ni `Serialize`: la dirección no debe llegar a la interfaz ni a un registro.
+#[derive(Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Pass {
+    pub server_address: String,
+    /// Cada cuánto hay que pedirlo otra vez mientras el juego está abierto.
+    pub renew_seconds: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -121,6 +132,12 @@ impl Decatron {
     pub async fn series_get(&self, pass: &str, code: &str) -> Result<Detail, Error> {
         let code = checked(code)?;
         self.detail(self.client.get(self.at(&format!("/{code}"))), pass).await
+    }
+
+    /// El pase para la puerta del servidor y su dirección. También lo renueva.
+    pub async fn series_play(&self, pass: &str, code: &str) -> Result<Pass, Error> {
+        let code = checked(code)?;
+        self.ask(self.client.post(self.at(&format!("/{code}/play"))), pass).await
     }
 
     /// El número que hay que presentar a Mojang antes de pedir entrar. Sirve una vez.
@@ -175,9 +192,10 @@ fn checked(code: &str) -> Result<String, Error> {
 
 /// Motivos del bot que la interfaz sabe explicar.
 fn refused(e: &str) -> Option<&'static str> {
-    const KNOWN: [&str; 15] = [
+    const KNOWN: [&str; 17] = [
         "not_found", "no_account", "not_open", "rules_required", "invalid_mc", "proof_expired", "proof_failed", "mojang_down",
         "not_eligible", "full", "blocked", "rejected", "removed", "mc_taken", "invalid_status",
+        "cannot_play", "no_address",
     ];
     match e {
         // La sesión se dio antes de que existieran las series: hay que aceptar el permiso nuevo.

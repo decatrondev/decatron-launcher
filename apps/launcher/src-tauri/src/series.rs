@@ -4,7 +4,7 @@
 use crate::commands::{err, R};
 use crate::import::{BlockedFile, New};
 use crate::state::AppState;
-use launcher_auth::series::{Detail, List, Series};
+use launcher_auth::series::{Detail, List, Pass, Series};
 use launcher_core::instance::SeriesLink;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
@@ -65,11 +65,10 @@ fn wanted(s: &Series) -> Option<Wanted<'_>> {
 }
 
 /// Si al jugar se entra al servidor de la serie.
-#[derive(Debug)]
 pub enum Door {
     NotSeries,
-    /// `player`: la cuenta de Minecraft que aceptó el streamer.
-    Open { address: String, player: Option<String> },
+    /// `player`: la cuenta de Minecraft que aceptó el streamer. `renew`: cada cuánto se renueva el pase.
+    Open { address: String, player: Option<String>, renew: Duration },
     /// Se juega sin entrar al servidor, y por qué.
     Closed(&'static str),
 }
@@ -77,10 +76,23 @@ pub enum Door {
 /// Pregunta a Decatron si la persona puede entrar. Con la serie en marcha y la instancia atrasada no se juega:
 /// primero se actualiza.
 pub async fn door(s: &AppState, i: &Instance, code: &str) -> R<Door> {
-    match tokio::time::timeout(DOOR_WAIT, get(s, code)).await {
-        Ok(Ok(d)) => decide(&d, i),
+    let ask = async || -> R<Door> {
+        let d = get(s, code).await?;
+        if let Err(why) = decide(&d, i)? {
+            return Ok(Door::Closed(why));
+        }
+        let p = pass(s, code).await?;
+        Ok(match server(&p.server_address) {
+            Some(_) => Door::Open { address: p.server_address.trim().to_string(), player: d.me.mc_uuid, renew: Duration::from_secs(p.renew_seconds.clamp(30, 600)) },
+            None => Door::Closed("series_no_address"),
+        })
+    };
+    match tokio::time::timeout(DOOR_WAIT, ask()).await {
+        Ok(Err(e)) if e.code == "series_outdated" => Err(e),
+        Ok(Ok(d)) => Ok(d),
         Ok(Err(e)) => Ok(Door::Closed(match e.code {
-            "not_found" => "series_closed",
+            "not_found" | "cannot_play" => "series_closed",
+            "no_address" => "series_no_address",
             "no_decatron" | "sign_in_again" | "new_permission" => "series_no_decatron",
             _ => "series_unreachable",
         })),
@@ -88,17 +100,32 @@ pub async fn door(s: &AppState, i: &Instance, code: &str) -> R<Door> {
     }
 }
 
-fn decide(d: &Detail, i: &Instance) -> R<Door> {
+async fn pass(s: &AppState, code: &str) -> R<Pass> {
+    s.accounts.with_decatron(|d, pass| async move { d.series_play(&pass, code).await }).await
+}
+
+/// Mientras el juego está abierto, mantiene el pase: sin él no podría volver a conectarse. Si Decatron falla se sigue
+/// intentando; si dice que ya no puede jugar, no se insiste.
+pub async fn keep(s: &AppState, code: &str, every: Duration) {
+    loop {
+        tokio::time::sleep(every).await;
+        if let Err(e) = pass(s, code).await {
+            if matches!(e.code, "cannot_play" | "not_found" | "no_address" | "no_decatron" | "sign_in_again") {
+                return;
+            }
+        }
+    }
+}
+
+/// `Ok(Err(por qué))`: se juega sin entrar al servidor.
+fn decide(d: &Detail, i: &Instance) -> R<Result<(), &'static str>> {
     if !d.me.can_play {
-        return Ok(Door::Closed("series_closed"));
+        return Ok(Err("series_closed"));
     }
     if wanted(&d.series).is_none_or(|w| step(&i.config, w) != Step::Ready) {
         return Err(err("series_outdated"));
     }
-    Ok(match d.me.server_address.as_deref() {
-        Some(a) if server(a).is_some() => Door::Open { address: a.trim().to_string(), player: d.me.mc_uuid.clone() },
-        _ => Door::Closed("series_no_address"),
-    })
+    Ok(if d.me.has_address { Ok(()) } else { Err("series_no_address") })
 }
 
 /// Une una instancia recién hecha a su serie y suelta la que tenía antes, que queda como una instancia más.
@@ -191,13 +218,13 @@ async fn pick_loader(s: &AppState, w: Wanted<'_>) -> R<Option<LoaderRef>> {
 mod tests {
     use super::*;
 
-    fn detail(can_play: bool, address: Option<&str>, mc: &str, loader: &str) -> Detail {
+    fn detail(can_play: bool, address: bool, mc: &str, loader: &str) -> Detail {
         serde_json::from_value(serde_json::json!({
             "series": { "code": "abcdefghij", "name": "Islas", "description": "", "imageUrl": null, "status": "open", "maxPlayers": 20, "accepted": 1,
                 "mcVersion": mc, "loader": loader, "packProjectId": null, "packVersionId": null, "packTitle": null, "packVersionName": null,
                 "startsAt": null, "endsAt": null, "rules": "", "question": "", "host": { "login": "a", "displayName": "A", "platform": "twitch" },
                 "requirement": { "mode": "everyone", "minSubTier": 1, "minFollowDays": 0, "approval": "manual" } },
-            "me": { "isOwner": false, "blocked": false, "status": "accepted", "mcName": "Ana", "mcUuid": "abc", "canPlay": can_play, "serverAddress": address }
+            "me": { "isOwner": false, "blocked": false, "status": "accepted", "mcName": "Ana", "mcUuid": "abc", "canPlay": can_play, "hasAddress": address }
         }))
         .unwrap()
     }
@@ -213,19 +240,17 @@ mod tests {
     fn cuando_se_entra_al_servidor() {
         let (_d, _l, i) = setup();
         let why = |d: Detail| match decide(&d, &i) {
-            Ok(Door::Open { address, player }) => format!("{address} {}", player.unwrap()),
-            Ok(Door::Closed(w)) => w.into(),
-            Ok(Door::NotSeries) => unreachable!(),
+            Ok(Ok(())) => "entra".into(),
+            Ok(Err(w)) => w.to_string(),
             Err(e) => format!("error {}", e.code),
         };
-        assert_eq!(why(detail(true, Some("play.ejemplo.net"), "26.3", "vanilla")), "play.ejemplo.net abc");
-        assert_eq!(why(detail(true, None, "26.3", "vanilla")), "series_no_address");
-        assert_eq!(why(detail(true, Some("--demo"), "26.3", "vanilla")), "series_no_address");
+        assert_eq!(why(detail(true, true, "26.3", "vanilla")), "entra");
+        assert_eq!(why(detail(true, false, "26.3", "vanilla")), "series_no_address");
         // En marcha y con otra versión: primero se actualiza.
-        assert_eq!(why(detail(true, Some("play.ejemplo.net"), "26.4", "vanilla")), "error series_outdated");
-        assert_eq!(why(detail(true, Some("play.ejemplo.net"), "26.3", "desconocido")), "error series_outdated");
+        assert_eq!(why(detail(true, true, "26.4", "vanilla")), "error series_outdated");
+        assert_eq!(why(detail(true, true, "26.3", "desconocido")), "error series_outdated");
         // Fuera o terminada: se juega sin servidor, aunque la versión sea otra.
-        assert_eq!(why(detail(false, None, "26.4", "vanilla")), "series_closed");
+        assert_eq!(why(detail(false, false, "26.4", "vanilla")), "series_closed");
     }
 
     #[test]

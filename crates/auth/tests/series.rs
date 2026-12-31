@@ -33,13 +33,13 @@ fn card(code: &str, image: &str, me: Value) -> Value {
         "loader": "vanilla", "packTitle": null, "startsAt": "2026-12-30T20:00:00Z", "endsAt": null, "host": host(), "me": me})
 }
 
-fn detail(status: Value, address: Value) -> Value {
+fn detail(status: Value, can_play: bool) -> Value {
     json!({"success": true,
         "series": {"code": "abcdefghij", "name": "Islas", "description": "", "imageUrl": "https://otro.example/x.webp", "bannerUrl": "/api/public/series/assets/1/b.webp", "status": "open", "maxPlayers": 20,
             "accepted": 3, "mcVersion": "26.1.2", "loader": "vanilla", "packProjectId": null, "packVersionId": null, "packTitle": null, "packVersionName": null,
             "startsAt": null, "endsAt": null, "rules": "No romper", "question": "", "host": host(),
             "requirement": {"mode": "everyone", "minSubTier": 1, "minFollowDays": 0, "approval": "manual"}},
-        "me": {"isOwner": false, "blocked": false, "status": status, "mcName": null, "mcUuid": null, "requestedAt": null, "canPlay": address.is_string(), "serverAddress": address}})
+        "me": {"isOwner": false, "blocked": false, "status": status, "mcName": null, "mcUuid": null, "requestedAt": null, "canPlay": can_play, "hasAddress": true}})
 }
 
 async fn list(h: HeaderMap) -> R {
@@ -51,9 +51,17 @@ async fn list(h: HeaderMap) -> R {
 
 async fn one(h: HeaderMap, Path(code): Path<String>) -> R {
     gate(&h).unwrap_or_else(|| match code.as_str() {
-        "abcdefghij" => (StatusCode::OK, Json(detail(json!("accepted"), json!("play.ejemplo.net")))),
+        "abcdefghij" => (StatusCode::OK, Json(detail(json!("accepted"), true))),
         "raro123456" => no(400, "algo_que_no_se_conoce"),
         _ => no(404, "not_found"),
+    })
+}
+
+async fn play(h: HeaderMap, Path(code): Path<String>) -> R {
+    gate(&h).unwrap_or_else(|| match code.as_str() {
+        "abcdefghij" => (StatusCode::OK, Json(json!({"success": true, "serverAddress": "play.ejemplo.net", "renewSeconds": 180}))),
+        "sindireccion" => no(400, "no_address"),
+        _ => no(400, "cannot_play"),
     })
 }
 
@@ -61,7 +69,7 @@ async fn join(h: HeaderMap, Path(_): Path<String>, Json(b): Json<Value>) -> R {
     gate(&h).unwrap_or_else(|| match b["acceptRules"] == json!(true) {
         true => {
             assert_eq!((&b["mcName"], &b["answer"]), (&json!("Ana_MC"), &json!("hola")));
-            (StatusCode::OK, Json(detail(json!("pending"), Value::Null)))
+            (StatusCode::OK, Json(detail(json!("pending"), false)))
         }
         false => no(400, "rules_required"),
     })
@@ -84,6 +92,7 @@ async fn start() -> String {
         .route("/api/launcher/series/minecraft-proof", post(|| async { Json(json!({"success": true, "serverId": NUMBER})) }))
         .route("/api/launcher/series/{code}", get(one))
         .route("/api/launcher/series/{code}/join", post(join))
+        .route("/api/launcher/series/{code}/play", post(play))
         .route("/api/launcher/series/{code}/leave", post(|| async { Json(json!({"success": true})) }))
         .route("/session/minecraft/join", post(mojang));
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -113,10 +122,16 @@ async fn lista_detalle_pedir_y_salir() {
     assert_eq!(l.open[0].image_url, None);
     let one = d.series_get("acc", "https://ejemplo.net/abcdefghij").await.unwrap();
     assert_eq!(one.series.banner_url, Some(format!("{site}/api/public/series/assets/1/b.webp")));
-    assert_eq!((one.series.image_url, one.me.server_address.as_deref()), (None, Some("play.ejemplo.net")));
+    assert_eq!((one.series.image_url, one.me.can_play, one.me.has_address), (None, true, true));
+    // La dirección llega solo al jugar.
+    let p = d.series_play("acc", "abcdefghij").await.unwrap();
+    assert_eq!((p.server_address.as_str(), p.renew_seconds), ("play.ejemplo.net", 180));
+    for (code, why) in [("sindireccion", "no_address"), ("otraserie1", "cannot_play")] {
+        assert!(matches!(d.series_play("acc", code).await, Err(launcher_auth::Error::Refused(w)) if w == why));
+    }
     assert_eq!(d.series_proof("acc").await.unwrap(), NUMBER);
     let pending = d.series_join("acc", "abcdefghij", "Ana_MC", "hola", true).await.unwrap();
-    assert_eq!((pending.me.status.as_deref(), pending.me.server_address), (Some("pending"), None));
+    assert_eq!((pending.me.status.as_deref(), pending.me.can_play), (Some("pending"), false));
     d.series_leave("acc", "abcdefghij").await.unwrap();
 }
 

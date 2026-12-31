@@ -75,6 +75,47 @@ class GateTest {
         assertEquals(2, rechecks);
     }
 
+    static String passes(String list, UUID... ids) {
+        return list.substring(0, list.length() - 1) + ",\"passes\":[" + String.join(",", java.util.Arrays.stream(ids).map(u -> "\"" + u + "\"").toList()) + "]}";
+    }
+
+    @Test void seEntraSoloConElPaseDelLauncher() throws IOException {
+        Gate g = gate(KEY, "es");
+        g.open();
+        reply = passes(list(true, null, ANA, BETO), ANA);
+        g.sync();
+        assertNull(g.enter(ANA, false));
+        assertEquals("A esta serie se entra con «Jugar» desde Launcher X.\nSi acabas de pulsarlo, vuelve a intentarlo en unos segundos.", g.enter(BETO, false));
+        assertNull(g.enter(BETO, true));
+        // Se vence el pase: ya no entra, pero si está dentro no se le saca. Los pases no llenan el registro
+        int lines = log.size();
+        reply = passes(list(true, null, ANA, BETO));
+        g.sync();
+        assertNotNull(g.enter(ANA, false));
+        assertNull(g.check(ANA, false));
+        assertEquals(lines, log.size());
+        // Tener pase no sirve si no está aceptado
+        reply = passes(list(true, null, BETO), ANA, BETO);
+        g.sync();
+        assertTrue(g.enter(ANA, false).contains("No estás en la serie"));
+        // Decatron se cae y el servidor se reinicia: quien tenía pase vuelve a entrar; los demás, no
+        web.stop(0);
+        Gate again = gate(KEY, "es");
+        again.open();
+        again.sync();
+        assertNull(again.enter(BETO, false));
+        assertNotNull(again.enter(ANA, false));
+    }
+
+    @Test void siDecatronNoMandaPasesAlcanzaConEstarAceptado() throws IOException {
+        Gate g = gate(KEY, "es");
+        g.open();
+        reply = list(true, null, ANA);
+        g.sync();
+        assertNull(g.enter(ANA, false));
+        assertNotNull(g.enter(BETO, false));
+    }
+
     @Test void serieQueNoEstaActiva() throws IOException {
         Gate g = gate(KEY, "en");
         g.open();

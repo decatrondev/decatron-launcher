@@ -26,7 +26,7 @@ Each series allows one Minecraft account per Decatron account.
 | Status | What happens |
 |--------|--------------|
 | In review | The streamer hasn't replied yet. You can close the launcher: the request stays saved. |
-| Accepted | You're in. Once the streamer adds it, you'll see the server address. |
+| Accepted | You're in. Once the streamer has the server ready, you'll be able to play. |
 | Not accepted | The streamer said no. Only they can change it. |
 | Out of the series | You were in and the streamer removed you. |
 | Ended | The series is over and its server can no longer be joined. |
@@ -38,7 +38,11 @@ Each series allows one Minecraft account per Decatron account.
    series' modpack and version. Your other instances are not touched.
 2. Press **Play**: Minecraft opens and joins the server directly. It works the same from the instance.
 
-You have to play with the same Minecraft account you asked to join with. Don't share the server address.
+You have to play with the same Minecraft account you asked to join with.
+
+The server address isn't shown. If the streamer installed the server gate, you can only join with **Play**: not by typing
+the address in Multiplayer or from another launcher. While the game stays open you can leave and reconnect; keep the
+launcher open too.
 
 **If the series changes** its version or modpack, you have to update before playing: the **Update** button appears in the
 series. Your settings, shaders and resource packs stay. If it moves to a different modpack, a new instance is created and
@@ -61,6 +65,8 @@ ended, you have to sign in with Decatron again or Decatron didn't respond.
 - The streamer and their team see your Decatron name, your Minecraft name and your answer.
 
 ## If something fails
+
+If the server says to join with “Play” and you just pressed it, wait a few seconds and reconnect. It's not an error.
 
 | Message | What to do |
 |---------|------------|
