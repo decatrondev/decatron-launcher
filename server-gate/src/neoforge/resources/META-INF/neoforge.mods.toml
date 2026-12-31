@@ -1,0 +1,21 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "decatron_gate"
+version = "${version}"
+displayName = "${org} Gate"
+displayURL = "${orgUrl}"
+authors = "${org}"
+description = "Only the players accepted in your ${org} series can join your server. / Solo entran a tu servidor los jugadores aceptados en tu serie de ${org}."
+
+[[mixins]]
+config = "decatron-gate.mixins.json"
+
+[[dependencies.decatron_gate]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc}]"
+ordering = "NONE"
+side = "BOTH"

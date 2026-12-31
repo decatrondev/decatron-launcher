@@ -1,0 +1,20 @@
+// Común a todas las versiones. Cada versions/<cargador>-<x>/build.gradle dice: mc, jdk y sources (carpetas de src/).
+def brand = new groovy.json.JsonSlurper().parse(rootProject.file('../brand.json'))
+version = project.gate_version
+base { archivesName = "decatron-gate-${project.name}" }
+java { toolchain { languageVersion = JavaLanguageVersion.of(jdk) } }
+tasks.withType(JavaCompile).configureEach { options.release = jdk; options.encoding = 'UTF-8' }
+sourceSets.main {
+    java.srcDirs = [rootProject.file('core/src/main/java')] + sources.collect { rootProject.file("src/${it}/java") }
+    resources.srcDirs = [rootProject.file('src/brand')] + sources.collect { rootProject.file("src/${it}/resources") }
+}
+processResources {
+    def props = [version: project.version, mc: mc, java: jdk, launcher: brand.name, org: brand.org, orgUrl: brand.orgUrl, repo: brand.repo]
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml', 'pack.mcmeta', 'plugin.yml', 'decatron-gate-brand.properties']) { expand props }
+}
+tasks.named('jar') { from(rootProject.file('../LICENSE')) { rename { 'LICENSE_decatron-gate' } } }
+tasks.register('collect', Copy) {
+    from tasks.named(['remapJar', 'reobfJar'].find { project.tasks.findByName(it) } ?: 'jar')
+    into rootProject.layout.buildDirectory.dir('jars')
+}

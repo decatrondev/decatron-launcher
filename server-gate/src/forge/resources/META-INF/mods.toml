@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "decatron_gate"
+version = "${version}"
+displayName = "${org} Gate"
+displayURL = "${orgUrl}"
+authors = "${org}"
+description = "Only the players accepted in your ${org} series can join your server. / Solo entran a tu servidor los jugadores aceptados en tu serie de ${org}."
+# Va solo en el servidor: que a los jugadores no les salga como incompatible
+displayTest = "IGNORE_SERVER_VERSION"
+
+[[dependencies.decatron_gate]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${mc}]"
+ordering = "NONE"
+side = "BOTH"

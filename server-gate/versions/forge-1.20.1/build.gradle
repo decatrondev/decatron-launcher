@@ -1,0 +1,13 @@
+plugins { id 'net.neoforged.moddev.legacyforge' }
+ext { mc = '1.20.1'; jdk = 17; sources = ['shared', 'legacy', 'forge'] }
+legacyForge { enable { forgeVersion = '1.20.1-47.4.10'; disableRecompilation = true } }
+// Forge 1.20.1 usa otros nombres al correr: el refmap los traduce
+mixin {
+    add sourceSets.main, 'decatron-gate.refmap.json'
+    config 'decatron-gate.mixins.json'
+}
+dependencies { annotationProcessor 'org.spongepowered:mixin:0.8.5:processor' }
+apply from: rootProject.file('common.gradle')
+processResources { filesMatching('decatron-gate.mixins.json') { filter { it.replace('"required": true,', '"required": true, "refmap": "decatron-gate.refmap.json",') } } }
+// En Forge los enganches se declaran aquí, no en mods.toml: sin esto el complemento carga y no hace nada
+tasks.named('jar') { manifest { attributes 'MixinConfigs': 'decatron-gate.mixins.json' } }

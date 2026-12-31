@@ -1,0 +1,9 @@
+// Paper, Purpur y Spigot: un solo archivo para todas las versiones desde la 1.20.1
+plugins { id 'java' }
+ext { mc = '1.20.1'; jdk = 17; sources = ['paper'] }
+repositories {
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+    mavenCentral()
+}
+dependencies { compileOnly "org.spigotmc:spigot-api:${mc}-R0.1-SNAPSHOT" }
+apply from: rootProject.file('common.gradle')

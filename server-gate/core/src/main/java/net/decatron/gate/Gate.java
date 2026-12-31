@@ -21,6 +21,8 @@ public final class Gate {
     public interface Host {
         String minecraft();
         String loader();
+        /** Carpeta del archivo de la clave, como la ve quien administra el servidor. */
+        String folder();
         int online();
         /** En el hilo del servidor: volver a mirar a los que están dentro y sacar a quien ya no puede estar. */
         void recheck();
@@ -31,6 +33,7 @@ public final class Gate {
     enum State { STARTING, NO_KEY, BAD_CONFIG, BAD_KEY, READY }
 
     private static volatile Gate current;
+    private static volatile Thread worker;
 
     private final Path dir;
     private final Host host;
@@ -45,25 +48,36 @@ public final class Gate {
 
     Gate(Path dir, Host host, Brand brand) { this.dir = dir; this.host = host; this.brand = brand; }
 
-    public static void start(Path configDir, Host host) {
+    public static void start(Path configDir, Host host, boolean accountsVerified, boolean whitelist) {
+        if (!accountsVerified) host.warn("online-mode=false: la puerta no puede saber quien es cada jugador y no deja entrar a nadie, salvo que un proxy (Velocity, BungeeCord) mande las cuentas comprobadas. / online-mode=false: nobody can join unless a proxy forwards verified accounts.");
+        if (whitelist) host.warn("La lista blanca de Minecraft esta encendida y tambien rechaza a los aceptados: pon white-list=false en server.properties. / Minecraft's whitelist is on and also rejects accepted players: set white-list=false in server.properties.");
         Gate g = new Gate(configDir, host, Brand.read());
         current = g;
         if (!g.open()) return;
         Thread t = new Thread(g::loop, "decatron-gate");
         t.setDaemon(true);
+        worker = t;
         t.start();
     }
 
-    /** Al entrar: null = puede; si no, el mensaje que verá. Hace falta el pase del launcher. Antes de arrancar, cerrada. */
-    public static String entry(UUID id, boolean admin) {
+    /** Al apagar o recargar: la puerta queda cerrada hasta volver a arrancar. */
+    public static void stop() {
+        Thread t = worker;
+        if (t != null) t.interrupt();
+        worker = null;
+        current = null;
+    }
+
+    /** Al entrar: null = puede; si no, el mensaje que verá (con «§» para los colores). Hace falta el pase del launcher. Antes de arrancar, cerrada. */
+    public static String entry(UUID id, String name, boolean admin) {
         Gate g = current;
-        return g == null ? "Decatron Gate..." : g.enter(id, admin);
+        return g == null ? "Decatron Gate..." : g.enter(id, name, admin);
     }
 
     /** Lo mismo para quien ya está dentro: que se le venza el pase no lo saca. */
-    public static String denied(UUID id, boolean admin) {
+    public static String denied(UUID id, String name, boolean admin) {
         Gate g = current;
-        return g == null ? "Decatron Gate..." : g.check(id, admin);
+        return g == null ? "Decatron Gate..." : g.check(id, name, admin, true);
     }
 
     /** Lee la configuración y la última lista. false = no hay nada que pedir. */
@@ -71,12 +85,12 @@ public final class Gate {
         try { config = GateConfig.load(dir, brand); }
         catch (IOException e) {
             state = State.BAD_CONFIG;
-            host.warn("No se pudo leer config/" + GateConfig.FILE + ": " + e.getMessage() + ". Hasta arreglarlo solo entran los administradores. / Could not read the config: only operators can join.");
+            host.warn("No se pudo leer " + host.folder() + "/" + GateConfig.FILE + ": " + e.getMessage() + ". Hasta arreglarlo solo entran los administradores. / Could not read the config: only operators can join.");
             return false;
         }
         if (!config.hasKey()) {
             state = State.NO_KEY;
-            host.warn("Falta la clave en config/" + GateConfig.FILE + ". Hasta ponerla solo entran los administradores. / The key is missing: only operators can join.");
+            host.warn("Falta la clave en " + host.folder() + "/" + GateConfig.FILE + ". Hasta ponerla solo entran los administradores. / The key is missing: only operators can join.");
             return false;
         }
         list = GateList.load(dir, config.key());
@@ -115,7 +129,7 @@ public final class Gate {
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (res.statusCode() == 401) {
                 // La clave se cambió o la serie se borró: no entra nadie más. A los que ya juegan no se les corta.
-                if (state != State.BAD_KEY) host.warn("La clave ya no sirve. Crea otra en el panel y ponla en config/" + GateConfig.FILE + ". / The key no longer works: create a new one in the dashboard.");
+                if (state != State.BAD_KEY) host.warn("La clave ya no sirve. Crea otra en el panel y ponla en " + host.folder() + "/" + GateConfig.FILE + ". / The key no longer works: create a new one in the dashboard.");
                 state = State.BAD_KEY;
                 return;
             }
@@ -147,17 +161,18 @@ public final class Gate {
         }
     }
 
-    String enter(UUID id, boolean admin) {
-        String why = check(id, admin);
+    String enter(UUID id, String name, boolean admin) {
+        String why = check(id, name, admin, false);
         if (why != null || admin) return why;
         GateList l = list;
         if (l == null || l.hasPass(id)) return null;
         hurry();
-        return text("A esta serie se entra con «Jugar» desde " + brand.launcher() + ".\nSi acabas de pulsarlo, vuelve a intentarlo en unos segundos.",
-                "Join this series with “Play” in " + brand.launcher() + ".\nIf you just pressed it, try again in a few seconds.");
+        return own(l, "noPass", name, text("Esta serie se juega desde " + brand.launcher() + ".\nÁbrelo, entra a «" + l.series() + "» y pulsa «Jugar».\n\n¿Ya lo hiciste? Prueba otra vez en unos segundos.",
+                "This series is played from " + brand.launcher() + ".\nOpen it, go to “" + l.series() + "” and press “Play”.\n\nAlready did? Try again in a few seconds."));
     }
 
-    String check(UUID id, boolean admin) {
+    /** «inside»: ya estaba jugando. */
+    String check(UUID id, String name, boolean admin, boolean inside) {
         // Con online-mode=false cualquiera puede decir que es otra persona, también un administrador
         if (id == null || id.version() != 4) return text("Este servidor no comprueba las cuentas de Minecraft (online-mode=false).\nAvísale a quien lo administra.",
                 "This server does not verify Minecraft accounts (online-mode=false).\nTell whoever runs it.");
@@ -166,12 +181,19 @@ public final class Gate {
         return switch (state) {
             case NO_KEY, BAD_CONFIG, BAD_KEY -> text("La puerta de este servidor no está bien configurada.\nAvísale a quien lo administra.", "This server's gate is not set up correctly.\nTell whoever runs it.");
             case STARTING -> text("El servidor está arrancando.\nVuelve a intentarlo en un minuto.", "The server is starting.\nTry again in a minute.");
-            case READY -> !l.active() ? text("La serie «" + l.series() + "» no está activa ahora.", "The series “" + l.series() + "” is not active right now.")
+            case READY -> !l.active() ? own(l, "inactive", name, text("La serie «" + l.series() + "» no está activa ahora.", "The series “" + l.series() + "” is not active right now."))
                     : l.players().contains(id) ? null
-                    : text("No estás en la serie «" + l.series() + "».\n", "You are not in the series “" + l.series() + "”.\n") + (l.code() == null
+                    : inside ? own(l, "removed", name, text("Ya no estás en la serie «" + l.series() + "».", "You are no longer in the series “" + l.series() + "”."))
+                    : own(l, "notMember", name, text("No estás en la serie «" + l.series() + "».\n", "You are not in the series “" + l.series() + "”.\n") + (l.code() == null
                             ? text("Pídele el código al streamer y solicita entrar desde " + brand.launcher() + ".", "Ask the streamer for the code and request to join from " + brand.launcher() + ".")
-                            : text("Solicita entrar desde " + brand.launcher() + " con el código " + l.code() + ".", "Request to join from " + brand.launcher() + " with the code " + l.code() + "."));
+                            : text("Solicita entrar desde " + brand.launcher() + " con el código " + l.code() + ".", "Request to join from " + brand.launcher() + " with the code " + l.code() + ".")));
         };
+    }
+
+    /** El texto que escribió el streamer, o el de fábrica si no escribió ninguno. */
+    private String own(GateList l, String which, String name, String factory) {
+        String t = l.messages().get(which);
+        return t == null ? factory : t.replace("{launcher}", brand.launcher()).replace("{player}", name == null ? "" : name);
     }
 
     private String text(String es, String en) { return config.language().equals("en") ? en : es; }

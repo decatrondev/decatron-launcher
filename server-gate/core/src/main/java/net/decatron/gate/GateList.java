@@ -15,22 +15,25 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 /**
  * Quién puede entrar, tal como lo dijo Decatron. «passes»: de ellos, quién pulsó «Jugar» en el launcher; null si Decatron no lo manda.
+ * «messages»: los textos que escribió el streamer (noPass, notMember, inactive, removed); los que falten salen de fábrica.
  * Se guarda en disco por si Decatron no responde.
  */
-public record GateList(String series, String code, boolean active, int pollSeconds, Set<UUID> players, Set<UUID> passes) {
+public record GateList(String series, String code, boolean active, int pollSeconds, Set<UUID> players, Set<UUID> passes, Map<String, String> messages) {
     public static final String FILE = "decatron-gate-list.json";
 
-    public GateList { players = Set.copyOf(players); passes = passes == null ? null : Set.copyOf(passes); }
+    public GateList { players = Set.copyOf(players); passes = passes == null ? null : Set.copyOf(passes); messages = Map.copyOf(messages); }
 
     /** Entró con «Jugar» del launcher. */
     boolean hasPass(UUID id) { return passes == null || passes.contains(id); }
 
-    /** Lo mismo, sin contar los pases: cambian todo el tiempo y no son noticia. */
+    /** Lo mismo, sin contar los pases ni los textos: no son noticia. */
     boolean sameAs(GateList o) {
         return o != null && series.equals(o.series) && java.util.Objects.equals(code, o.code) && active == o.active && players.equals(o.players);
     }
@@ -42,7 +45,7 @@ public record GateList(String series, String code, boolean active, int pollSecon
             JsonElement code = o.get("code");
             int poll = o.has("pollSeconds") ? o.get("pollSeconds").getAsInt() : 20;
             return new GateList(o.get("series").getAsString(), code == null || code.isJsonNull() ? null : code.getAsString(),
-                    o.get("active").getAsBoolean(), Math.max(10, Math.min(300, poll)), ids(o, "players"), o.has("passes") ? ids(o, "passes") : null);
+                    o.get("active").getAsBoolean(), Math.max(10, Math.min(300, poll)), ids(o, "players"), o.has("passes") ? ids(o, "passes") : null, texts(o.get("messages")));
         } catch (RuntimeException e) {
             throw new JsonParseException("Respuesta inesperada", e);
         }
@@ -51,6 +54,15 @@ public record GateList(String series, String code, boolean active, int pollSecon
     private static Set<UUID> ids(JsonObject o, String field) {
         Set<UUID> out = new HashSet<>();
         for (JsonElement e : o.getAsJsonArray(field)) out.add(uuid(e.getAsString()));
+        return out;
+    }
+
+    /** Un texto raro no puede dejar al servidor sin lista: se ignora y sale el de fábrica. */
+    private static Map<String, String> texts(JsonElement e) {
+        Map<String, String> out = new HashMap<>();
+        if (e != null && e.isJsonObject()) e.getAsJsonObject().entrySet().forEach(x -> {
+            if (x.getValue().isJsonPrimitive() && !x.getValue().getAsString().isBlank() && x.getValue().getAsString().length() <= 2000) out.put(x.getKey(), x.getValue().getAsString());
+        });
         return out;
     }
 
@@ -75,6 +87,9 @@ public record GateList(String series, String code, boolean active, int pollSecon
         o.addProperty("pollSeconds", pollSeconds);
         o.add("players", array(players));
         if (passes != null) o.add("passes", array(passes));
+        JsonObject own = new JsonObject();
+        messages.forEach(own::addProperty);
+        o.add("messages", own);
         Path tmp = dir.resolve(FILE + ".tmp");
         Files.writeString(tmp, new Gson().toJson(o), StandardCharsets.UTF_8);
         Files.move(tmp, dir.resolve(FILE), StandardCopyOption.REPLACE_EXISTING);

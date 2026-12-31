@@ -1,0 +1,4 @@
+plugins { id 'net.neoforged.moddev' }
+ext { mc = '26.4.1'; jdk = 25; sources = ['shared', 'modern', 'neoforge'] }
+neoForge { enable { version = '26.4.1.9-beta'; disableRecompilation = true } }
+apply from: rootProject.file('common.gradle')

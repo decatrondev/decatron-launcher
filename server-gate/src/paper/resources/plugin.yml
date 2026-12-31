@@ -1,0 +1,7 @@
+name: DecatronGate
+version: '${version}'
+main: net.decatron.gate.PaperGate
+api-version: '1.20'
+author: ${org}
+website: ${orgUrl}
+description: Only the players accepted in your ${org} series can join your server. / Solo entran a tu servidor los jugadores aceptados en tu serie de ${org}.

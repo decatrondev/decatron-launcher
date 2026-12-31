@@ -16,7 +16,7 @@ abstract class PlayerListMixin {
     @Inject(method = "canPlayerLogin", at = @At("RETURN"), cancellable = true)
     private void decatronGate$check(SocketAddress address, NameAndId who, CallbackInfoReturnable<Component> cir) {
         if (cir.getReturnValue() != null) return;
-        String why = Gate.entry(who.id(), ((PlayerList) (Object) this).isOp(who));
+        String why = Gate.entry(who.id(), who.name(), ((PlayerList) (Object) this).isOp(who));
         if (why != null) cir.setReturnValue(Component.literal(why));
     }
 }

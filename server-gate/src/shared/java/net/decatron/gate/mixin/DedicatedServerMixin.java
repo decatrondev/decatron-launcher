@@ -1,6 +1,6 @@
 package net.decatron.gate.mixin;
 
-import net.decatron.gate.FabricHost;
+import net.decatron.gate.MinecraftHost;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class DedicatedServerMixin {
     @Inject(method = "initServer", at = @At("RETURN"))
     private void decatronGate$started(CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValue()) FabricHost.started((DedicatedServer) (Object) this);
+        if (cir.getReturnValue()) MinecraftHost.started((DedicatedServer) (Object) this);
     }
 }
