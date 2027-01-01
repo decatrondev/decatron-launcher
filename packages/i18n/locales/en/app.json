@@ -785,6 +785,8 @@
     "install": "Install",
     "installing": "Installing…",
     "starting": "Getting ready… (cancel)",
+    "startingLook": "Getting the series look ready… (cancel)",
+    "startingLookShort": "Preparing series…",
     "cancelLabel": "Cancel opening {{name}}",
     "stop": "Stop",
     "stopLabel": "Stop {{name}}",
@@ -1279,10 +1281,7 @@
     "pinned": "Pinned",
     "moreNews": "See all {{count}} posts",
     "lessNews": "See fewer",
-    "sponsors": "Series sponsors",
-    "lookTitle": "This series has its own look in Minecraft",
-    "lookBody": "To see it, Fabric has to be added to the instance. Your worlds and settings stay, and you can also play without it.",
-    "lookAdd": "Add"
+    "sponsors": "Series sponsors"
   },
   "seriesErrors": {
     "other": {

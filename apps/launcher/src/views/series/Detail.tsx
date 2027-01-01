@@ -148,7 +148,6 @@ function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail
   const task = tasks.list.find(x => x.id === p?.task)
   const known = task?.phase === 'files' && task.totalBytes > 0
   const old = i && !upToDate(i, s)
-  const plain = i && !old && s.hasGameLook && s.loader === 'vanilla' && !s.packProjectId && !i.loader
   const game = s.packTitle ? `${s.packTitle}${s.packVersionName ? ` (${s.packVersionName})` : ''}` : `Minecraft ${s.mcVersion}`
   const other = active && me.mcUuid && active.id.replaceAll('-', '').toLowerCase() !== me.mcUuid.replaceAll('-', '').toLowerCase()
   return (
@@ -177,9 +176,6 @@ function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail
         </Notice>
       ) : (me.hasAddress || !isReady(i)) && (
         <>
-          {plain && <Notice title={t('series.lookTitle')}>
-            {t('series.lookBody')} <Button size="sm" variant="soft" onClick={() => prepare(s.code)}>{t('series.lookAdd')}</Button>
-          </Notice>}
           <p className="muted small">{t(isReady(i) ? 'series.playBody' : 'series.installBody')}</p>
           <span><PlayButton instance={i} onNeedAccount={onAccounts} /></span>
         </>

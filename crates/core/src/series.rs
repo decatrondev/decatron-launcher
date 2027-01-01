@@ -27,6 +27,11 @@ impl Wanted<'_> {
     }
 }
 
+/// Lista para jugar, pero sin el Fabric que muestra el aspecto: se agrega al jugar.
+pub fn lacks_fabric(have: &InstanceConfig, w: Wanted) -> bool {
+    w.fabric_for_look() && have.version == w.minecraft && have.pack.is_none() && have.loader.is_none()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     Ready,
@@ -119,6 +124,9 @@ mod tests {
         // Sin aspecto, o donde el mod no funciona, se juega sin Fabric.
         assert_eq!(step(&have("26.4.1", None, None), Wanted { look: false, ..w }), Step::Ready);
         assert_eq!(step(&have("26.3", None, None), Wanted { minecraft: "26.3", ..w }), Step::Ready);
+        assert!(lacks_fabric(&have("26.4.1", None, None), w));
+        assert!(!lacks_fabric(&have("26.4.1", None, None), Wanted { look: false, ..w }));
+        assert!(!lacks_fabric(&have("26.3", None, None), w));
         // Una serie con su propio loader no cambia.
         assert!(!Wanted { loader: Some(LoaderKind::NeoForge), ..w }.fabric_for_look());
     }

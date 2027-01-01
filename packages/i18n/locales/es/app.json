@@ -785,6 +785,8 @@
     "install": "Instalar",
     "installing": "Instalando…",
     "starting": "Preparando… (cancelar)",
+    "startingLook": "Preparando el aspecto de la serie… (cancelar)",
+    "startingLookShort": "Preparando serie…",
     "cancelLabel": "Cancelar la apertura de {{name}}",
     "stop": "Detener",
     "stopLabel": "Detener {{name}}",
@@ -1279,10 +1281,7 @@
     "pinned": "Fijada",
     "moreNews": "Ver las {{count}} noticias",
     "lessNews": "Ver menos",
-    "sponsors": "Patrocinadores de la serie",
-    "lookTitle": "Esta serie tiene su propio aspecto en Minecraft",
-    "lookBody": "Para verlo hay que agregar Fabric a la instancia. Tus mundos y ajustes se quedan, y también puedes jugar sin él.",
-    "lookAdd": "Agregar"
+    "sponsors": "Patrocinadores de la serie"
   },
   "seriesErrors": {
     "other": {

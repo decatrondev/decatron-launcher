@@ -199,7 +199,7 @@ export type SeriesNews = { id: number; title: string; body: string; imageUrl: st
 export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; /** Su aspecto se puede ver aquí dentro de Minecraft. */ hasGameLook: boolean; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }
@@ -223,7 +223,7 @@ export type UpdateView = {
 
 // Jugar (L7)
 /** `startedAt`: segundos desde 1970. */
-export type Game = { id: string; state: 'starting' | 'running'; startedAt: number }
+export type Game = { id: string; /** `look`: agregando lo que pide el aspecto de la serie. */ state: 'starting' | 'look' | 'running'; startedAt: number }
 export type GameEnded = { id: string; how: 'closed' | 'stopped' | 'crashed'; code: number | null }
 
 export type Probe = { version: string; major: number }

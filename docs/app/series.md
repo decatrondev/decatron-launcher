@@ -71,8 +71,8 @@ The streamer can also design how Minecraft looks in their series: loading, joini
 shown when you disconnect. You see it when you press **Play**; there is nothing to install by hand.
 
 - It works with Minecraft 26.4.1, in series with Fabric or without mods. In the rest, Minecraft looks the same as always.
-- In a series without mods, the launcher adds Fabric to the instance. If you got it ready earlier, the series shows the
-  **Add** button; you can also play without it.
+- In a series without mods, the launcher adds Fabric to the instance, on its own and only once: when getting it ready or when
+  you press **Play**. Your worlds and settings stay. If it can't, Minecraft opens without the look and it tries again next time.
 - Only the series' instance changes. The game's buttons are still there: the ones the streamer left out are under **More**.
 - The design updates itself when you play. Without a connection, the last one you downloaded is used.
 

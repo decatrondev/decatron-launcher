@@ -37,7 +37,7 @@ const LOG_VIEW: u64 = 256 * 1024;
 pub struct Game {
     /// Carpeta de la instancia.
     id: String,
-    /// «starting» o «running».
+    /// «starting», «look» (agregando lo que pide el aspecto de la serie) o «running».
     state: &'static str,
     /// Segundos desde 1970.
     started_at: u64,
@@ -97,6 +97,16 @@ pub fn games_list(s: State<AppState>) -> Vec<Game> {
     s.games.list()
 }
 
+fn set_state(app: &AppHandle, id: &str, state: &'static str, profile: Option<String>) {
+    if let Some(g) = app.state::<AppState>().games.0.lock().unwrap().get_mut(id) {
+        g.state = state;
+        if let Some(p) = profile {
+            g.profile = p;
+        }
+    }
+    announce(app);
+}
+
 fn announce(app: &AppHandle) {
     let _ = app.emit("games", app.state::<AppState>().games.list());
 }
@@ -140,7 +150,7 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
     announce(&app);
     let opened = tokio::select! {
         _ = stop.cancelled() => Err(err("cancelled")),
-        r = open(&s, &i) => r,
+        r = open(&app, &s, &i) => r,
     };
     let (opened, without_server, renew, look) = match opened {
         Ok(o) => o,
@@ -204,14 +214,21 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
 /// El pase de la serie que hay que renovar mientras se juega: su código y cada cuánto.
 type Renew = Option<(String, Duration)>;
 
-async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, Renew, Start)> {
+async fn open(app: &AppHandle, s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, Renew, Start)> {
     let l = s.layout();
     // Una actualización del modpack que quedó a medias y no se pudo deshacer: se intenta otra vez.
     launcher_import::update::recover_one(&l, &i.folder)?;
-    let door = match &i.config.series {
+    let (door, bare) = match &i.config.series {
         Some(link) => crate::series::door(s, i, &link.code).await?,
-        None => Door::NotSeries,
+        None => (Door::NotSeries, false),
     };
+    let mut with_fabric = None;
+    if bare && install::is_installed(&l, &i.config.version) {
+        set_state(app, &i.folder, "look", None);
+        with_fabric = crate::series::add_fabric(s, i).await;
+        set_state(app, &i.folder, "starting", with_fabric.as_ref().map(|i| i.config.profile_id()));
+    }
+    let i = with_fabric.as_ref().unwrap_or(i);
     let mc = &i.config.version;
     let loader = i.config.loader.as_ref();
     // Primero lo del equipo (no necesita internet) y después la cuenta.

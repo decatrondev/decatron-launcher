@@ -89,4 +89,13 @@ async fn installs_a_real_loader() {
     let jb = java::check_binary(&ctx.layout.runtime_dir(&req.component), &platform);
     install(&ctx, &ep, &mc, &loader, || async move { Some(jb) }, &Silent, &CancellationToken::new()).await.unwrap();
     println!("reparación en {:?}", t.elapsed());
+
+    // Agregarlo al jugar: solo el loader, sin revisar Minecraft otra vez.
+    std::fs::remove_dir_all(ctx.layout.version_dir(&id)).unwrap();
+    assert!(!is_installed(&ctx.layout, &mc, &loader));
+    let t = std::time::Instant::now();
+    let jb = java::check_binary(&ctx.layout.runtime_dir(&req.component), &platform);
+    launcher_loaders::install_over(&ctx, &ep, &mc, &loader, || async move { Some(jb) }, &Silent, &CancellationToken::new()).await.unwrap();
+    println!("solo el loader en {:?}", t.elapsed());
+    assert!(is_installed(&ctx.layout, &mc, &loader));
 }

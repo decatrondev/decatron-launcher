@@ -59,6 +59,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     const install = () => installer.install(i.version, refFromView(i.loader))
     if (!isReady(i)) { install(); return }
     api.play(i.id).then(r => {
+      // La primera vez, una serie con su aspecto le agrega Fabric.
+      reload()
       const note = r.withoutServer ?? (r.withoutLook ? 'series_without_look' : null)
       if (note) setProblem({ id: i.id, kind: 'note', code: note })
     }).catch(e => {
@@ -70,7 +72,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       // Puede haber cambiado el estado de la cuenta.
       else api.accounts().then(setView).catch(() => {})
     })
-  }, [installer, setView])
+  }, [installer, setView, reload])
 
   // Preparar una serie sigue aunque se cambie de pantalla: primero la instancia y después Minecraft y el loader.
   const tasks = useTasks()
@@ -133,12 +135,12 @@ export function PlayButton({ instance: i, big, onNeedAccount }: { instance: Inst
   useEffect(() => { if (!game) setAsking(false) }, [game])
 
   if (game && i) {
-    const starting = game.state === 'starting'
+    const starting = game.state !== 'running'
     return (
       <>
         <Button {...size} variant={starting ? 'soft' : 'outline'} aria-label={t(starting ? 'play.cancelLabel' : 'play.stopLabel', { name: i.name })}
           onClick={() => { if (starting) api.stopGame(i.id); else setAsking(true) }}>
-          <CloseIcon /> {t(starting ? 'play.starting' : 'play.stop')}
+          <CloseIcon /> {t(game.state === 'look' ? (big ? 'play.startingLookShort' : 'play.startingLook') : starting ? 'play.starting' : 'play.stop')}
         </Button>
         {asking && (
           <Modal title={t('play.stopTitle', { name: i.name })} onClose={() => setAsking(false)}

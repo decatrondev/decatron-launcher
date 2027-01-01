@@ -137,9 +137,31 @@ where
     if !loader.is_valid() || !valid_id(mc) || !valid_id(&id) {
         return Err(Error::LoaderUnavailable);
     }
-    let l = &ctx.layout;
     // Primero Minecraft (si ya está, solo revisa las huellas).
-    let parent = install::install_version(ctx, mc, r, cancel).await?;
+    install::install_version(ctx, mc, r, cancel).await?;
+    install_over(ctx, ep, mc, loader, java, r, cancel).await
+}
+
+/// Solo el loader, sobre un Minecraft que ya está instalado: no lo vuelve a revisar.
+pub async fn install_over<J, F>(
+    ctx: &Ctx,
+    ep: &Endpoints,
+    mc: &str,
+    loader: &LoaderRef,
+    java: J,
+    r: &dyn Reporter,
+    cancel: &CancellationToken,
+) -> Result<String, Error>
+where
+    J: FnOnce() -> F,
+    F: Future<Output = Option<PathBuf>>,
+{
+    let id = loader.profile_id(mc);
+    if !loader.is_valid() || !valid_id(mc) || !valid_id(&id) {
+        return Err(Error::LoaderUnavailable);
+    }
+    let l = &ctx.layout;
+    let parent = install::read_version(l, mc)?;
     r.phase(Phase::Metadata);
 
     let child = match loader.kind {

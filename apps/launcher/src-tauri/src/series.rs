@@ -8,12 +8,13 @@ use launcher_auth::series::{Detail, List, Pass, Series};
 use launcher_core::instance::SeriesLink;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
-use launcher_core::series::{instance_name, look_works, server, step, Step, Wanted};
+use launcher_core::series::{instance_name, lacks_fabric, look_works, server, step, Step, Wanted};
 use launcher_import::{self as imp, Source};
 use launcher_instances::{self as inst, Instance};
 use launcher_loaders::Endpoints;
 use launcher_look as look;
 use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, State};
 use tokio_util::sync::CancellationToken;
@@ -25,6 +26,8 @@ const GIVE_BACK_WAIT: Duration = Duration::from_secs(5);
 
 /// Cuánto se espera el aspecto al jugar. Si no alcanza, sigue el guardado o ninguno; lo bajado sirve la próxima vez.
 const LOOK_WAIT: Duration = Duration::from_secs(20);
+/// Cuánto se espera a agregar Fabric al jugar. Si no alcanza, se abre sin el aspecto y se intenta la próxima vez.
+const FABRIC_WAIT: Duration = Duration::from_secs(60);
 
 #[tauri::command]
 pub async fn series_list(s: State<'_, AppState>) -> R<List> {
@@ -34,10 +37,7 @@ pub async fn series_list(s: State<'_, AppState>) -> R<List> {
 /// `code`: el código de la serie o un enlace que termina en él.
 #[tauri::command]
 pub async fn series_get(s: State<'_, AppState>, code: String) -> R<Detail> {
-    let mut d = get(&s, &code).await?;
-    // Para la interfaz: si aquí se puede ver. Con modpack se sabe al abrir.
-    d.series.has_game_look = d.series.has_game_look && wanted(&d.series).is_some_and(|w| w.pack.is_some() || look_works(w.minecraft, w.loader.unwrap_or(LoaderKind::Fabric)));
-    Ok(d)
+    get(&s, &code).await
 }
 
 async fn get(s: &AppState, code: &str) -> R<Detail> {
@@ -83,10 +83,12 @@ pub enum Door {
 }
 
 /// Pregunta a Decatron si la persona puede entrar. Con la serie en marcha y la instancia atrasada no se juega:
-/// primero se actualiza.
-pub async fn door(s: &AppState, i: &Instance, code: &str) -> R<Door> {
+/// primero se actualiza. También dice si a la instancia le falta Fabric para mostrar el aspecto de la serie.
+pub async fn door(s: &AppState, i: &Instance, code: &str) -> R<(Door, bool)> {
+    let bare = AtomicBool::new(false);
     let ask = async || -> R<Door> {
         let d = get(s, code).await?;
+        bare.store(needs_fabric(&d, i), Ordering::Relaxed);
         if let Err(why) = decide(&d, i)? {
             return Ok(Door::Closed(why));
         }
@@ -96,16 +98,45 @@ pub async fn door(s: &AppState, i: &Instance, code: &str) -> R<Door> {
             None => Door::Closed("series_no_address"),
         })
     };
-    match tokio::time::timeout(DOOR_WAIT, ask()).await {
-        Ok(Err(e)) if e.code == "series_outdated" => Err(e),
-        Ok(Ok(d)) => Ok(d),
-        Ok(Err(e)) => Ok(Door::Closed(match e.code {
+    let door = match tokio::time::timeout(DOOR_WAIT, ask()).await {
+        Ok(Err(e)) if e.code == "series_outdated" => return Err(e),
+        Ok(Ok(d)) => d,
+        Ok(Err(e)) => Door::Closed(match e.code {
             "not_found" | "cannot_play" => "series_closed",
             "no_address" => "series_no_address",
             "no_decatron" | "sign_in_again" | "new_permission" => "series_no_decatron",
             _ => "series_unreachable",
-        })),
-        Err(_) => Ok(Door::Closed("series_unreachable")),
+        }),
+        Err(_) => Door::Closed("series_unreachable"),
+    };
+    Ok((door, bare.load(Ordering::Relaxed)))
+}
+
+fn needs_fabric(d: &Detail, i: &Instance) -> bool {
+    d.me.can_play && wanted(&d.series).is_some_and(|w| lacks_fabric(&i.config, w))
+}
+
+/// Agrega Fabric a la instancia para mostrar el aspecto de la serie. `None`: no se pudo, y se juega sin él.
+pub async fn add_fabric(s: &AppState, i: &Instance) -> Option<Instance> {
+    let mc = &i.config.version;
+    let add = async {
+        let loader = recommended(s, LoaderKind::Fabric, mc).await?;
+        let id = loader.profile_id(mc);
+        if !launcher_loaders::is_installed(&s.layout(), mc, &loader) {
+            if s.busy(&format!("loader:{id}")) {
+                return Err(err("busy"));
+            }
+            launcher_loaders::install_over(&s.ctx(), &Endpoints::default(), mc, &loader, || async { None }, &launcher_meta::Silent, &CancellationToken::new()).await?;
+        }
+        Ok(inst::set_loader(&s.layout(), &i.folder, Some(loader))?)
+    };
+    match tokio::time::timeout(FABRIC_WAIT, add).await {
+        Ok(Ok(i)) => Some(i),
+        Ok(Err(e)) => {
+            eprintln!("no se pudo agregar Fabric para el aspecto de la serie: {}", e.code);
+            None
+        }
+        Err(_) => None,
     }
 }
 
@@ -319,6 +350,9 @@ mod tests {
         plain.series.has_game_look = true;
         let i2 = inst::set_version(&_l, &i.folder, "26.4.1", None).unwrap();
         assert!(matches!(decide(&plain, &i2), Ok(Ok(()))));
+        assert!(needs_fabric(&plain, &i2));
+        plain.me.can_play = false;
+        assert!(!needs_fabric(&plain, &i2), "a quien ya no está no se le toca la instancia");
         // Fuera o terminada: se juega sin servidor, aunque la versión sea otra.
         assert_eq!(why(detail(false, false, "26.4", "vanilla")), "series_closed");
     }

@@ -64,8 +64,8 @@ const make = (id: string, name: string, version: string, extra: Partial<Instance
 /** &home: la instancia de la serie es la elegida (Inicio con su aspecto). */
 const homeOfSeries = () => new URLSearchParams(location.search).has('home')
 let instances: Instance[] = demo() === 'empty' ? [] : [
-  // ?demo=series-look: serie sin mods con aspecto propio y la instancia todavía sin Fabric.
-  ...(demo() === 'series-look' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.4.1', { series: { code: 'islas00001', name: 'Aventura en las islas' } })] : []),
+  // ?demo=series-look: serie sin mods con aspecto propio; &adding deja a la vista que se está agregando Fabric.
+  ...(demo() === 'series-look' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.4.1', { selected: homeOfSeries(), series: { code: 'islas00001', name: 'Aventura en las islas' } })] : []),
   ...(demo() === 'series-ready' || demo() === 'series-old' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.3', {
     loader: { kind: 'fabric' as const, version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', series: { code: 'islas00001', name: 'Aventura en las islas' },
     pack: { source: 'modrinth' as const, name: 'Aventura en grupo', version: '3.4.0', projectId: 'aventura', versionId: demo() === 'series-old' ? 'p1' : 'p2' },
@@ -128,7 +128,6 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
   series: {
     ...c, bannerUrl: styled() ? '/banner.webp' : null, backgroundUrl: styled() ? '/fondo.webp' : null,
     accent: styled() ? `#${new URLSearchParams(location.search).get('accent') ?? '22c55e'}` : null,
-    hasGameLook: demo() === 'series-look',
     links: styled() ? (['twitch', 'kick', 'youtube', 'discord', 'tiktok', 'instagram', 'x', 'web'] as const).map(kind => ({ kind, url: `https://ejemplo.net/${kind}` })) : [],
     news: styled() ? [
       { id: 5, title: 'Nuevo evento este viernes', body: 'A las 20:00 abrimos la isla nueva. Traigan comida y una cama.\n\nLa zona vieja sigue abierta para quien quiera terminar su casa.', imageUrl: '/banner.webp', pinned: true, createdAt: '2026-12-30T20:00:00Z' },
@@ -379,7 +378,8 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       return r(instances.find(i => i.id === args?.id))
     }
     case 'settings_set_minimize': settings = { ...settings, minimizeOnPlay: Boolean(args?.on) }; return r(settings)
-    case 'games_list': return r(demo() === 'playing' ? [{ id: 'serie-de-invierno', state: 'running', startedAt: 0 }] : [])
+    case 'games_list': if (demo() === 'series-look' && new URLSearchParams(location.search).has('adding')) return r([{ id: 'aventura-en-las-islas', state: 'look', startedAt: 0 }])
+      return r(demo() === 'playing' ? [{ id: 'serie-de-invierno', state: 'running', startedAt: 0 }] : [])
     case 'play': if (demo() === 'crash') { window.dispatchEvent(new CustomEvent('mock-ended', { detail: { id: args?.id, how: 'crashed', code: 1 } })); return r({ withoutServer: null, withoutLook: false }) }
       if (demo() === 'series-ready' && args?.id === 'aventura-en-las-islas') return r({ withoutServer: 'series_unreachable', withoutLook: false })
       if (demo() === 'series-look' && args?.id === 'aventura-en-las-islas') return r({ withoutServer: null, withoutLook: true })

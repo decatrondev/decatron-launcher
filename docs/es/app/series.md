@@ -71,8 +71,8 @@ El streamer también puede diseñar cómo se ve Minecraft en su serie: la carga,
 que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar nada a mano.
 
 - Funciona con Minecraft 26.4.1, en series con Fabric o sin mods. En las demás, Minecraft se ve como siempre.
-- En una serie sin mods, el launcher agrega Fabric a la instancia. Si la preparaste antes, la serie muestra el botón
-  **Agregar**; también puedes jugar sin él.
+- En una serie sin mods, el launcher agrega Fabric a la instancia, solo y una vez: al prepararla o al pulsar **Jugar**. Tus
+  mundos y ajustes se quedan. Si no se puede, Minecraft se abre sin el aspecto y se intenta la próxima vez.
 - Solo cambia la instancia de la serie. Los botones del juego siguen ahí: los que el streamer no puso están en **Más**.
 - El diseño se actualiza solo al jugar. Sin conexión se usa el último que bajaste.
 
