@@ -85,7 +85,7 @@ public final class Draw {
     /** Logo grande y nombre, encima de un texto del juego que empieza en {@code bottom}. */
     public static void header(GuiGraphicsExtractor g, Font font, int width, int bottom) {
         Look l = Look.get();
-        if (l == null) return;
+        if (l == null || Stage.has(Design.Scene.CONNECTING)) return;
         int nameY = bottom - 22, side = Math.min(72, nameY - 12);
         logo(g, l, width / 2, nameY - 6 - side / 2, side);
         g.centeredText(font, l.name, width / 2, nameY, -1);

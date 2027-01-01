@@ -24,9 +24,32 @@ public final class Look {
     /** Color de la serie, {@code 0xRRGGBB}; -1 si no tiene. */
     public final int accent;
     public final Image logo, background;
+    /** El diseño completo de las pantallas; {@code null} si no tiene y se usa el aspecto sencillo. */
+    public final Design design;
+    private final Path folder;
+    private final java.util.Map<String, java.util.Optional<Image>> images = new java.util.HashMap<>();
 
-    private Look(String name, int accent, Image logo, Image background) {
-        this.name = name; this.accent = accent; this.logo = logo; this.background = background;
+    private Look(Path folder, String name, int accent) {
+        this.folder = folder; this.name = name; this.accent = accent;
+        logo = image("logo.png"); background = image("background.png"); design = Design.open(folder);
+    }
+
+    /** Una imagen de la carpeta; {@code null} si falta o no es un PNG de tamaño razonable. */
+    public Image image(String file) { return image(folder.resolve(file)); }
+
+    /** Igual, recordando la respuesta: se pregunta en cada cuadro. */
+    public Image image(String file, boolean remember) {
+        return remember ? images.computeIfAbsent(file, f -> java.util.Optional.ofNullable(image(f))).orElse(null) : image(file);
+    }
+
+    /** La letra en su grosor, o {@code null}. Los nombres vienen del diseño: solo letras y números. */
+    public Path font(String font, boolean bold) {
+        String n = font.replaceAll("[^A-Za-z0-9]", "");
+        for (String w : bold ? new String[] {"700", "400"} : new String[] {"400", "700"}) {
+            Path p = folder.resolve("fonts").resolve(n + "-" + w + ".ttf");
+            if (!n.isEmpty() && Files.isRegularFile(p)) return p;
+        }
+        return null;
     }
 
     public static Look get() { return CURRENT; }
@@ -38,7 +61,7 @@ public final class Look {
             Properties p = new Properties();
             try (Reader r = Files.newBufferedReader(dir.resolve("look.properties"), StandardCharsets.UTF_8)) { p.load(r); }
             String name = clean(p.getProperty("name", ""));
-            return name.isEmpty() ? null : new Look(name, Colors.parse(p.getProperty("accent")), image(dir.resolve("logo.png")), image(dir.resolve("background.png")));
+            return name.isEmpty() ? null : new Look(dir, name, Colors.parse(p.getProperty("accent")));
         } catch (IOException | RuntimeException e) {
             return null;
         }

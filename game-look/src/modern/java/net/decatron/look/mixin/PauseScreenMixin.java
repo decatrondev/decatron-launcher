@@ -16,6 +16,6 @@ abstract class PauseScreenMixin extends Screen {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void decatronLook$line(GuiGraphicsExtractor g, CallbackInfo ci) {
-        if (showPauseMenu) Draw.line(g, font, width / 2, 22, 24, width - 20);
+        if (showPauseMenu && !Stage.has(Design.Scene.PAUSE)) Draw.line(g, font, width / 2, 22, 24, width - 20);
     }
 }

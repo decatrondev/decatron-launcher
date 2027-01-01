@@ -23,9 +23,17 @@ public final class Colors {
         return WHITE;
     }
 
-    static int mix(int a, int b, float t) {
+    /** Entre {@code a} (0) y {@code b} (1). */
+    public static int mix(int a, int b, float t) {
         int r = 0;
         for (int s = 16; s >= 0; s -= 8) { int x = a >> s & 255, y = b >> s & 255; r |= Math.round(x + (y - x) * t) << s; }
+        return r;
+    }
+
+    /** El mismo color con más luz, para el botón señalado. */
+    public static int lighter(int c, float by) {
+        int r = 0;
+        for (int s = 16; s >= 0; s -= 8) { int v = c >> s & 255; r |= Math.min(255, Math.round(v * (1 + by) + 24 * by)) << s; }
         return r;
     }
 

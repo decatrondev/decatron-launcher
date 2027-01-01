@@ -16,4 +16,10 @@ abstract class MinecraftMixin {
         Look l = Look.get();
         if (l != null) cir.setReturnValue(l.title(cir.getReturnValue()));
     }
+
+    /** Al desconectarse se vuelve al menú de la serie y no a la lista de servidores, que sigue en «Multijugador». */
+    @ModifyArg(method = "disconnectFromWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
+    private Screen decatronLook$menu(Screen next) {
+        return next instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen && Server.address != null && Stage.has(Design.Scene.MENU) ? new TitleScreen() : next;
+    }
 }

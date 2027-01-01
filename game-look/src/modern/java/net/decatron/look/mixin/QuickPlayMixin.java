@@ -7,13 +7,9 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.quickplay.QuickPlay;
-
-@Mixin(QuickPlay.class)
+/** La dirección se sabe desde que abre el juego: así la carga ya prepara «Conectando». */
+@Mixin(targets = "net.minecraft.client.main.GameConfig$QuickPlayMultiplayerData")
 abstract class QuickPlayMixin {
-    @Inject(method = "joinMultiplayerWorld", at = @At("HEAD"))
-    private static void decatronLook$remember(Minecraft minecraft, String address, CallbackInfo ci) {
-        Server.address = address;
-    }
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void decatronLook$remember(String address, CallbackInfo ci) { Server.address = address; }
 }
