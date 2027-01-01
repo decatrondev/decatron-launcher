@@ -54,7 +54,7 @@ public final class Design {
     /** Un renglón de un panel, o un enlace de redes (con {@code url}). */
     public record Item(Words text, float size, int color, boolean bold, String url) {}
 
-    /** Una parte del lienzo. {@code bind}: dato que pone el juego (estado, motivo, versión). {@code act}: qué hace el botón. */
+    /** Una parte del lienzo. {@code bind}: dato que pone el juego (estado, motivo, versión); los de la serie ya vienen puestos. {@code act}: qué hace el botón. */
     public record Part(Type type, int x, int y, int w, int h, Anim anim, Words text, String bind, String font, boolean bold,
                        float size, int color, Align align, boolean shadow, int fill, int line, float radius, Style style, String act,
                        String src, int frames, int columns, int frameMs, List<Item> items) {}
@@ -69,17 +69,31 @@ public final class Design {
     public Page page(Scene s) { return pages.get(s); }
 
     /** {@code null} si no hay diseño o no se puede leer. */
-    public static Design open(Path folder) {
-        Path file = folder.resolve("design.json");
+    public static Design open(Path folder) { return parseSafe(read(folder.resolve("design.json")), null, false); }
+
+    /** El texto de un archivo pequeño, o {@code null}. */
+    static String read(Path file) {
         try {
-            if (!Files.isRegularFile(file) || Files.size(file) > MAX_BYTES) return null;
-            return parse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
-        } catch (IOException | RuntimeException | StackOverflowError e) {
+            return !Files.isRegularFile(file) || Files.size(file) > MAX_BYTES ? null : new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
 
-    static Design parse(String json) {
+    /** {@code live}: los datos en vivo de la serie ({@code live.json}), o {@code null}. {@code old}: ya no se sabe cómo está el servidor. */
+    static Design parseSafe(String json, String live, boolean old) {
+        if (json == null) return null;
+        JsonObject data = new JsonObject();
+        try {
+            if (live != null) data = JsonParser.parseString(live).getAsJsonObject();
+            if (old) data.remove("server");
+        } catch (RuntimeException | StackOverflowError e) { data = new JsonObject(); }
+        try { return parse(json, data); } catch (RuntimeException | StackOverflowError e) { return null; }
+    }
+
+    static Design parse(String json) { return parse(json, new JsonObject()); }
+
+    static Design parse(String json, JsonObject live) {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         if (num(root, "v", 0, 0, 99) != 1) return null;
         JsonObject common = object(root, "background"), screens = object(root, "screens");
@@ -90,7 +104,7 @@ public final class Design {
             JsonObject o = e.getAsJsonObject();
             List<Part> parts = new ArrayList<>();
             for (JsonElement p : array(o, "parts", MAX_PARTS)) {
-                Part part = p.isJsonObject() ? part(p.getAsJsonObject()) : null;
+                Part part = p.isJsonObject() ? part(live(p.getAsJsonObject(), live)) : null;
                 if (part != null) parts.add(part);
             }
             required(s, parts);
@@ -112,7 +126,40 @@ public final class Design {
             pick(own, "move", Move.NONE), pick(own, "particles", Motion.Particles.NONE));
     }
 
+    /**
+     * Una parte con los datos de la serie ya puestos: el recuadro conserva su encabezado y el estilo de cada renglón. {@code null} si no hay
+     * nada que mostrar. El texto del servidor, sin dato, deja lo que escribió el streamer. Lo mismo hacen SeriesGameLive.cs y model.ts en el bot.
+     */
+    private static JsonObject live(JsonObject o, JsonObject live) {
+        String bind = string(o, "bind", "", 20);
+        Type type = pick(o, "type", Type.class);
+        boolean panel = type == Type.PANEL && (bind.equals("news") || bind.equals("rules"));
+        if (!panel && !(type == Type.TEXT && bind.equals("server")) && !(type == Type.SOCIAL && bind.equals("links"))) return o;
+        List<JsonObject> lines = new ArrayList<>();
+        for (JsonElement e : array(live, bind, MAX_LINES)) if (e.isJsonObject()) lines.add(e.getAsJsonObject());
+        JsonObject out = o.deepCopy();
+        out.remove("bind");
+        if (type == Type.TEXT) {
+            if (!lines.isEmpty()) out.add("text", lines.get(0).get("text"));
+            return out;
+        }
+        if (lines.isEmpty()) return null;
+        JsonArray items = new JsonArray();
+        List<JsonElement> own = panel ? array(o, "items", MAX_LINES) : List.of();
+        own = own.stream().filter(JsonElement::isJsonObject).toList();
+        if (!own.isEmpty() && words(own.get(0).getAsJsonObject(), "text").byLang().values().stream().anyMatch(t -> !t.isBlank())) items.add(own.get(0));
+        for (int i = 0; i < lines.size(); i++) {
+            JsonObject line = own.isEmpty() ? new JsonObject() : own.get(Math.min(i + 1, own.size() - 1)).getAsJsonObject().deepCopy();
+            line.add("text", lines.get(i).get("text"));
+            if (!panel) line.add("url", lines.get(i).get("url"));
+            items.add(line);
+        }
+        out.add("items", items);
+        return out;
+    }
+
     private static Part part(JsonObject o) {
+        if (o == null) return null;
         Type type = pick(o, "type", Type.class);
         if (type == null || o.has("on") && !bool(o, "on", true)) return null;
         String src = file(o, "src");

@@ -29,6 +29,9 @@ const LOOK_WAIT: Duration = Duration::from_secs(20);
 /// Cuánto se espera a agregar Fabric al jugar. Si no alcanza, se abre sin el aspecto y se intenta la próxima vez.
 const FABRIC_WAIT: Duration = Duration::from_secs(60);
 
+/// Cada cuánto se renuevan los datos en vivo del aspecto con el juego abierto.
+const LIVE_EVERY: Duration = Duration::from_secs(60);
+
 #[tauri::command]
 pub async fn series_list(s: State<'_, AppState>) -> R<List> {
     s.accounts.with_decatron(|d, pass| async move { d.series(&pass).await }).await
@@ -169,6 +172,26 @@ async fn save_look(s: &AppState, code: &str) {
     let _one = s.looks.lock().await;
     if let Err(e) = look::save(&s.client, &s.layout(), code, &new).await {
         eprintln!("no se pudo guardar el aspecto de la serie: {e}");
+    }
+}
+
+/// Mientras el juego está abierto, renueva lo que muestran las partes en vivo del aspecto. Si Decatron falla se sigue intentando: el juego
+/// deja de mostrar el servidor cuando el dato es viejo. Si la serie ya no está para esta persona, no se insiste.
+pub async fn keep_look(s: &AppState, code: &str) {
+    if !look::has_live(&s.layout(), code) {
+        return;
+    }
+    loop {
+        tokio::time::sleep(LIVE_EVERY).await;
+        let new = match s.accounts.with_decatron(|d, pass| async move { d.series_game_live(&pass, code).await }).await {
+            Ok(v) => v,
+            Err(e) if matches!(e.code, "not_found" | "no_decatron" | "sign_in_again") => return,
+            Err(_) => continue,
+        };
+        let _one = s.looks.lock().await;
+        if let Err(e) = look::save_live(&s.layout(), code, &new) {
+            eprintln!("no se pudieron guardar los datos en vivo de la serie: {e}");
+        }
     }
 }
 

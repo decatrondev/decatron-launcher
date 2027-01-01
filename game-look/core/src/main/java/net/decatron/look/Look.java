@@ -24,14 +24,46 @@ public final class Look {
     /** Color de la serie, {@code 0xRRGGBB}; -1 si no tiene. */
     public final int accent;
     public final Image logo, background;
-    /** El diseño completo de las pantallas; {@code null} si no tiene y se usa el aspecto sencillo. */
-    public final Design design;
+    /** Cada cuánto se mira si el launcher dejó datos nuevos, y desde cuándo ya no se sabe cómo está el servidor. */
+    static final long LOOK_EVERY = 5_000, OLD_AFTER = 5 * 60_000;
     private final Path folder;
+    private final String source;
+    private Design design;
+    private String live;
+    private boolean old;
+    private long looked, written;
     private final java.util.Map<String, java.util.Optional<Image>> images = new java.util.HashMap<>();
 
     private Look(Path folder, String name, int accent) {
         this.folder = folder; this.name = name; this.accent = accent;
-        logo = image("logo.png"); background = image("background.png"); design = Design.open(folder);
+        logo = image("logo.png"); background = image("background.png");
+        source = Design.read(folder.resolve("design.json"));
+        refresh(System.currentTimeMillis());
+    }
+
+    /** El diseño completo de las pantallas, con lo último de la serie; {@code null} si no tiene y se usa el aspecto sencillo. */
+    public Design design() {
+        long now = System.currentTimeMillis();
+        if (now - looked >= LOOK_EVERY || now < looked) refresh(now);
+        return design;
+    }
+
+    Design current() { return design; }
+
+    /** El launcher reescribe {@code live.json} mientras el juego está abierto. El diseño solo se rehace si cambió algo que se ve. */
+    void refresh(long now) {
+        boolean first = looked == 0;
+        looked = now;
+        if (source == null) return;
+        Path file = folder.resolve("live.json");
+        long at;
+        try { at = Files.getLastModifiedTime(file).toMillis(); } catch (IOException e) { at = 0; }
+        String text = at == written ? live : Design.read(file);
+        written = at;
+        boolean late = now - at > OLD_AFTER;
+        if (!first && late == old && java.util.Objects.equals(text, live)) return;
+        live = text; old = late;
+        design = Design.parseSafe(source, live, old);
     }
 
     /** Una imagen de la carpeta; {@code null} si falta o no es un PNG de tamaño razonable. */

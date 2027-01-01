@@ -16,6 +16,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const DESIGN: &str = "design.json";
+/// Lo que muestran las partes «en vivo». El mod lo relee y, por su fecha, sabe si sigue al día.
+const LIVE: &str = "live.json";
+const MAX_LIVE: usize = 64 * 1024;
 const NAME: &str = "look.properties";
 const LOGO: &str = "logo.png";
 /// De qué imagen salió `logo.png`.
@@ -134,7 +137,7 @@ pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameL
     for (name, bytes) in files::FONTS.iter().filter(|(n, _)| n.split('-').next().is_some_and(|f| fonts.contains(f))) {
         write_new(&fonts_dir.join(name), bytes)?;
     }
-    let mut keep: BTreeSet<&str> = BTreeSet::from([DESIGN, NAME, FAILED]);
+    let mut keep: BTreeSet<&str> = BTreeSet::from([DESIGN, LIVE, NAME, FAILED]);
     let mut wanted = Vec::new();
     for src in &images {
         if let Some((name, bytes)) = files::SCENES.iter().find(|(n, _)| n == src) {
@@ -177,6 +180,10 @@ pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameL
     }
     let accent = look.accent.as_ref().map(|a| format!("accent={a}\n")).unwrap_or_default();
     write_new(&dir.join(NAME), format!("name={}\n{accent}", plain(&look.name)).as_bytes())?;
+    match &look.live {
+        Some(v) => write_live(&dir, v)?,
+        None => drop(std::fs::remove_file(dir.join(LIVE))),
+    }
     write_new(&dir.join(DESIGN), &text)?;
     for e in std::fs::read_dir(&dir)?.flatten() {
         if e.path().is_file() && !e.file_name().to_str().is_some_and(|n| keep.contains(n)) {
@@ -184,6 +191,37 @@ pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameL
         }
     }
     Ok(())
+}
+
+/// Siempre se escribe de nuevo, aunque sea lo mismo: su fecha dice hasta cuándo vale.
+fn write_live(dir: &Path, live: &Value) -> Result<(), Error> {
+    let text = serde_json::to_vec(live).map_err(|_| Error::BadDesign)?;
+    if !live.is_object() || text.len() > MAX_LIVE {
+        return Err(Error::BadDesign);
+    }
+    let tmp = dir.join("live.part");
+    std::fs::write(&tmp, text)?;
+    Ok(std::fs::rename(&tmp, dir.join(LIVE))?)
+}
+
+/// Renueva los datos en vivo del aspecto guardado, con el juego abierto.
+pub fn save_live(l: &Layout, code: &str, live: &Value) -> Result<(), Error> {
+    let dir = folder(l, code).filter(|d| d.join(DESIGN).is_file()).ok_or(Error::BadDesign)?;
+    write_live(&dir, live)
+}
+
+/// Si el diseño guardado tiene alguna parte en vivo: sin ninguna no hay nada que renovar.
+pub fn has_live(l: &Layout, code: &str) -> bool {
+    let read = || serde_json::from_slice::<Value>(&std::fs::read(folder(l, code)?.join(DESIGN)).ok()?).ok();
+    read().is_some_and(|d| binds(&d))
+}
+
+fn binds(v: &Value) -> bool {
+    match v {
+        Value::Object(o) => o.get("bind").and_then(Value::as_str).is_some_and(|b| matches!(b, "server" | "news" | "rules" | "links")) || o.values().any(binds),
+        Value::Array(a) => a.iter().any(binds),
+        _ => false,
+    }
 }
 
 /// Borra los aspectos de series que ya no tienen instancia.

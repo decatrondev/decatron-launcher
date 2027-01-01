@@ -76,6 +76,8 @@ que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar na
   mundos y ajustes se quedan. Si no se puede, Minecraft se abre sin el aspecto y se intenta la próxima vez.
 - Solo cambia la instancia de la serie. Los botones del juego siguen ahí: los que el streamer no puso están en **Más**.
 - El diseño se actualiza solo al jugar. Sin conexión se usa el último que bajaste.
+- Puede mostrar datos en vivo: si el servidor está encendido y cuántos juegan, la última noticia, las reglas y las redes. El
+  launcher los renueva cada minuto con Minecraft abierto. Sin conexión se ve lo último que bajaste, sin el estado del servidor.
 
 Si Minecraft se cierra con un error al poco de abrir, la próxima vez se abre sin el aspecto de la serie y el launcher te lo
 dice.

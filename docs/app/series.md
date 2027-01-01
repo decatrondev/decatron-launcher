@@ -76,6 +76,9 @@ shown when you disconnect. You see it when you press **Play**; there is nothing 
   you press **Play**. Your worlds and settings stay. If it can't, Minecraft opens without the look and it tries again next time.
 - Only the series' instance changes. The game's buttons are still there: the ones the streamer left out are under **More**.
 - The design updates itself when you play. Without a connection, the last one you downloaded is used.
+- It can show live data: whether the server is online and how many are playing, the latest news post, the rules and the
+  networks. The launcher refreshes them every minute while Minecraft is open. Without a connection you see the last ones you
+  downloaded, without the server status.
 
 If Minecraft closes with an error shortly after opening, the next time it opens without the series look and the launcher
 tells you.

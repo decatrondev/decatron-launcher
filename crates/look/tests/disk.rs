@@ -5,7 +5,7 @@ use launcher_auth::series::GameLook;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
 use launcher_core::platform::Os;
-use launcher_look::{clean, ended, save, start, Start};
+use launcher_look::{clean, ended, has_live, save, save_live, start, Start};
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -41,7 +41,7 @@ async fn site() -> (String, Arc<AtomicUsize>) {
 }
 
 fn look(at: &str, design: Option<Value>) -> GameLook {
-    GameLook { name: "Islas \\ de\nAna".into(), accent: Some("#22c55e".into()), logo_url: Some(format!("{at}logo.webp")), images: at.into(), design }
+    GameLook { name: "Islas \\ de\nAna".into(), accent: Some("#22c55e".into()), logo_url: Some(format!("{at}logo.webp")), images: at.into(), design, live: None }
 }
 
 fn design(srcs: &[&str]) -> Value {
@@ -83,6 +83,36 @@ async fn guarda_cambia_y_borra() {
     save(&c, &l, CODE, &look(&at, None)).await.unwrap();
     assert!(!f.exists());
     save(&c, &l, CODE, &look(&at, None)).await.unwrap();
+}
+
+#[tokio::test]
+async fn los_datos_en_vivo() {
+    let (at, _) = site().await;
+    let dir = tempfile::tempdir().unwrap();
+    let (l, c) = (Layout::new(dir.path()), reqwest::Client::new());
+    let f = l.looks_dir().join(CODE).join("live.json");
+    let read = || serde_json::from_slice::<Value>(&std::fs::read(&f).unwrap()).unwrap();
+    assert!(save_live(&l, CODE, &json!({})).is_err() && !has_live(&l, CODE), "sin aspecto guardado");
+    save(&c, &l, CODE, &look(&at, Some(design(&[])))).await.unwrap();
+    assert!(!f.exists() && !has_live(&l, CODE));
+
+    let mut new = look(&at, Some(json!({"v": 1, "screens": {"menu": {"parts": [{"type": "panel", "bind": "news"}]}}})));
+    new.live = Some(json!({"news": [{"text": {"es": "Hoy"}}]}));
+    save(&c, &l, CODE, &new).await.unwrap();
+    assert!(has_live(&l, CODE));
+    assert_eq!(read(), new.live.clone().unwrap());
+    // Lo mismo otra vez: cambia la fecha, que es con la que el juego sabe si sigue al día.
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(600);
+    std::fs::File::options().write(true).open(&f).unwrap().set_modified(old).unwrap();
+    save_live(&l, CODE, &new.live.clone().unwrap()).unwrap();
+    assert!(std::fs::metadata(&f).unwrap().modified().unwrap() > old + std::time::Duration::from_secs(300));
+    // Lo que no sirve no reemplaza lo bueno.
+    assert!(save_live(&l, CODE, &json!([1])).is_err() && save_live(&l, CODE, &json!({"news": "x".repeat(70_000)})).is_err());
+    assert_eq!(read(), new.live.clone().unwrap());
+    // Un Decatron que no los conoce: no quedan los de antes.
+    new.live = None;
+    save(&c, &l, CODE, &new).await.unwrap();
+    assert!(!f.exists());
 }
 
 #[tokio::test]

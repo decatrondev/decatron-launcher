@@ -171,6 +171,9 @@ pub struct GameLook {
     /// `None`: la serie no tiene aspecto propio, o lo apagó.
     #[serde(default)]
     pub design: Option<Value>,
+    /// Lo que muestran las partes «en vivo»: servidor, noticia, reglas y redes, ya escrito.
+    #[serde(default)]
+    pub live: Option<Value>,
 }
 
 /// Lo que se escribe para abrir una serie: el código solo, o un enlace que termina en él.
@@ -199,11 +202,18 @@ impl Decatron {
 
     pub async fn series_game_look(&self, pass: &str, code: &str) -> Result<GameLook, Error> {
         let code = checked(code)?;
-        let mut g: GameLook = self.ask(self.client.get(self.at(&format!("/{code}/game-look"))), pass).await?;
+        let mut g: GameLook = self.ask(self.client.get(self.at(&format!("/{code}/game-look?live=true"))), pass).await?;
         g.logo_url = self.image(g.logo_url.take());
         g.accent = g.accent.take().filter(|c| is_color(c));
         g.images = self.image(Some(g.images)).filter(|i| i.ends_with('/')).ok_or(Error::BadData("series"))?;
         Ok(g)
+    }
+
+    /// Solo los datos en vivo del aspecto, para renovarlos con el juego abierto.
+    pub async fn series_game_live(&self, pass: &str, code: &str) -> Result<Value, Error> {
+        let code = checked(code)?;
+        let mut v: Value = self.ask(self.client.get(self.at(&format!("/{code}/game-look/live"))), pass).await?;
+        Some(v["live"].take()).filter(Value::is_object).ok_or(Error::BadData("series"))
     }
 
     /// El pase para la puerta del servidor y su dirección. También lo renueva.

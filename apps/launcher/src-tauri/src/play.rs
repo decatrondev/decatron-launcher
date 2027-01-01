@@ -181,9 +181,17 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
     tauri::async_runtime::spawn(async move {
         let s = app.state::<AppState>();
         let keep = async {
-            if let Some((code, every)) = &renew {
-                crate::series::keep(&s, code, *every).await;
-            }
+            let pass = async {
+                if let Some((code, every)) = &renew {
+                    crate::series::keep(&s, code, *every).await;
+                }
+            };
+            let live = async {
+                if let Some((code, Start::With(_))) = &look {
+                    crate::series::keep_look(&s, code).await;
+                }
+            };
+            tokio::join!(pass, live);
             std::future::pending::<()>().await
         };
         let (how, code) = tokio::select! {

@@ -42,7 +42,7 @@ public final class Stage {
     private static long lastSeen, lastStart;
 
     private final Design.Scene scene;
-    private final Design.Page page;
+    private Design.Page page;
     private final Screen screen;
     private long start = -1;
     private Component status = Component.empty();
@@ -64,7 +64,8 @@ public final class Stage {
 
     private static Design.Page page(Design.Scene s) {
         Look l = Look.get();
-        return broken || l == null || l.design == null ? null : l.design.page(s);
+        Design d = broken || l == null ? null : l.design();
+        return d == null ? null : d.page(s);
     }
 
     /** Si esa pantalla la dibuja el diseño, lo del aspecto sencillo no va. */
@@ -135,6 +136,25 @@ public final class Stage {
         for (DesignButton b : buttons) o.decatronLook$remove(b);
         buttons.clear();
         place(o, focused);
+    }
+
+    /** Llegaron datos nuevos de la serie con la pantalla abierta: sigue donde estaba, con los mismos botones. */
+    private void update() {
+        Design.Page fresh = page(scene);
+        if (fresh == null || fresh == page) return;
+        page = fresh;
+        if (screen == null || buttons.isEmpty() && originals.isEmpty()) return;
+        Owner o = (Owner) screen;
+        GuiEventListener focused = screen.getFocused();
+        List<DesignButton> before = List.copyOf(buttons);
+        for (DesignButton b : before) o.decatronLook$remove(b);
+        buttons.clear();
+        place(o, focused);
+        for (DesignButton b : buttons) for (DesignButton was : before) if (was.item == b.item && was.getMessage().getString().equals(b.getMessage().getString())) {
+            b.glow = was.glow;
+            if (focused == was) screen.setFocused(b);
+            break;
+        }
     }
 
     private void place(Owner o, GuiEventListener focused) {
@@ -210,6 +230,7 @@ public final class Stage {
     public void background(Canvas graphics, Runnable vanilla) {
         if (broken) { vanilla.run(); return; }
         try {
+            update();
             sync();
             begin(graphics);
             if (scene == Design.Scene.PAUSE) { vanilla.run(); g.above(); shade(); return; }
@@ -290,6 +311,7 @@ public final class Stage {
     /** Carga del juego: todo junto, con la opacidad que lleve al irse. */
     public boolean loading(Canvas graphics, float progress, float fade) {
         try {
+            update();
             begin(graphics);
             this.progress = progress; this.fade = fade;
             back(page.back());

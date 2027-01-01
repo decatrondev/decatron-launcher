@@ -45,13 +45,15 @@ async fn de_decatron_a_minecraft() {
     abrir(&ctx, &code, &series.mc_version, LoaderKind::Fabric).await;
 }
 
-/// Sin Decatron: `LOOK_DESIGN` es una carpeta con `design.json` y `LOOK_TARGET` es «loader:minecraft».
+/// Sin Decatron: `LOOK_DESIGN` es una carpeta con `design.json` (y `live.json`, si tiene datos en vivo) y `LOOK_TARGET` es «loader:minecraft».
 #[tokio::test]
 #[ignore]
 async fn cada_loader() {
     let ctx = ctx();
-    let design = std::fs::read(std::path::Path::new(&var("LOOK_DESIGN").expect("poner LOOK_DESIGN")).join("design.json")).unwrap();
-    let look = GameLook { design: Some(serde_json::from_slice(&design).unwrap()), name: "Serie de prueba".into(), accent: None, logo_url: None, images: String::new() };
+    let folder = std::path::PathBuf::from(var("LOOK_DESIGN").expect("poner LOOK_DESIGN"));
+    let design = std::fs::read(folder.join("design.json")).unwrap();
+    let live = std::fs::read(folder.join("live.json")).ok().map(|b| serde_json::from_slice(&b).unwrap());
+    let look = GameLook { design: Some(serde_json::from_slice(&design).unwrap()), name: "Serie de prueba".into(), accent: None, logo_url: None, images: String::new(), live };
     save(&ctx.client, &ctx.layout, "prueba00", &look).await.unwrap();
     let target = var("LOOK_TARGET").expect("poner LOOK_TARGET");
     let (kind, mc) = target.split_once(':').unwrap();

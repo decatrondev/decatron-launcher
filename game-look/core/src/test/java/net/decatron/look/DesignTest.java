@@ -39,6 +39,61 @@ class DesignTest {
         assertEquals("acb", p.text().get("es", ""));
     }
 
+    private static final String BOUND = "{\"v\":1,\"screens\":{\"pause\":{\"parts\":["
+        + "{\"type\":\"text\",\"bind\":\"server\",\"text\":{\"es\":\"Hola\"}},"
+        + "{\"type\":\"panel\",\"bind\":\"news\",\"items\":[{\"text\":{\"es\":\"Noticias\"},\"size\":24},{\"text\":{\"es\":\"vieja\"},\"size\":34,\"bold\":true},{\"text\":{\"es\":\"vieja\"},\"size\":26}]},"
+        + "{\"type\":\"panel\",\"bind\":\"rules\",\"items\":[{\"text\":{\"es\":\" \"}},{\"text\":{},\"size\":20}]},"
+        + "{\"type\":\"social\",\"bind\":\"links\",\"items\":[]},{\"type\":\"text\",\"bind\":\"news\",\"text\":{\"es\":\"ajeno\"}}]}}}";
+    private static List<Design.Part> bound(String live, boolean old) { return Design.parseSafe(BOUND, live, old).page(Design.Scene.PAUSE).parts(); }
+    private static List<String> texts(Design.Part p) { return p.items().stream().map(i -> i.text().get("es_es", "")).toList(); }
+
+    @Test void losDatosEnVivoVanEnSuLugar() {
+        String live = "{\"server\":[{\"text\":{\"es\":\"24 jugando\"}}],\"news\":[{\"text\":{\"es\":\"Hoy\"}},{\"text\":{\"es\":\"A las 20\"}}],"
+            + "\"rules\":[{\"text\":{\"es\":\"Uno\"}},{\"text\":{\"es\":\"Dos\"}}],\"links\":[{\"text\":{\"es\":\"Kick\"},\"url\":\"https://kick.com/a\"},{\"text\":{\"es\":\"Mal\"},\"url\":\"file:///a\"}]}";
+        List<Design.Part> p = bound(live, false);
+        assertEquals("24 jugando", p.get(0).text().get("es", ""));
+        assertEquals("", p.get(0).bind());
+        assertEquals(List.of("Noticias", "Hoy", "A las 20"), texts(p.get(1)));
+        assertEquals(List.of(24f, 34f, 26f), p.get(1).items().stream().map(Design.Item::size).toList());
+        assertTrue(p.get(1).items().get(1).bold());
+        assertEquals(List.of("Uno", "Dos"), texts(p.get(2)), "el encabezado vacío no ocupa lugar");
+        assertEquals(20, p.get(2).items().get(1).size());
+        assertEquals(List.of("Kick"), texts(p.get(3)), "solo páginas https");
+        assertEquals("Hola", bound(live, true).get(0).text().get("es", ""), "el servidor de hace rato no se muestra");
+        assertEquals(5, bound(live, true).size());
+        // Sin datos, o rotos: el texto escrito se queda y lo demás no sale
+        for (String bad : new String[] {null, "", "[]", "{\"news\":5,\"rules\":[7],\"links\":{}}", "{", "[".repeat(50000)})
+            assertEquals(List.of("Hola", "ajeno"), bound(bad, false).stream().map(x -> x.text().get("es", "")).toList(), String.valueOf(bad).length() > 50 ? "anidado" : bad);
+        assertEquals(2, bound("{\"server\":[{}],\"news\":[{\"text\":null}]}", false).stream().filter(x -> x.type() == Design.Type.TEXT).count());
+    }
+
+    @Test void losDatosEnVivoSeVuelvenALeer(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("look.properties"), "name=Deca");
+        Files.writeString(dir.resolve("design.json"), BOUND);
+        Path live = dir.resolve("live.json");
+        Look l = Look.open(dir.toString());
+        Design none = l.design();
+        assertEquals(2, none.page(Design.Scene.PAUSE).parts().size());
+        long now = System.currentTimeMillis();
+        String data = "{\"server\":[{\"text\":{\"es\":\"3 jugando\"}}]}";
+        Files.writeString(live, data);
+        Files.setLastModifiedTime(live, java.nio.file.attribute.FileTime.fromMillis(now));
+        l.refresh(now + 1);
+        Design three = l.current();
+        assertEquals("3 jugando", three.page(Design.Scene.PAUSE).parts().get(0).text().get("es", ""));
+        // Lo mismo escrito otra vez no rehace nada
+        Files.setLastModifiedTime(live, java.nio.file.attribute.FileTime.fromMillis(now + 60_000));
+        l.refresh(now + 60_001);
+        assertSame(three, l.current());
+        // Nadie lo renovó: ya no se sabe
+        l.refresh(now + 60_000 + Look.OLD_AFTER + 1);
+        assertEquals("Hola", page(l).text().get("es", ""));
+        Files.setLastModifiedTime(live, java.nio.file.attribute.FileTime.fromMillis(now + 900_000));
+        l.refresh(now + 900_001);
+        assertEquals("3 jugando", page(l).text().get("es", ""));
+    }
+    private static Design.Part page(Look l) { return l.current().page(Design.Scene.PAUSE).parts().get(0); }
+
     @Test void losDatosRarosNoRompen(@TempDir Path dir) throws Exception {
         assertNull(Design.open(dir));
         for (String bad : List.of("", "[]", "{", "{\"v\":2}", "{\"v\":1}", "{\"v\":1,\"screens\":[]}", "[".repeat(50000))) {
