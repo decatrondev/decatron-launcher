@@ -66,7 +66,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   const situation = me.blocked ? 'blocked' : s.status === 'ended' ? 'ended' : me.status ?? (s.status !== 'open' ? 'closed' : full ? 'full' : 'can')
 
   return (
-    <div className="series" style={style}>
+    <div className="series series--detail" style={style}>
       {back}
       {/* Lo que se ve es de antes: se avisa sin quitarlo. */}
       {error && <SeriesProblem code={error} onRetry={load} />}

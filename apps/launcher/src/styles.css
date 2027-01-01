@@ -2,7 +2,7 @@
    la letra base crezca y nada se vea chico. */
 html { font-size: 16px; }
 @media (min-width: 2400px) { html { font-size: 20px; } }
-@media (min-width: 3400px) { html { font-size: 28px; } }
+@media (min-width: 3400px) and (min-height: 1700px) { html { font-size: 28px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; overflow: hidden; }
@@ -79,7 +79,15 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 
 /* Vistas */
 .view { padding: 1.25rem; display: flex; flex-direction: column; gap: .875rem; min-height: 100%; }
-.view.narrow { max-width: 42rem; }
+/* Maximizada, la vista usa todo el ancho; en pantallas muy anchas se queda en el centro. */
+.view:not(.home) { width: 100%; max-width: 110rem; margin-inline: auto; }
+/* Guías, ajustes y la ficha de una serie: una columna, o dos cuando caben. */
+.view.narrow, .guide, .series.series--detail { display: block; columns: 30rem 2; column-gap: .875rem; }
+.view.narrow { min-height: 0; }
+:is(.view.narrow, .guide, .series--detail) > :not(.ui-modal-backdrop) { break-inside: avoid; margin: 0 0 .875rem; }
+.view.narrow > :is(h1, .ui-notice, p), .guide > :is(.guide-lead, .setting-actions),
+.series--detail > :is(span, .ui-notice, .series-banner, .series-image, .series-title, .series-links, .series-me) { column-span: all; }
+.series--detail > span { display: block; }
 .home .cover {
   flex: 1;
   min-height: 18rem;
@@ -137,17 +145,16 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .side-downloads { border-top: 1px solid var(--line); padding-top: .75rem; display: flex; flex-direction: column; gap: .5rem; }
 
 /* Guía */
-.guide { display: flex; flex-direction: column; gap: .875rem; max-width: 46rem; }
 .guide-lead { margin: 0; color: var(--fg); line-height: 1.6; }
 .guide .ui-card { display: flex; flex-direction: column; gap: .625rem; align-items: flex-start; }
 .guide h2 { margin: 0; }
 .guide-steps { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: .375rem; line-height: 1.55; }
 
 /* Versiones */
-.versions { display: flex; flex-direction: column; gap: .75rem; max-width: 64rem; }
+.versions { display: flex; flex-direction: column; gap: .75rem; }
 .versions-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem .875rem; }
 .versions-search { flex: 1 1 14rem; max-width: 22rem; }
-.version-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .375rem; }
+.version-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr)); gap: .375rem; }
 .version-row {
   display: flex;
   align-items: center;
@@ -189,7 +196,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .download .ui-badge { align-self: flex-start; }
 
 /* Instancias */
-.instances { display: flex; flex-direction: column; gap: .75rem; max-width: 72rem; }
+.instances { display: flex; flex-direction: column; gap: .75rem; }
 .instances-toolbar { display: flex; gap: .5rem; flex-wrap: wrap; }
 .instance-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .625rem; }
 .instance-card {
@@ -224,12 +231,17 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .instance-state { display: flex; flex-wrap: wrap; gap: .375rem; min-height: 1.375rem; }
 .instance-actions { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: auto; }
 
-.instance-detail { display: flex; flex-direction: column; gap: .875rem; max-width: 52rem; }
+.instance-detail { display: flex; flex-direction: column; gap: .875rem; }
 .detail-head { display: flex; align-items: center; gap: .875rem; }
 .detail-title { min-width: 0; display: flex; flex-direction: column; gap: .375rem; }
 .detail-title h2 { margin: 0; font-family: var(--head); font-size: 1.375rem; overflow-wrap: anywhere; }
 .danger-text { color: var(--danger); }
 .options { display: flex; flex-direction: column; gap: .75rem; }
+/* Los ajustes de la instancia van de a dos por fila cuando caben; lo demás ocupa la fila entera. */
+@media (min-width: 90rem) {
+  .instance-detail, .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instance-detail > :not(.setting), .options > :not(.setting) { grid-column: 1 / -1; }
+}
 .options h2 { margin: .25rem 0 0; }
 .options-save { align-items: center; }
 .field-short > .ui-field { max-width: 11rem; }
@@ -329,7 +341,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
   overflow: hidden;
 }
 .mod-icon img { width: 100%; height: 100%; object-fit: cover; }
-.explore { display: flex; flex-direction: column; gap: .75rem; max-width: 72rem; }
+.explore { display: flex; flex-direction: column; gap: .75rem; }
 .explore-target {
   display: flex;
   align-items: center;
@@ -345,7 +357,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .explore-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .625rem .875rem; }
 .explore-search { flex: 1 1 16rem; max-width: 28rem; }
 .explore-toolbar .ui-segmented { flex-wrap: wrap; }
-.mod-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: .5rem; }
+.mod-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .5rem; }
 .mod-card {
   display: flex;
   gap: .75rem;
@@ -432,7 +444,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .pack-copy { display: flex; flex-direction: column; gap: .25rem; }
 
 /* Cuentas. La cara es un recorte de la skin (8×8 de una imagen de 64 de ancho), con el gorro encima. */
-.accounts { display: flex; flex-direction: column; gap: .75rem; max-width: 52rem; }
+.accounts { display: flex; flex-direction: column; gap: .75rem; }
 .accounts > h2 { margin: .25rem 0 0; }
 .account-row[data-selected] { border-color: var(--accent); }
 .account-row p { margin: 0; }
@@ -476,9 +488,8 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .shader-mod-ask { display: flex; flex-direction: column; gap: .25rem; }
 
 /* Series de Decatron (S2b) */
-.series { display: flex; flex-direction: column; gap: .875rem; max-width: 64rem; }
+.series { display: flex; flex-direction: column; gap: .875rem; }
 .series h2 { margin: .25rem 0 0; }
-.series--list { max-width: 110rem; }
 .series .ui-card { display: flex; flex-direction: column; gap: .625rem; }
 .series .ui-card h2, .series .ui-card p { margin: 0; }
 .series-code { display: flex; flex-wrap: wrap; gap: .625rem; align-items: flex-start; max-width: 36rem; }
@@ -500,7 +511,7 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 /* 4:1. En ventanas bajas pierde un poco arriba y abajo, nunca más de lo que avisa el editor del panel (zona segura de 336 px sobre 1920). */
 .series-banner { display: block; width: 100%; aspect-ratio: 1920 / 480; border-radius: .875rem; overflow: hidden; background: var(--chip); }
 .series-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-height: 850px) { .series-banner { aspect-ratio: 1920 / 336; } }
+@media (max-height: 850px), (min-aspect-ratio: 2 / 1) { .series-banner { aspect-ratio: 1920 / 336; } }
 .series-title { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .series-title > :last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .25rem; overflow-wrap: anywhere; }
 .series-logo { flex: none; object-fit: contain; border-radius: .5rem; }
