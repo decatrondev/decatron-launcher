@@ -101,7 +101,7 @@ public final class Design {
 
     private static Back back(JsonObject common, JsonObject own) {
         List<Layer> layers = new ArrayList<>();
-        for (JsonElement e : array(own.has("layers") ? own : common, "layers", MAX_LAYERS)) {
+        for (JsonElement e : array(own.has("layers") && !own.get("layers").isJsonNull() ? own : common, "layers", MAX_LAYERS)) {
             if (!e.isJsonObject()) continue;
             JsonObject l = e.getAsJsonObject();
             String src = file(l, "src");

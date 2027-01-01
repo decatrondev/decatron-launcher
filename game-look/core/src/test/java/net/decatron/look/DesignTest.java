@@ -51,8 +51,9 @@ class DesignTest {
     }
 
     @Test void elFondoComunSePuedeCambiarEnUnaPantalla() {
-        Design d = Design.parse("{\"v\":1,\"background\":{\"color\":\"#010203\",\"layers\":[{\"src\":\"a.png\"}]},\"screens\":{\"menu\":{},\"pause\":{\"background\":{\"layers\":[],\"shade\":60}}}}");
+        Design d = Design.parse("{\"v\":1,\"background\":{\"color\":\"#010203\",\"layers\":[{\"src\":\"a.png\"}]},\"screens\":{\"menu\":{},\"connecting\":{\"background\":{\"color\":null,\"layers\":null}},\"pause\":{\"background\":{\"layers\":[],\"shade\":60}}}}");
         assertEquals("a.png", d.page(Design.Scene.MENU).back().layers().get(0).src());
+        assertEquals(1, d.page(Design.Scene.CONNECTING).back().layers().size());
         assertEquals(0, d.page(Design.Scene.PAUSE).back().layers().size());
         assertEquals(.6f, d.page(Design.Scene.PAUSE).back().shade(), .001);
         assertEquals(0x010203, d.page(Design.Scene.PAUSE).back().color());
