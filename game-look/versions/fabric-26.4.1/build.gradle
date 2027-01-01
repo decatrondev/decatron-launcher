@@ -1,0 +1,13 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+ext { mc = '26.4.1'; jdk = 25; sources = ['modern', 'fabric'] }
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+apply from: rootProject.file('common.gradle')
+// Para abrir el juego a mano con el archivo ya compilado: classpath en build/run.cp
+tasks.register('runFiles') {
+    dependsOn 'downloadAssets'
+    def cp = configurations.runtimeClasspath, out = layout.buildDirectory.file('run.cp')
+    doLast { out.get().asFile.text = cp.asPath }
+}

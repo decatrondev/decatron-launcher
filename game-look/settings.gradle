@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }
+rootProject.name = 'decatron-look'
+include 'core'
+// Una carpeta por archivo que se publica. Con ONLY=fabric-1.21.1,paper se compilan solo esos.
+def only = System.getenv('ONLY')?.split(',') as List
+file('versions').listFiles().findAll { it.directory && (!only || it.name in only) }.sort().each {
+    include it.name
+    project(":${it.name}").projectDir = it
+}

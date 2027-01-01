@@ -27,3 +27,8 @@ Thumbs.db
 server-gate/.gradle/
 server-gate/**/build/
 server-gate/**/.gradle/
+
+# Aspecto de la serie en Minecraft (Gradle)
+game-look/.gradle/
+game-look/**/build/
+game-look/**/.gradle/
