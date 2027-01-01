@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "decatron_look"
+version = "${version}"
+displayName = "${org} Look"
+displayURL = "${orgUrl}"
+authors = "${org}"
+description = "Shows your ${org} series design inside Minecraft. / Muestra el diseño de tu serie de ${org} dentro de Minecraft."
+# Va solo en el juego: que el servidor no lo pida ni salga como incompatible
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.decatron_look]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${mc}]"
+ordering = "NONE"
+side = "CLIENT"

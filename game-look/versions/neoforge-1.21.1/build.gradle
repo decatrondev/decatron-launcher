@@ -1,0 +1,4 @@
+plugins { id 'net.neoforged.moddev' }
+ext { mc = '1.21.1'; jdk = 21; sources = ['shared', 'legacy', 'v1211', 'neoforge', 'neoforge1211']; extraMixins = ['NeoForgeLoadingOverlayMixin'] }
+neoForge { enable { version = '21.1.200'; disableRecompilation = true } }
+apply from: rootProject.file('common.gradle')

@@ -23,6 +23,6 @@ abstract class ConnectScreenMixin extends Screen {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void decatronLook$header(GuiGraphicsExtractor g, CallbackInfo ci) {
-        Draw.header(g, font, width, height / 2 - 50);
+        Draw.header(new Canvas(g), font, width, height / 2 - 50);
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /** «Más»: los botones de Minecraft y de otros mods que el diseño no coloca. Son los mismos, solo cambian de lugar. */
-final class MoreScreen extends Screen {
+class MoreScreen extends Screen {
     private final Screen parent;
     private final List<AbstractWidget> widgets;
 
@@ -26,13 +26,13 @@ final class MoreScreen extends Screen {
             int x = width / 2 - columns * cell / 2 + i / rows * cell + 2, y = 34 + i % rows * 24;
             w.setPosition(x, y);
             // Los que son solo un dibujo llevan su nombre al lado
-            if (w.getWidth() < 60) addRenderableWidget(new StringWidget(x + w.getWidth() + 8, y + 6, cell - w.getWidth() - 16, 9, w.getMessage(), font).setMaxWidth(cell - w.getWidth() - 16));
+            if (w.getWidth() < 60) addRenderableWidget(Game.label(x + w.getWidth() + 8, y + 6, cell - w.getWidth() - 16, w.getMessage(), font));
             else w.setWidth(cell - 4);
             addRenderableWidget(w);
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(width / 2 - 100, height - 30, 200, 20).build());
     }
 
-    @Override public void onClose() { minecraft.gui.setScreen(parent); }
+    @Override public void onClose() { Game.show(parent); }
     @Override public boolean isPauseScreen() { return parent.isPauseScreen(); }
 }

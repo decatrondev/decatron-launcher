@@ -84,6 +84,15 @@ pub fn game_assets_dir(l: &Layout, mode: AssetMode, game_dir: &Path) -> PathBuf 
     }
 }
 
+/// Forge (1.17 a 1.20.1) y NeoForge cargan su propio Minecraft y piden saltarse el original, que en el launcher oficial se llama
+/// como la versión del loader. Aquí conserva su nombre: sin decírselo, el juego se cierra al abrir en cuanto hay un mod.
+fn skip_client(arg: String, jar: &str) -> String {
+    match arg.strip_prefix("-DignoreList=") {
+        Some(list) if !list.split(',').any(|x| x == jar) => format!("{arg},{jar}"),
+        _ => arg,
+    }
+}
+
 pub fn build(i: &LaunchInput) -> LaunchCommand {
     let l = i.layout;
     let v = i.version;
@@ -146,7 +155,8 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
         args.extend(legacy_jvm(p).iter().map(|s| sub(s)));
     }
     if let Some(a) = v.arguments.as_ref().filter(|a| !a.jvm.is_empty()) {
-        args.extend(expand(&a.jvm, p, i.features).iter().map(|s| sub(s)));
+        let jar = l.version_jar(v.jar.as_deref().unwrap_or(&v.id)).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        args.extend(expand(&a.jvm, p, i.features).iter().map(|s| skip_client(sub(s), &jar)));
     }
 
     // 3. Configuración de registros (log4j).
@@ -173,10 +183,11 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
     LaunchCommand { program: i.java.clone(), args, cwd: i.game_dir.clone() }
 }
 
-/// Suma argumentos de Java después de los demás: si uno se repite, vale el último.
-pub fn add_jvm(c: &mut LaunchCommand, main_class: &str, more: &[String]) {
+/// Suma argumentos de Java y del juego después de los demás: si uno de Java se repite, vale el último.
+pub fn add(c: &mut LaunchCommand, main_class: &str, jvm: &[String], game: &[String]) {
     let at = c.args.iter().position(|a| a == main_class).unwrap_or(0);
-    c.args.splice(at..at, more.iter().cloned());
+    c.args.splice(at..at, jvm.iter().cloned());
+    c.args.extend_from_slice(game);
 }
 
 /// Lo que agrega el launcher oficial a las versiones sin `arguments.jvm` (hasta 1.12).
@@ -247,11 +258,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn los_de_mas_van_antes_de_la_clase() {
+    fn los_de_mas_van_al_final_de_cada_lado() {
         let s = |l: &[&str]| l.iter().map(|x| x.to_string()).collect::<Vec<_>>();
         let mut c = LaunchCommand { program: "java".into(), args: s(&["-Da=1", "Main", "--x"]), cwd: "/".into() };
-        add_jvm(&mut c, "Main", &s(&["-Da=2", "-Db=3"]));
-        assert_eq!(c.args, s(&["-Da=1", "-Da=2", "-Db=3", "Main", "--x"]));
+        add(&mut c, "Main", &s(&["-Da=2", "-Db=3"]), &s(&["--y", "1"]));
+        assert_eq!(c.args, s(&["-Da=1", "-Da=2", "-Db=3", "Main", "--x", "--y", "1"]));
+    }
+
+    #[test]
+    fn forge_se_salta_el_minecraft_original() {
+        assert_eq!(skip_client("-DignoreList=asm,forge-1.jar".into(), "1.20.1.jar"), "-DignoreList=asm,forge-1.jar,1.20.1.jar");
+        assert_eq!(skip_client("-DignoreList=asm,1.20.1.jar".into(), "1.20.1.jar"), "-DignoreList=asm,1.20.1.jar");
+        assert_eq!(skip_client("-Dotro=asm".into(), "1.20.1.jar"), "-Dotro=asm");
     }
 
     #[test]

@@ -295,7 +295,7 @@ async fn open(app: &AppHandle, s: &AppState, i: &Instance) -> R<(Running, Option
         user_jvm: user_jvm(memory, &extra, &suggested_jvm(&v, &s.platform)),
     });
     if let Start::With(more) = &look {
-        args::add_jvm(&mut cmd, &v.main_class, more);
+        args::add(&mut cmd, &v.main_class, &more.jvm, &more.game);
     }
     // Lo que no se escribe en el registro que guarda y muestra el launcher.
     let mut hidden = vec![account.access_token.clone()];

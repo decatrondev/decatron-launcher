@@ -203,11 +203,18 @@ fn mark(dir: &Path) -> Option<String> {
     Some(format!("{:016x}", h.finish()))
 }
 
+/// Lo que se suma al abrir: a los argumentos de Java y a los del juego, al final de cada uno.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct More {
+    pub jvm: Vec<String>,
+    pub game: Vec<String>,
+}
+
 /// Cómo se abre el juego de una serie.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Start {
-    /// Con el aspecto: argumentos de Java que se suman al final.
-    With(Vec<String>),
+    /// Con el aspecto.
+    With(More),
     /// La última vez el juego se cerró al abrir: esta vez va sin el aspecto.
     Skipped,
     /// No hay aspecto, o no funciona con esta versión.
@@ -230,17 +237,36 @@ fn args(l: &Layout, code: &str, minecraft: &str, loader: Option<&LoaderRef>, use
     if std::fs::read_to_string(dir.join(FAILED)).is_ok_and(|m| m == now) {
         return Some(Start::Skipped);
     }
-    let path = l.looks_dir().join(format!("look-{}-{minecraft}.jar", loader.kind.as_str()));
-    write_new(&path, jar).ok()?;
-    let (dir, path) = (dir.to_str()?, path.to_str()?);
+    let (kind, looks) = (loader.kind.as_str(), l.looks_dir());
     let sep = if os == Os::Windows { ';' } else { ':' };
-    // Fabric separa los archivos con ese signo; en Windows la unidad («C:») no lo usa.
-    if path.contains(sep) {
-        return None;
-    }
     // Si la persona ya agrega mods así, se suman: Java se queda solo con el último valor.
-    let own = user.iter().rev().find_map(|a| a.strip_prefix("-Dfabric.addMods=")).filter(|o| !o.is_empty()).map(|o| format!("{o}{sep}")).unwrap_or_default();
-    Some(Start::With(vec![format!("-Ddecatron.look={dir}"), format!("-Dfabric.addMods={own}{path}")]))
+    let own = |key: &str| user.iter().rev().find_map(|a| a.strip_prefix(key)).filter(|o| !o.is_empty()).map(|o| format!("{o}{sep}")).unwrap_or_default();
+    let mut more = More { jvm: vec![format!("-Ddecatron.look={}", dir.to_str()?)], game: Vec::new() };
+    if loader.kind == LoaderKind::Fabric || loader.kind == LoaderKind::NeoForge && !minecraft.starts_with("1.") {
+        let path = looks.join(format!("look-{kind}-{minecraft}.jar"));
+        write_new(&path, jar).ok()?;
+        let path = path.to_str()?;
+        // Separan los archivos con ese signo; en Windows la unidad («C:») no lo usa.
+        if path.contains(sep) {
+            return None;
+        }
+        more.jvm.push(match loader.kind {
+            LoaderKind::Fabric => format!("-Dfabric.addMods={}{path}", own("-Dfabric.addMods=")),
+            _ => format!("-Dfml.modFolders={}decatron_look%%{path}", own("-Dfml.modFolders=")),
+        });
+    } else {
+        // Forge, y NeoForge hasta la 1.21, buscan el mod en una carpeta ordenada como un repositorio de Maven.
+        let (root, name) = (looks.join("maven"), format!("look-{kind}-{minecraft}"));
+        let at = root.join("net").join("decatron").join(&name).join("1");
+        std::fs::create_dir_all(&at).ok()?;
+        write_new(&at.join(format!("{name}-1.jar")), jar).ok()?;
+        let root = root.to_str()?;
+        if root.contains(',') {
+            return None;
+        }
+        more.game = ["--fml.mavenRoots", root, "--fml.mods", &format!("net.decatron:{name}:1")].map(String::from).into();
+    }
+    Some(Start::With(more))
 }
 
 /// Cómo terminó una partida que se abrió con `how`. Si no llegó a abrir con el aspecto, la próxima va sin él; si tampoco abrió
@@ -266,10 +292,11 @@ mod tests {
     fn las_versiones_con_mod_son_las_que_dice_core() {
         for mc in ["1.20.1", "1.21.1", "26.3", "26.4.1"] {
             for k in LoaderKind::ALL {
-                assert_eq!(files::jar(mc, k).is_some(), launcher_core::series::look_works(mc, k), "{mc} {k:?}");
+                let jar = files::jar(mc, k);
+                assert_eq!(jar.is_some(), launcher_core::series::look_works(mc, k), "{mc} {k:?}");
+                assert!(jar.is_none_or(|j| j.starts_with(b"PK")));
             }
         }
-        assert!(files::jar("26.4.1", LoaderKind::Fabric).unwrap().starts_with(b"PK"));
         assert!(files::FONTS.iter().all(|(_, b)| b.starts_with(&[0, 1, 0, 0])));
     }
 

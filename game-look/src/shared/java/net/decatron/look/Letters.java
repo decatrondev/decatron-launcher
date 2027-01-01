@@ -139,7 +139,7 @@ final class Letters {
             float a = (mask[at] & 255) / 255f, s = dark == null || y < down ? 0 : (dark[at - down * w] & 255) / 255f * .73f, all = a + s * (1 - a), k = all == 0 ? 0 : a / all;
             int c = color[at];
             // Sin sombra, el color sigue hasta el borde para que no se vea un filo negro
-            out.setPixel(x, y, Math.round(all * 255) << 24 | Math.round((c >> 16 & 255) * k) << 16 | Math.round((c >> 8 & 255) * k) << 8 | Math.round((c & 255) * k));
+            Texture.set(out, x, y, Math.round(all * 255) << 24 | Math.round((c >> 16 & 255) * k) << 16 | Math.round((c >> 8 & 255) * k) << 8 | Math.round((c & 255) * k));
         }
         return out;
     }

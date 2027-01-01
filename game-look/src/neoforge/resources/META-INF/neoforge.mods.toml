@@ -1,0 +1,21 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "decatron_look"
+version = "${version}"
+displayName = "${org} Look"
+displayURL = "${orgUrl}"
+authors = "${org}"
+description = "Shows your ${org} series design inside Minecraft. / Muestra el diseño de tu serie de ${org} dentro de Minecraft."
+
+[[mixins]]
+config = "decatron-look.mixins.json"
+
+[[dependencies.decatron_look]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc}]"
+ordering = "NONE"
+side = "CLIENT"

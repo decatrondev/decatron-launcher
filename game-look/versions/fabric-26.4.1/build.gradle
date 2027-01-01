@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' }
-ext { mc = '26.4.1'; jdk = 25; sources = ['modern', 'fabric'] }
+ext { mc = '26.4.1'; jdk = 25; sources = ['shared', 'modern', 'fabric'] }
 dependencies {
     minecraft "com.mojang:minecraft:${mc}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"

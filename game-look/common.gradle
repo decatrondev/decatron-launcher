@@ -9,7 +9,8 @@ sourceSets.main {
     resources.srcDirs = sources.collect { rootProject.file("src/${it}/resources") }
 }
 processResources {
-    def props = [version: project.version, mc: mc, java: jdk, launcher: brand.name, org: brand.org, orgUrl: brand.orgUrl, repo: brand.repo]
+    def props = [version: project.version, mc: mc, java: jdk, launcher: brand.name, org: brand.org, orgUrl: brand.orgUrl, repo: brand.repo,
+        extraMixins: (project.ext.properties.extraMixins ?: []).collect { ", \"$it\"" }.join()]
     inputs.properties props
     filesMatching(['fabric.mod.json', 'META-INF/*.toml', 'pack.mcmeta', 'plugin.yml', 'decatron-look.mixins.json']) { expand props }
 }

@@ -34,6 +34,6 @@ abstract class LevelLoadingScreenMixin extends Screen implements Stage.Sometimes
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void decatronLook$header(GuiGraphicsExtractor g, CallbackInfo ci) {
-        if (loadTracker.statusView() == null) Draw.header(g, font, width, height / 2 - 50);
+        if (loadTracker.statusView() == null) Draw.header(new Canvas(g), font, width, height / 2 - 50);
     }
 }

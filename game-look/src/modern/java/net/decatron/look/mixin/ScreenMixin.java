@@ -34,18 +34,18 @@ abstract class ScreenMixin implements Stage.Owner {
     private void decatronLook$design(Screen self, GuiGraphicsExtractor g) {
         Stage s = decatronLook$stage();
         if (s == null) { self.extractBackground(g); return; }
-        s.background(g, () -> self.extractBackground(g));
+        s.background(new Canvas(g), () -> self.extractBackground(g));
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void decatronLook$parts(GuiGraphicsExtractor g, CallbackInfo ci) {
         Stage s = decatronLook$stage();
-        if (s != null) s.parts(g);
+        if (s != null) s.parts(new Canvas(g));
     }
 
     /** El paisaje que va detrás de casi todas las pantallas fuera de la partida. */
     @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
     private void decatronLook$background(GuiGraphicsExtractor g, CallbackInfo ci) {
-        if (decatronLook$stage() != null || Stage.behind(g) || Draw.background(g, width, height, (Object) this instanceof TitleScreen)) ci.cancel();
+        if (decatronLook$stage() != null || Stage.behind(new Canvas(g)) || Draw.background(new Canvas(g), width, height, (Object) this instanceof TitleScreen)) ci.cancel();
     }
 }

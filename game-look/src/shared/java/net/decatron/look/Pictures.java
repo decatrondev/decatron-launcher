@@ -1,8 +1,6 @@
 package net.decatron.look;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.HashMap;
@@ -12,8 +10,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.texture.TextureResources;
 
 /**
  * Las imágenes que están en la tarjeta gráfica. Se preparan en otro hilo y el juego nunca las espera: mientras tanto se
@@ -27,10 +23,9 @@ final class Pictures {
 
     static final class Picture {
         private Future<Letters.Drawn> pending;
-        private TextureResources texture;
+        Texture texture;
         private long used;
         private final boolean keep;
-        TextureSetup setup;
         /** Desde cuándo se puede dibujar. */
         long since;
         int width, height, x, y;
@@ -65,8 +60,7 @@ final class Pictures {
             Letters.Drawn d = f.get();
             if (d == null) return;
             try (NativeImage i = d.image()) {
-                p.texture = TextureResources.from2dImage(() -> "decatron-look", i, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                p.setup = TextureSetup.singleTexture(p.texture.textureView(), p.texture.sampler());
+                p.texture = new Texture(i);
                 p.width = i.getWidth(); p.height = i.getHeight(); p.x = d.x(); p.y = d.y(); p.since = now; p.opaque = d.opaque();
                 bytes += 4L * p.width * p.height;
                 peak = Math.max(peak, bytes);
@@ -91,20 +85,20 @@ final class Pictures {
     }
 
     private static boolean opaque(NativeImage i) {
-        for (int y = 0; y < i.getHeight(); y++) for (int x = 0; x < i.getWidth(); x++) if (i.getPixel(x, y) >>> 24 != 255) return false;
+        for (int y = 0; y < i.getHeight(); y++) for (int x = 0; x < i.getWidth(); x++) if (Texture.get(i, x, y) >>> 24 != 255) return false;
         return true;
     }
 
-    private static NativeImage half(NativeImage in) {
+    static NativeImage half(NativeImage in) {
         int w = Math.max(1, in.getWidth() / 2), h = Math.max(1, in.getHeight() / 2);
         NativeImage out = new NativeImage(w, h, false);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             int a = 0, r = 0, g = 0, b = 0;
             for (int n = 0; n < 4; n++) {
-                int c = in.getPixel(Math.min(x * 2 + (n & 1), in.getWidth() - 1), Math.min(y * 2 + (n >> 1), in.getHeight() - 1)), q = c >>> 24;
+                int c = Texture.get(in, Math.min(x * 2 + (n & 1), in.getWidth() - 1), Math.min(y * 2 + (n >> 1), in.getHeight() - 1)), q = c >>> 24;
                 a += q; r += (c >> 16 & 255) * q; g += (c >> 8 & 255) * q; b += (c & 255) * q;
             }
-            out.setPixel(x, y, a == 0 ? 0 : (a + 2) / 4 << 24 | r / a << 16 | g / a << 8 | b / a);
+            Texture.set(out, x, y, a == 0 ? 0 : (a + 2) / 4 << 24 | r / a << 16 | g / a << 8 | b / a);
         }
         return out;
     }

@@ -26,6 +26,8 @@ final class DesignButton extends AbstractButton {
     }
 
     void follow() { if (original != null) { active = original.active; visible = original.isVisible(); } }
+    void place(int width, int height, int x, int y) { setRectangle(width, height, x, y); }
+    boolean lit() { return isHighlighted(); }
 
     @Override public void onPress(InputWithModifiers input) { if (original != null) original.onPress(input); else run.run(); }
     @Override protected void extractContents(GuiGraphicsExtractor g) {}

@@ -1,36 +1,21 @@
 package net.decatron.look;
 
 import com.mojang.blaze3d.platform.Window;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import net.decatron.look.mixin.GraphicsAccessor;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.client.gui.screens.LevelLoadingScreen;
-import net.minecraft.client.gui.screens.LoadingOverlay;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import org.joml.Matrix3x2f;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -67,7 +52,7 @@ public final class Stage {
     private final List<DesignButton> buttons = new ArrayList<>();
 
     // Medidas del cuadro que se está dibujando: todo en puntos reales de la pantalla
-    private GuiGraphicsExtractor g;
+    private Canvas g;
     private float k, ox, oy, scale, fade = 1;
     private int width, height;
     private long now;
@@ -87,10 +72,7 @@ public final class Stage {
 
     /** {@code null}: se ve la de Minecraft. Solo las pantallas del juego, no las de otros mods que las extiendan. */
     public static Stage of(Screen s) {
-        Design.Scene scene = s.getClass() == TitleScreen.class ? Design.Scene.MENU
-            : s.getClass() == PauseScreen.class && ((PauseScreen) s).showsPauseMenu() ? Design.Scene.PAUSE
-            : s.getClass() == ConnectScreen.class || s.getClass() == LevelLoadingScreen.class ? Design.Scene.CONNECTING
-            : s.getClass() == DisconnectedScreen.class ? Design.Scene.DISCONNECTED : null;
+        Design.Scene scene = Game.scene(s);
         Design.Page p = scene == null ? null : page(scene);
         return p == null ? null : new Stage(scene, p, s);
     }
@@ -115,7 +97,6 @@ public final class Stage {
     // ---- Datos que pone el juego ----
 
     public void status(Component c) { status = c; }
-    public void version(String s) { version = s; }
 
     // ---- Botones ----
 
@@ -167,23 +148,24 @@ public final class Stage {
             if (p.type() == Design.Type.SOCIAL) {
                 for (int n = 0; n < p.items().size(); n++) {
                     Design.Item it = p.items().get(n);
-                    add(o, new DesignButton(i, n, Component.literal(it.text().get(lang, name)), null, () -> ConfirmLinkScreen.confirmLinkNow(screen, URI.create(it.url()), false)));
+                    add(o, new DesignButton(i, n, Component.literal(it.text().get(lang, name)), null, () -> Game.openLink(screen, it.url())));
                 }
             } else if (p.type() == Design.Type.TEXT && p.bind().equals("version")) {
-                AbstractButton credits = take(free, List.of("title.credits"));
+                AbstractButton credits = take(free, w -> key(w).equals("title.credits") || w instanceof PlainTextButton);
+                version = Game.version() + (credits == null ? "" : ". " + credits.getMessage().getString());
                 if (credits != null) add(o, new DesignButton(i, VERSION, credits.getMessage(), credits, null));
             } else if (p.type() == Design.Type.BUTTON) {
                 String text = p.text().get(lang, name);
                 List<String> wanted = keys(p.act());
                 DesignButton b = null;
                 if (!wanted.isEmpty()) {
-                    AbstractButton original = take(free, wanted);
+                    AbstractButton original = take(free, w -> wanted.contains(key(w)));
                     if (original == null) continue;   // esta vez el juego no lo ofrece
                     b = new DesignButton(i, 0, text.isEmpty() ? original.getMessage() : Component.literal(text), original, null);
                     if (focused == original) screen.setFocused(b);
                 } else if (p.act().equals("back")) {
-                    take(free, List.of("gui.toMenu", "gui.toTitle"));
-                    b = new DesignButton(i, 0, Component.literal(text), null, () -> Minecraft.getInstance().gui.setScreen(new TitleScreen()));
+                    take(free, w -> List.of("gui.toMenu", "gui.toTitle").contains(key(w)));
+                    b = new DesignButton(i, 0, Component.literal(text), null, () -> Game.show(new TitleScreen()));
                 } else if (p.act().equals("play") || p.act().equals("reconnect")) {
                     b = new DesignButton(i, 0, Component.literal(text), null, this::connect);
                     b.active = Server.address != null && Minecraft.getInstance().allowsMultiplayer();
@@ -196,28 +178,24 @@ public final class Stage {
         leftover.addAll(free);
         if (!leftover.isEmpty()) {
             Component more = Component.literal(es ? "Más" : "More");
-            add(o, new DesignButton(page.parts().size(), MORE, more, null, () -> Minecraft.getInstance().gui.setScreen(new MoreScreen(screen, more, List.copyOf(leftover)))));
+            add(o, new DesignButton(page.parts().size(), MORE, more, null, () -> Game.show(Game.more(screen, more, List.copyOf(leftover)))));
         }
     }
 
     private void add(Owner o, DesignButton b) { buttons.add(b); o.decatronLook$add(b); }
 
-    private static AbstractButton take(List<AbstractWidget> free, List<String> keys) {
-        for (AbstractWidget w : free) if (w instanceof AbstractButton b && keys.contains(key(w))) { free.remove(w); return b; }
+    private static AbstractButton take(List<AbstractWidget> free, Predicate<AbstractWidget> wanted) {
+        for (AbstractWidget w : free) if (w instanceof AbstractButton b && wanted.test(w)) { free.remove(w); return b; }
         return null;
     }
 
-    private void connect() {
-        Minecraft mc = Minecraft.getInstance();
-        ServerData data = new ServerData(Look.get().name, Server.address, ServerData.Type.OTHER);
-        ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(Server.address), data, false, null);
-    }
+    private void connect() { Game.connect(new TitleScreen(), Look.get().name, Server.address); }
 
     // ---- Dibujo ----
 
-    private void begin(GuiGraphicsExtractor graphics) {
+    private void begin(Canvas graphics) {
         Window w = Minecraft.getInstance().getWindow();
-        g = graphics; scale = Math.max(1, w.getGuiScale()); width = w.getWidth(); height = w.getHeight();
+        g = graphics; scale = Math.max(1, (float) w.getGuiScale()); width = w.getWidth(); height = w.getHeight();
         k = Math.min((float) width / Design.WIDTH, (float) height / Design.HEIGHT);
         ox = (width - Design.WIDTH * k) / 2; oy = (height - Design.HEIGHT * k) / 2;
         now = System.currentTimeMillis();
@@ -229,18 +207,18 @@ public final class Stage {
     }
 
     /** Detrás de los botones. {@code vanilla}: lo que dibuja el juego, que en la pausa deja ver el mundo. */
-    public void background(GuiGraphicsExtractor graphics, Runnable vanilla) {
+    public void background(Canvas graphics, Runnable vanilla) {
         if (broken) { vanilla.run(); return; }
         try {
             sync();
             begin(graphics);
-            if (scene == Design.Scene.PAUSE) { vanilla.run(); g.nextStratum(); shade(); return; }
+            if (scene == Design.Scene.PAUSE) { vanilla.run(); g.above(); shade(); return; }
             back(page.back());
         } catch (RuntimeException | LinkageError e) { fail(e); }
     }
 
     /** El fondo del menú detrás de las demás pantallas del juego (opciones, idiomas…). */
-    public static boolean behind(GuiGraphicsExtractor graphics) {
+    public static boolean behind(Canvas graphics) {
         Design.Page p = page(Design.Scene.MENU);
         if (p == null) return false;
         Stage s = new Stage(Design.Scene.MENU, p, null);
@@ -279,7 +257,7 @@ public final class Stage {
             boolean whole = n == 1 && p.opaque && a * fade >= 1 && x <= 0 && y <= 0 && x + w >= width && y + h >= height;
             if (!painted && !whole) rect(0, 0, width, height, Colors.mix(b.color(), 0, b.shade()), 1);
             painted = true;
-            send(whole ? GuiPipeline.OPAQUE_TEXTURED_BACKGROUND : GuiPipeline.TEXTURED, p.setup, new float[] {x / scale, y / scale, (x + w) / scale, (y + h) / scale, c[0], c[2], c[1], c[3]}, new int[] {argb(tint, a)}, 1, x, y, x + w, y + h);
+            send(whole ? Canvas.Kind.WHOLE : Canvas.Kind.PICTURE, p.texture, new float[] {x / scale, y / scale, (x + w) / scale, (y + h) / scale, c[0], c[2], c[1], c[3]}, new int[] {argb(tint, a)}, 1, x, y, x + w, y + h);
         }
         if (touchOnly) return;
         if (!painted) rect(0, 0, width, height, Colors.mix(b.color(), 0, b.shade()), 1);
@@ -296,11 +274,11 @@ public final class Stage {
             at[i * 8] = x / scale; at[i * 8 + 1] = y / scale; at[i * 8 + 2] = (x + side) / scale; at[i * 8 + 3] = (y + side) / scale;
             colors[i] = argb(color, p[3]);
         }
-        send(GuiPipeline.DEFAULT, TextureSetup.noTexture(), at, colors, colors.length, 0, 0, width, height);
+        send(Canvas.Kind.SOLID, null, at, colors, colors.length, 0, 0, width, height);
     }
 
     /** Las partes, en su orden; los botones del juego ya están colocados encima. */
-    public void parts(GuiGraphicsExtractor graphics) {
+    public void parts(Canvas graphics) {
         if (broken) return;
         try {
             begin(graphics);
@@ -310,7 +288,7 @@ public final class Stage {
     }
 
     /** Carga del juego: todo junto, con la opacidad que lleve al irse. */
-    public boolean loading(GuiGraphicsExtractor graphics, float progress, float fade) {
+    public boolean loading(Canvas graphics, float progress, float fade) {
         try {
             begin(graphics);
             this.progress = progress; this.fade = fade;
@@ -322,7 +300,7 @@ public final class Stage {
     }
 
     /** Deja lista una pantalla antes de que haga falta, sin dibujarla. */
-    private static void prepare(GuiGraphicsExtractor graphics, Design.Scene next) {
+    private static void prepare(Canvas graphics, Design.Scene next) {
         Design.Page p = page(next);
         if (p == null) return;
         Stage s = new Stage(next, p, null);
@@ -397,7 +375,7 @@ public final class Stage {
 
     private void bounds(DesignButton t, float x, float y, float w, float h) {
         int x0 = Math.round(x / scale), y0 = Math.round(y / scale);
-        t.setRectangle(Math.max(1, Math.round((x + w) / scale) - x0), Math.max(1, Math.round((y + h) / scale) - y0), x0, y0);
+        t.place(Math.max(1, Math.round((x + w) / scale) - x0), Math.max(1, Math.round((y + h) / scale) - y0), x0, y0);
     }
 
     private String words(Design.Words w) { return w.get(Minecraft.getInstance().options.languageCode, Look.get().name); }
@@ -410,9 +388,9 @@ public final class Stage {
             if (!t.isVisible()) return;
             bounds(t, x, y, w, h);
             off = !t.active;
-            t.glow = Motion.follow(t.glow, t.isHighlighted() && !off ? 1 : 0, 1000f / Math.max(10, Minecraft.getInstance().getFps()) * 3);
+            t.glow = Motion.follow(t.glow, t.lit() && !off ? 1 : 0, 1000f / Math.max(10, Minecraft.getInstance().getFps()) * 3);
             glow = t.glow;
-            keyboard = t.isFocused() && t.isHighlighted() && !t.isHovered();
+            keyboard = t.isFocused() && t.lit() && !t.isHovered();
         }
         if (off) a *= .45f;
         x += 8 * k * glow;
@@ -456,10 +434,7 @@ public final class Stage {
     /** El texto del juego con sus colores. */
     private static List<Lines.Run> runs(Component c, int color) {
         List<Lines.Run> out = new ArrayList<>();
-        c.visitWithoutResult((style, s) -> {
-            out.add(new Lines.Run(s.replaceAll("§.", "").replace("\r", ""), style.getColor() == null ? color : style.getColor().getValue()));
-            return Optional.empty();
-        }, Style.EMPTY);
+        Game.visit(c, (style, s) -> out.add(new Lines.Run(s.replaceAll("§.", "").replace("\r", ""), style.getColor() == null ? color : style.getColor().getValue())));
         return out;
     }
 
@@ -494,13 +469,10 @@ public final class Stage {
         float s = Math.max(1, Math.round(text.get(0).size() / 9)) / scale;
         var lines = font.split(Component.literal(all.toString()), Math.max(20, (int) (w / scale / s)));
         float top = y / scale + (middle ? (h / scale - lines.size() * 9 * s) / 2 : 0);
-        g.pose().pushMatrix();
-        g.pose().scale(s, s);
         for (int i = 0; i < lines.size(); i++) {
             float free = w / scale / s - font.width(lines.get(i));
-            g.text(font, lines.get(i), Math.round(x / scale / s + (align == Design.Align.LEFT ? 0 : free / (align == Design.Align.CENTER ? 2 : 1))), Math.round(top / s) + i * 9, argb(text.get(0).runs().get(0).color(), a));
+            g.text(s, font, lines.get(i), Math.round(x / scale / s + (align == Design.Align.LEFT ? 0 : free / (align == Design.Align.CENTER ? 2 : 1))), Math.round(top / s) + i * 9, argb(text.get(0).runs().get(0).color(), a));
         }
-        g.pose().popMatrix();
     }
 
     private void image(Design.Part p, float x, float y, float w, float h, float a, long ms) {
@@ -521,11 +493,8 @@ public final class Stage {
     private void mojang(float x, float y, float w, float h, float a) {
         if (touchOnly) return;
         int lh = Math.round(Math.min(h, w / 4)), half = lh * 2, cx = Math.round(x + w / 2), top = Math.round(y + (h - lh) / 2), color = argb(WHITE, a);
-        g.pose().pushMatrix();
-        g.pose().scale(1 / scale, 1 / scale);
-        g.blit(GuiPipeline.MOJANG_LOGO, LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION, cx - half, top, -.0625f, 0, half, lh, 120, 60, 120, 120, color);
-        g.blit(GuiPipeline.MOJANG_LOGO, LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION, cx, top, .0625f, 60, half, lh, 120, 60, 120, 120, color);
-        g.pose().popMatrix();
+        if (color >>> 24 == 0) return;
+        g.mojang(1 / scale, cx, top, half, lh, color);
     }
 
     // ---- Lo básico ----
@@ -535,12 +504,12 @@ public final class Stage {
     private void rect(float x0, float y0, float x1, float y1, int color, float a) {
         if (touchOnly || a <= 0 || x1 <= x0 || y1 <= y0) return;
         x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
-        send(GuiPipeline.DEFAULT, TextureSetup.noTexture(), new float[] {x0 / scale, y0 / scale, x1 / scale, y1 / scale, 0, 0, 0, 0}, new int[] {argb(color, a)}, 1, x0, y0, x1, y1);
+        send(Canvas.Kind.SOLID, null, new float[] {x0 / scale, y0 / scale, x1 / scale, y1 / scale, 0, 0, 0, 0}, new int[] {argb(color, a)}, 1, x0, y0, x1, y1);
     }
 
     private void picture(Pictures.Picture p, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int color, float a) {
         if (a <= 0) return;
-        send(GuiPipeline.TEXTURED, p.setup, new float[] {x0 / scale, y0 / scale, x1 / scale, y1 / scale, u0, v0, u1, v1}, new int[] {argb(color, a)}, 1, x0, y0, x1, y1);
+        send(Canvas.Kind.PICTURE, p.texture, new float[] {x0 / scale, y0 / scale, x1 / scale, y1 / scale, u0, v0, u1, v1}, new int[] {argb(color, a)}, 1, x0, y0, x1, y1);
     }
 
     /** Rectángulo de esquinas redondas: un círculo estirado en nueve trozos. */
@@ -559,22 +528,21 @@ public final class Stage {
             at[n * 8 + 4] = us[j]; at[n * 8 + 5] = us[i]; at[n * 8 + 6] = us[j + 1]; at[n * 8 + 7] = us[i + 1];
             colors[n++] = argb(color, a);
         }
-        send(GuiPipeline.TEXTURED, p.setup, at, colors, n, x, y, x + w, y + h);
+        send(Canvas.Kind.PICTURE, p.texture, at, colors, n, x, y, x + w, y + h);
     }
 
     private static Letters.Drawn circle(int r) {
         com.mojang.blaze3d.platform.NativeImage i = new com.mojang.blaze3d.platform.NativeImage(r * 2, r * 2, false);
         for (int y = 0; y < r * 2; y++) for (int x = 0; x < r * 2; x++) {
             double d = Math.hypot(x + .5 - r, y + .5 - r);
-            i.setPixel(x, y, (int) Math.round(Math.max(0, Math.min(1, r - d + .5)) * 255) << 24 | WHITE);
+            Texture.set(i, x, y, (int) Math.round(Math.max(0, Math.min(1, r - d + .5)) * 255) << 24 | WHITE);
         }
         return new Letters.Drawn(i, 0, 0);
     }
 
-    private void send(GuiPipeline pipeline, TextureSetup setup, float[] at, int[] colors, int n, float x0, float y0, float x1, float y1) {
+    private void send(Canvas.Kind kind, Texture texture, float[] at, int[] colors, int n, float x0, float y0, float x1, float y1) {
         if (n == 0) return;
         int bx = (int) Math.floor(x0 / scale), by = (int) Math.floor(y0 / scale);
-        ScreenRectangle bounds = new ScreenRectangle(bx, by, (int) Math.ceil(x1 / scale) - bx, (int) Math.ceil(y1 / scale) - by);
-        ((GraphicsAccessor) g).decatronLook$state().addGuiElement(new Quads(pipeline, setup, new Matrix3x2f(g.pose()), at, colors, n, bounds));
+        g.quads(kind, texture, at, colors, n, bx, by, (int) Math.ceil(x1 / scale) - bx, (int) Math.ceil(y1 / scale) - by);
     }
 }

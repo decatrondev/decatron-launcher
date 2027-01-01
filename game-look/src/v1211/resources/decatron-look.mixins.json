@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.decatron.look.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["BackdropMixin", "ConnectScreenMixin", "LoadingOverlayMixin", "MinecraftMixin", "PauseScreenMixin", "ProgressScreenMixin", "QuickPlayMixin", "ReceivingLevelScreenMixin", "ScreenMixin", "TitleScreenMixin"${extraMixins}],
+  "injectors": { "defaultRequire": 0 }
+}

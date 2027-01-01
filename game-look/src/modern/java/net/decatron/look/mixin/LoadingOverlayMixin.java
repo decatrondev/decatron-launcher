@@ -35,7 +35,7 @@ abstract class LoadingOverlayMixin {
             if (s != null) g.extractWithoutMouse(() -> s.extractRenderStateWithTooltipAndSubtitles(g)); else minecraft.gui.hud.extractDeferredSubtitles();
             g.nextStratum();
         }
-        if (decatronLook$stage.loading(g, out >= 0 ? 1 : currentProgress, out < 1 ? 1 : 2 - Math.min(2, out)) || out >= 1) ci.cancel();
+        if (decatronLook$stage.loading(new Canvas(g), out >= 0 ? 1 : currentProgress, out < 1 ? 1 : 2 - Math.min(2, out)) || out >= 1) ci.cancel();
     }
 
     @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"))

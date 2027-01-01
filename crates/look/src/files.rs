@@ -5,7 +5,12 @@ use launcher_core::loader::LoaderKind;
 /// El mod para esa versión de Minecraft y ese loader. Va a la par de `launcher_core::series::look_works`.
 pub fn jar(minecraft: &str, loader: LoaderKind) -> Option<&'static [u8]> {
     match (minecraft, loader) {
+        ("1.20.1", LoaderKind::Fabric) => Some(include_bytes!("../../../game-look/dist/decatron-look-fabric-1.20.1.jar")),
+        ("1.20.1", LoaderKind::Forge) => Some(include_bytes!("../../../game-look/dist/decatron-look-forge-1.20.1.jar")),
+        ("1.21.1", LoaderKind::Fabric) => Some(include_bytes!("../../../game-look/dist/decatron-look-fabric-1.21.1.jar")),
+        ("1.21.1", LoaderKind::NeoForge) => Some(include_bytes!("../../../game-look/dist/decatron-look-neoforge-1.21.1.jar")),
         ("26.4.1", LoaderKind::Fabric) => Some(include_bytes!("../../../game-look/dist/decatron-look-fabric-26.4.1.jar")),
+        ("26.4.1", LoaderKind::NeoForge) => Some(include_bytes!("../../../game-look/dist/decatron-look-neoforge-26.4.1.jar")),
         _ => None,
     }
 }

@@ -70,7 +70,8 @@ color and the links, but not the images. This isn't an error.
 The streamer can also design how Minecraft looks in their series: loading, joining, the menu, the pause screen and the one
 shown when you disconnect. You see it when you press **Play**; there is nothing to install by hand.
 
-- It works with Minecraft 26.4.1, in series with Fabric or without mods. In the rest, Minecraft looks the same as always.
+- It works in series with Fabric or without mods (26.4.1, 1.21.1 and 1.20.1), NeoForge (26.4.1 and 1.21.1) and Forge (1.20.1). In the rest, Minecraft looks the same as always.
+- With Forge and NeoForge, their own loading screen comes first, then the series one.
 - In a series without mods, the launcher adds Fabric to the instance, on its own and only once: when getting it ready or when
   you press **Play**. Your worlds and settings stay. If it can't, Minecraft opens without the look and it tries again next time.
 - Only the series' instance changes. The game's buttons are still there: the ones the streamer left out are under **More**.

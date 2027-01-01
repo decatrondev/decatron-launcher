@@ -17,7 +17,12 @@ pub struct Wanted<'a> {
 
 /// Dónde funciona el mod que dibuja el aspecto de la serie.
 pub fn look_works(minecraft: &str, loader: LoaderKind) -> bool {
-    matches!((minecraft, loader), ("26.4.1", LoaderKind::Fabric))
+    match loader {
+        LoaderKind::Fabric => matches!(minecraft, "1.20.1" | "1.21.1" | "26.4.1"),
+        LoaderKind::NeoForge => matches!(minecraft, "1.21.1" | "26.4.1"),
+        LoaderKind::Forge => minecraft == "1.20.1",
+        LoaderKind::Quilt => false,
+    }
 }
 
 impl Wanted<'_> {

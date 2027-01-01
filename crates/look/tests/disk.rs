@@ -96,10 +96,20 @@ async fn como_se_abre() {
     assert_eq!(open("26.4.1", new(), &[]), Start::Without, "sin aspecto guardado");
     save(&c, &l, CODE, &look(&at, Some(design(&[])))).await.unwrap();
     let Start::With(a) = open("26.4.1", new(), &["-Dfabric.addMods=/mio.jar".into()]) else { panic!() };
-    assert_eq!(a[0], format!("-Ddecatron.look={}", l.looks_dir().join(CODE).display()));
-    assert_eq!(a[1], format!("-Dfabric.addMods=/mio.jar:{}", l.looks_dir().join("look-fabric-26.4.1.jar").display()));
+    assert!(a.game.is_empty());
+    assert_eq!(a.jvm[0], format!("-Ddecatron.look={}", l.looks_dir().join(CODE).display()));
+    assert_eq!(a.jvm[1], format!("-Dfabric.addMods=/mio.jar:{}", l.looks_dir().join("look-fabric-26.4.1.jar").display()));
     assert!(l.looks_dir().join("look-fabric-26.4.1.jar").is_file());
-    for (mc, loader) in [("26.3", new()), ("26.4.1", None), ("26.4.1", Some(fabric("0.14.9"))), ("26.4.1", Some(LoaderRef { kind: LoaderKind::Quilt, version: "1".into() }))] {
+    let neo = Some(LoaderRef { kind: LoaderKind::NeoForge, version: "1".into() });
+    let Start::With(a) = open("26.4.1", neo.clone(), &[]) else { panic!() };
+    assert_eq!(a.jvm[1], format!("-Dfml.modFolders=decatron_look%%{}", l.looks_dir().join("look-neoforge-26.4.1.jar").display()));
+    for (mc, kind) in [("1.20.1", LoaderKind::Forge), ("1.21.1", LoaderKind::NeoForge)] {
+        let Start::With(a) = open(mc, Some(LoaderRef { kind, version: "1".into() }), &[]) else { panic!() };
+        let (name, root) = (format!("look-{}-{mc}", kind.as_str()), l.looks_dir().join("maven"));
+        assert_eq!((a.jvm.len(), &a.game[..]), (1, &["--fml.mavenRoots", root.to_str().unwrap(), "--fml.mods", &format!("net.decatron:{name}:1")].map(String::from)[..]));
+        assert!(root.join(format!("net/decatron/{name}/1/{name}-1.jar")).is_file());
+    }
+    for (mc, loader) in [("1.20.1", neo), ("26.3", new()), ("26.4.1", None), ("26.4.1", Some(fabric("0.14.9"))), ("26.4.1", Some(LoaderRef { kind: LoaderKind::Quilt, version: "1".into() }))] {
         assert_eq!(open(mc, loader, &[]), Start::Without);
     }
 
