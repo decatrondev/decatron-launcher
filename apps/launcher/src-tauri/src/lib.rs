@@ -80,6 +80,7 @@ pub fn run() {
                 next_task: AtomicU64::new(0),
                 presence,
                 games: Default::default(),
+                looks: Default::default(),
             });
             let updates = update::UpdateService::new(app.handle().clone());
             app.manage(updates.clone());

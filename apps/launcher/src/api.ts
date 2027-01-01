@@ -199,7 +199,7 @@ export type SeriesNews = { id: number; title: string; body: string; imageUrl: st
 export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; /** Su aspecto se puede ver aquí dentro de Minecraft. */ hasGameLook: boolean; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }
@@ -287,8 +287,8 @@ export const api = {
   deleteInstance: (id: string) => call<void>('instance_delete', { id }),
   setMinimize: (on: boolean) => call<SettingsView>('settings_set_minimize', { on }),
   /** Responde cuando el juego ya está abierto (o falla). */
-  /** `withoutServer`: la instancia es de una serie, pero se abrió sin entrar a su servidor (por qué). */
-  play: (id: string) => call<{ withoutServer: string | null }>('play', { id }),
+  /** `withoutServer`: la instancia es de una serie, pero se abrió sin entrar a su servidor (por qué). `withoutLook`: la última vez se cerró al abrir y esta va sin el aspecto de la serie. */
+  play: (id: string) => call<{ withoutServer: string | null; withoutLook: boolean }>('play', { id }),
   stopGame: (id: string) => call<void>('game_stop', { id }),
   games: () => call<Game[]>('games_list'),
   gameLog: (id: string) => call<string>('game_log', { id }),

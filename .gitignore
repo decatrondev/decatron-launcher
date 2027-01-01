@@ -32,3 +32,5 @@ server-gate/**/.gradle/
 game-look/.gradle/
 game-look/**/build/
 game-look/**/.gradle/
+# El mod del aspecto va dentro del launcher: se sube compilado (game-look, tarea de armar).
+!game-look/dist/

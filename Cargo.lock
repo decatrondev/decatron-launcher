@@ -500,6 +500,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
+name = "byteorder-lite"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
+
+[[package]]
 name = "bytes"
 version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2242,6 +2248,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "image"
+version = "0.25.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
+dependencies = [
+ "bytemuck",
+ "byteorder-lite",
+ "image-webp",
+ "moxcms",
+ "num-traits",
+ "png",
+]
+
+[[package]]
+name = "image-webp"
+version = "0.2.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7c8d2831f3eb9706eeac62164959a288f12c047a3c53b353c6c00d5d60eb5c7f"
+dependencies = [
+ "byteorder-lite",
+ "quick-error",
+]
+
+[[package]]
 name = "indexmap"
 version = "1.9.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2575,7 +2605,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-app"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "chrono",
  "launcher-auth",
@@ -2583,6 +2613,7 @@ dependencies = [
  "launcher-import",
  "launcher-instances",
  "launcher-loaders",
+ "launcher-look",
  "launcher-meta",
  "launcher-mods",
  "launcher-release",
@@ -2602,7 +2633,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-auth"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2623,7 +2654,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-core"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "regex",
  "serde",
@@ -2632,7 +2663,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-import"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "launcher-core",
@@ -2652,7 +2683,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-instances"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "launcher-core",
  "serde_json",
@@ -2663,7 +2694,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-loaders"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "futures",
@@ -2680,8 +2711,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "launcher-look"
+version = "0.2.11"
+dependencies = [
+ "axum",
+ "image",
+ "launcher-auth",
+ "launcher-core",
+ "launcher-loaders",
+ "launcher-meta",
+ "reqwest 0.12.28",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+]
+
+[[package]]
 name = "launcher-meta"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "fs2",
@@ -2700,7 +2749,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-mods"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "launcher-core",
@@ -2717,7 +2766,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-release"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -2731,7 +2780,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-setup"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "flate2",
  "hex",
@@ -2748,7 +2797,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-updater"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2768,7 +2817,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-web"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2997,6 +3046,16 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "moxcms"
+version = "0.8.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
+dependencies = [
+ "num-traits",
+ "pxfm",
 ]
 
 [[package]]
@@ -3762,6 +3821,18 @@ checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
 ]
+
+[[package]]
+name = "pxfm"
+version = "0.2.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "740e594f0899d249fa3a476bb2bdb6e1854ab64aa7729113a19b16db138a0a1c"
+
+[[package]]
+name = "quick-error"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a993555f31e5a609f617c12db6250dedcac1b0a85076912c436e6fc9b2c8e6a3"
 
 [[package]]
 name = "quick-xml"

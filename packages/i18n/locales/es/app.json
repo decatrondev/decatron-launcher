@@ -863,6 +863,10 @@
     "series_unreachable": {
       "title": "Se abrió sin entrar al servidor",
       "body": "Decatron no respondió, así que no pudimos pedir la dirección. Cierra el juego e inténtalo en unos minutos."
+    },
+    "series_without_look": {
+      "title": "Se abrió sin el aspecto de la serie",
+      "body": "La última vez Minecraft se cerró al poco de abrir, así que esta vez se ve como siempre. Puedes jugar igual. El aspecto vuelve cuando el streamer lo cambie o se actualice el launcher."
     }
   },
   "update": {
@@ -1275,7 +1279,10 @@
     "pinned": "Fijada",
     "moreNews": "Ver las {{count}} noticias",
     "lessNews": "Ver menos",
-    "sponsors": "Patrocinadores de la serie"
+    "sponsors": "Patrocinadores de la serie",
+    "lookTitle": "Esta serie tiene su propio aspecto en Minecraft",
+    "lookBody": "Para verlo hay que agregar Fabric a la instancia. Tus mundos y ajustes se quedan, y también puedes jugar sin él.",
+    "lookAdd": "Agregar"
   },
   "seriesErrors": {
     "other": {

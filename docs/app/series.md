@@ -66,6 +66,19 @@ browser. When you select another instance, the launcher goes back to its usual l
 If the streamer picked a color that is hard to read, the launcher makes it lighter or darker. Offline you see the name, the
 color and the links, but not the images. This isn't an error.
 
+## The look inside Minecraft
+The streamer can also design how Minecraft looks in their series: loading, joining, the menu, the pause screen and the one
+shown when you disconnect. You see it when you press **Play**; there is nothing to install by hand.
+
+- It works with Minecraft 26.4.1, in series with Fabric or without mods. In the rest, Minecraft looks the same as always.
+- In a series without mods, the launcher adds Fabric to the instance. If you got it ready earlier, the series shows the
+  **Add** button; you can also play without it.
+- Only the series' instance changes. The game's buttons are still there: the ones the streamer left out are under **More**.
+- The design updates itself when you play. Without a connection, the last one you downloaded is used.
+
+If Minecraft closes with an error shortly after opening, the next time it opens without the series look and the launcher
+tells you.
+
 ## News and sponsors
 The streamer can publish news on the series page. The one they pinned comes first, marked **Pinned**; the rest go from newest
 to oldest. If there are more than three, press **See all posts** to read them.

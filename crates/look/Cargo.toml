@@ -1,0 +1,25 @@
+[package]
+name = "launcher-look"
+description = "Aspecto de la serie dentro de Minecraft: guarda el diseño y sus imágenes, y prepara el mod que lo dibuja."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+launcher-core = { path = "../core" }
+launcher-auth = { path = "../auth" }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Solo para pasar el logo (webp) a PNG, que es lo que lee el mod.
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+
+[dev-dependencies]
+axum = { workspace = true }
+tempfile = "3"
+launcher-meta = { path = "../meta" }
+launcher-loaders = { path = "../loaders" }
+tokio-util = "0.7"

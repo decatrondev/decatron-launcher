@@ -11,6 +11,20 @@ pub struct Wanted<'a> {
     pub loader: Option<LoaderKind>,
     /// Proyecto y versión de Modrinth. Con modpack, él decide Minecraft y el loader.
     pub pack: Option<(&'a str, &'a str)>,
+    /// La serie tiene su aspecto dentro de Minecraft: sin mods, hace falta Fabric para verlo.
+    pub look: bool,
+}
+
+/// Dónde funciona el mod que dibuja el aspecto de la serie.
+pub fn look_works(minecraft: &str, loader: LoaderKind) -> bool {
+    matches!((minecraft, loader), ("26.4.1", LoaderKind::Fabric))
+}
+
+impl Wanted<'_> {
+    /// Una serie sin mods que necesita Fabric solo para mostrar su aspecto.
+    pub fn fabric_for_look(&self) -> bool {
+        self.look && self.loader.is_none() && self.pack.is_none() && look_works(self.minecraft, LoaderKind::Fabric)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,7 +42,13 @@ pub fn step(have: &InstanceConfig, w: Wanted) -> Step {
     let ids = have.pack.as_ref().map(|p| (p.project_id.as_deref(), p.version_id.as_deref()));
     match (ids, w.pack) {
         (Some((Some(p), Some(v))), Some((wp, wv))) if p == wp => if v == wv { Step::Ready } else { Step::UpdatePack },
-        (None, None) if have.version == w.minecraft && have.loader.as_ref().map(|l| l.kind) == w.loader => Step::Ready,
+        (None, None) if have.version == w.minecraft => match have.loader.as_ref().map(|l| l.kind) {
+            // Fabric solo no cambia el juego: se queda aunque la serie apague su aspecto.
+            Some(LoaderKind::Fabric) if w.loader.is_none() => Step::Ready,
+            None if w.fabric_for_look() => Step::ChangeVersion,
+            l if l == w.loader => Step::Ready,
+            _ => Step::ChangeVersion,
+        },
         (None, None) => Step::ChangeVersion,
         _ => Step::New,
     }
@@ -76,17 +96,31 @@ mod tests {
     #[test]
     fn que_le_falta_a_la_instancia() {
         let f = Some(LoaderKind::Fabric);
-        let pack = Wanted { minecraft: "26.3", loader: f, pack: Some(("p", "v2")) };
+        let pack = Wanted { minecraft: "26.3", loader: f, pack: Some(("p", "v2")), look: false };
         // Con modpack no importa qué Minecraft anuncia la serie: manda el modpack.
         assert_eq!(step(&have("26.2", f, Some(("p", "v2"))), pack), Step::Ready);
         assert_eq!(step(&have("26.3", f, Some(("p", "v1"))), pack), Step::UpdatePack);
         assert_eq!(step(&have("26.3", f, Some(("otro", "v2"))), pack), Step::New);
         assert_eq!(step(&have("26.3", f, None), pack), Step::New);
-        let plain = Wanted { minecraft: "26.3", loader: None, pack: None };
+        let plain = Wanted { minecraft: "26.3", loader: None, pack: None, look: false };
         assert_eq!(step(&have("26.3", None, None), plain), Step::Ready);
         assert_eq!(step(&have("26.2", None, None), plain), Step::ChangeVersion);
-        assert_eq!(step(&have("26.3", f, None), plain), Step::ChangeVersion);
+        assert_eq!(step(&have("26.3", f, None), plain), Step::Ready);
+        assert_eq!(step(&have("26.3", Some(LoaderKind::Quilt), None), plain), Step::ChangeVersion);
         assert_eq!(step(&have("26.3", None, Some(("p", "v2"))), plain), Step::New);
+    }
+
+    #[test]
+    fn fabric_para_el_aspecto() {
+        let f = Some(LoaderKind::Fabric);
+        let w = Wanted { minecraft: "26.4.1", loader: None, pack: None, look: true };
+        assert_eq!(step(&have("26.4.1", None, None), w), Step::ChangeVersion);
+        assert_eq!(step(&have("26.4.1", f, None), w), Step::Ready);
+        // Sin aspecto, o donde el mod no funciona, se juega sin Fabric.
+        assert_eq!(step(&have("26.4.1", None, None), Wanted { look: false, ..w }), Step::Ready);
+        assert_eq!(step(&have("26.3", None, None), Wanted { minecraft: "26.3", ..w }), Step::Ready);
+        // Una serie con su propio loader no cambia.
+        assert!(!Wanted { loader: Some(LoaderKind::NeoForge), ..w }.fabric_for_look());
     }
 
     #[test]

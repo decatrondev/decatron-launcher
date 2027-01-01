@@ -96,6 +96,11 @@ async fn start() -> String {
         .route("/api/launcher/series", get(list))
         .route("/api/launcher/series/minecraft-proof", post(|| async { Json(json!({"success": true, "serverId": NUMBER})) }))
         .route("/api/launcher/series/{code}", get(one))
+        .route("/api/launcher/series/{code}/game-look", get(|h: HeaderMap, Path(code): Path<String>| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(match code.as_str() {
+            "abcdefghij" => json!({"success": true, "name": "Islas", "accent": "rojo", "logoUrl": "/api/public/series/assets/1/l.webp", "images": "/api/public/series/assets/1/", "design": {"v": 1}}),
+            "sinaspecto" => json!({"success": true, "name": "Islas", "images": "/api/public/series/assets/1/"}),
+            _ => json!({"success": true, "name": "Islas", "images": "https://otro.example/", "design": {"v": 1}}),
+        }))) }))
         .route("/api/launcher/series/{code}/join", post(join))
         .route("/api/launcher/series/{code}/play", post(play))
         .route("/api/launcher/series/{code}/stop", post(|h: HeaderMap| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(json!({"success": true})))) }))
@@ -138,6 +143,10 @@ async fn lista_detalle_pedir_y_salir() {
     let sponsors: Vec<_> = one.series.sponsors.iter().map(|s| (s.name.as_str(), s.url.as_str(), s.logo.is_some())).collect();
     assert_eq!(sponsors, [("Uno", "https://uno.net/", true), ("Dos", "", false)]);
     assert_eq!((one.series.image_url, one.me.can_play, one.me.has_address), (None, true, true));
+    let g = d.series_game_look("acc", "abcdefghij").await.unwrap();
+    assert_eq!((g.images, g.accent, g.design), (format!("{site}/api/public/series/assets/1/"), None, Some(json!({"v": 1}))));
+    assert_eq!(d.series_game_look("acc", "sinaspecto").await.unwrap().design, None);
+    assert_eq!(d.series_game_look("acc", "otrolugar1").await.unwrap_err().code(), "bad_data", "solo imágenes de Decatron");
     // La dirección llega solo al jugar.
     let p = d.series_play("acc", "abcdefghij").await.unwrap();
     assert_eq!((p.server_address.as_str(), p.renew_seconds), ("play.ejemplo.net", 180));

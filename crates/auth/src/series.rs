@@ -101,6 +101,9 @@ pub struct Series {
     /// Color propio, `#rrggbb`.
     #[serde(default)]
     pub accent: Option<String>,
+    /// La serie tiene su aspecto dentro de Minecraft. El diseño se pide aparte, al jugar.
+    #[serde(default)]
+    pub has_game_look: bool,
     #[serde(default)]
     pub links: Vec<Link>,
     #[serde(default)]
@@ -154,6 +157,22 @@ pub struct Detail {
     pub me: Me,
 }
 
+/// El aspecto de la serie dentro de Minecraft.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameLook {
+    pub name: String,
+    #[serde(default)]
+    pub accent: Option<String>,
+    #[serde(default)]
+    pub logo_url: Option<String>,
+    /// Carpeta de donde se bajan las imágenes del diseño. Termina en «/».
+    pub images: String,
+    /// `None`: la serie no tiene aspecto propio, o lo apagó.
+    #[serde(default)]
+    pub design: Option<Value>,
+}
+
 /// Lo que se escribe para abrir una serie: el código solo, o un enlace que termina en él.
 pub fn read_code(text: &str) -> Option<String> {
     let t = text.trim();
@@ -176,6 +195,15 @@ impl Decatron {
     pub async fn series_get(&self, pass: &str, code: &str) -> Result<Detail, Error> {
         let code = checked(code)?;
         self.detail(self.client.get(self.at(&format!("/{code}"))), pass).await
+    }
+
+    pub async fn series_game_look(&self, pass: &str, code: &str) -> Result<GameLook, Error> {
+        let code = checked(code)?;
+        let mut g: GameLook = self.ask(self.client.get(self.at(&format!("/{code}/game-look"))), pass).await?;
+        g.logo_url = self.image(g.logo_url.take());
+        g.accent = g.accent.take().filter(|c| is_color(c));
+        g.images = self.image(Some(g.images)).filter(|i| i.ends_with('/')).ok_or(Error::BadData("series"))?;
+        Ok(g)
     }
 
     /// El pase para la puerta del servidor y su dirección. También lo renueva.

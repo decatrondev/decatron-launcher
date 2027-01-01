@@ -30,6 +30,8 @@ pub struct AppState {
     pub next_task: AtomicU64,
     pub presence: Presence,
     pub games: crate::play::Games,
+    /// Uno a la vez: preparar la serie y jugar pueden guardar el mismo aspecto.
+    pub looks: tokio::sync::Mutex<()>,
 }
 
 impl AppState {

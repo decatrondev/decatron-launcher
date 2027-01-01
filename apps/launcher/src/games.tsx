@@ -58,7 +58,10 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     installer.setNotice(null)
     const install = () => installer.install(i.version, refFromView(i.loader))
     if (!isReady(i)) { install(); return }
-    api.play(i.id).then(r => { if (r.withoutServer) setProblem({ id: i.id, kind: 'note', code: r.withoutServer }) }).catch(e => {
+    api.play(i.id).then(r => {
+      const note = r.withoutServer ?? (r.withoutLook ? 'series_without_look' : null)
+      if (note) setProblem({ id: i.id, kind: 'note', code: note })
+    }).catch(e => {
       const code = errorCode(e)
       if (code === 'cancelled') return
       setProblem({ id: i.id, kind: 'error', code })

@@ -92,6 +92,10 @@ impl Layout {
     pub fn instance_log(&self, folder: &str) -> PathBuf {
         self.instance_dir(folder).join("game.log")
     }
+    /// Aspecto de las series dentro de Minecraft: una carpeta por serie, con su código, y el mod que lo dibuja.
+    pub fn looks_dir(&self) -> PathBuf {
+        self.root.join("looks")
+    }
     /// Se escribe al terminar bien una instalación de Java; guarda el nombre de la versión instalada.
     pub fn runtime_marker(&self, component: &str) -> PathBuf {
         self.runtimes_dir().join(format!("{component}.installed"))

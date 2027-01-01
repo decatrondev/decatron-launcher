@@ -1,0 +1,288 @@
+//! Aspecto de la serie dentro de Minecraft. El launcher guarda el diseño y sus imágenes en `looks/<código>/` y le pasa al
+//! juego la carpeta y el mod que lo dibuja. Nada de esto toca la carpeta de la instancia, y si algo falla se juega sin él.
+
+mod files;
+
+use launcher_auth::series::GameLook;
+use launcher_core::layout::Layout;
+use launcher_core::loader::{LoaderKind, LoaderRef};
+use launcher_core::platform::{compare_dotted, Os};
+use serde_json::Value;
+use std::cmp::Ordering;
+use std::collections::BTreeSet;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+const DESIGN: &str = "design.json";
+const NAME: &str = "look.properties";
+const LOGO: &str = "logo.png";
+/// De qué imagen salió `logo.png`.
+const LOGO_FROM: &str = "logo.from";
+/// El juego se cerró con error con este diseño.
+const FAILED: &str = "failed";
+const MAX_DESIGN: usize = 256 * 1024;
+/// El bot no guarda imágenes más pesadas que esto.
+const MAX_IMAGE: usize = 32 * 1024 * 1024;
+const MAX_IMAGES: usize = 60;
+const IMAGE_WAIT: Duration = Duration::from_secs(60);
+const LOGO_SIDE: u32 = 512;
+/// Fabric Loader más viejo con el que abre el mod.
+const FABRIC_MIN: &str = "0.15.0";
+/// Cerrarse con error antes de esto cuenta como no haber podido abrir.
+pub const EARLY: Duration = Duration::from_secs(120);
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("el diseño no sirve")]
+    BadDesign,
+    #[error("no se pudo bajar una imagen")]
+    Download,
+    #[error(transparent)]
+    Disk(#[from] std::io::Error),
+}
+
+/// Carpeta del aspecto de una serie. `None` si el código no sirve como nombre de carpeta.
+fn folder(l: &Layout, code: &str) -> Option<PathBuf> {
+    let good = (6..=16).contains(&code.len()) && code.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+    good.then(|| l.looks_dir().join(code))
+}
+
+/// Una imagen que subió el streamer: `game-<32 hex>.png`. El nombre cambia con el contenido.
+fn is_upload(src: &str) -> bool {
+    src.strip_prefix("game-").and_then(|s| s.strip_suffix(".png")).is_some_and(|h| h.len() == 32 && h.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// Lo que usa el diseño: imágenes y letras.
+fn uses(v: &Value, images: &mut BTreeSet<String>, fonts: &mut BTreeSet<String>) {
+    match v {
+        Value::Object(o) => {
+            for (k, v) in o {
+                match (k.as_str(), v) {
+                    ("src", Value::String(s)) => drop(images.insert(s.clone())),
+                    ("font", Value::String(s)) => drop(fonts.insert(s.chars().filter(char::is_ascii_alphanumeric).collect())),
+                    _ => uses(v, images, fonts),
+                }
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|v| uses(v, images, fonts)),
+        _ => {}
+    }
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if std::fs::metadata(path).is_ok_and(|m| m.len() == bytes.len() as u64) && std::fs::read(path).is_ok_and(|b| b == bytes) {
+        return Ok(());
+    }
+    let tmp = path.with_extension("part");
+    std::fs::write(&tmp, bytes)?;
+    std::fs::rename(&tmp, path)
+}
+
+async fn fetch(client: &reqwest::Client, url: &str) -> Result<Vec<u8>, Error> {
+    let get = async {
+        let mut r = client.get(url).send().await.ok()?.error_for_status().ok()?;
+        let mut all = Vec::new();
+        while let Some(c) = r.chunk().await.ok()? {
+            if all.len() + c.len() > MAX_IMAGE {
+                return None;
+            }
+            all.extend_from_slice(&c);
+        }
+        Some(all)
+    };
+    tokio::time::timeout(IMAGE_WAIT, get).await.ok().flatten().ok_or(Error::Download)
+}
+
+/// El logo de la serie es webp y el mod lee PNG.
+fn to_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    let mut r = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?;
+    let mut limits = image::Limits::default();
+    (limits.max_image_width, limits.max_image_height) = (Some(4096), Some(4096));
+    r.limits(limits);
+    let img = r.decode().ok()?;
+    let img = if img.width().max(img.height()) > LOGO_SIDE { img.thumbnail(LOGO_SIDE, LOGO_SIDE) } else { img };
+    let mut out = Cursor::new(Vec::new());
+    img.write_to(&mut out, image::ImageFormat::Png).ok()?;
+    Some(out.into_inner())
+}
+
+/// Texto de un valor de `.properties`.
+fn plain(s: &str) -> String {
+    s.chars().filter(|c| !c.is_control()).collect::<String>().trim().replace('\\', "\\\\")
+}
+
+/// Deja en el equipo lo que respondió Decatron: baja solo las imágenes que faltan y borra las que ya no se usan. El diseño se
+/// cambia al final y de golpe: si algo falla a mitad, sigue el de antes. Sin diseño, borra lo guardado.
+pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameLook) -> Result<(), Error> {
+    let dir = folder(l, code).ok_or(Error::BadDesign)?;
+    let Some(design) = &look.design else {
+        return match std::fs::remove_dir_all(&dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+            _ => Ok(()),
+        };
+    };
+    let text = serde_json::to_vec(design).map_err(|_| Error::BadDesign)?;
+    let (mut images, mut fonts) = (BTreeSet::new(), BTreeSet::from(["Inter".to_string()]));
+    uses(design, &mut images, &mut fonts);
+    if !design.is_object() || text.len() > MAX_DESIGN || images.len() > MAX_IMAGES {
+        return Err(Error::BadDesign);
+    }
+    let fonts_dir = dir.join("fonts");
+    std::fs::create_dir_all(&fonts_dir)?;
+    for (name, bytes) in files::FONTS.iter().filter(|(n, _)| n.split('-').next().is_some_and(|f| fonts.contains(f))) {
+        write_new(&fonts_dir.join(name), bytes)?;
+    }
+    let mut keep: BTreeSet<&str> = BTreeSet::from([DESIGN, NAME, FAILED]);
+    let mut wanted = Vec::new();
+    for src in &images {
+        if let Some((name, bytes)) = files::SCENES.iter().find(|(n, _)| n == src) {
+            write_new(&dir.join(name), bytes)?;
+        } else if is_upload(src) {
+            if !dir.join(src).is_file() {
+                wanted.push(src.clone());
+            }
+        } else {
+            // El logo va aparte; lo demás el mod lo ignora.
+            continue;
+        }
+        keep.insert(src);
+    }
+    // De a pocas a la vez, para no cargar la conexión.
+    for some in wanted.chunks(4) {
+        let mut set = tokio::task::JoinSet::new();
+        for src in some {
+            let (client, url, src) = (client.clone(), format!("{}{src}", look.images), src.clone());
+            set.spawn(async move { fetch(&client, &url).await.map(|b| (src, b)) });
+        }
+        while let Some(r) = set.join_next().await {
+            let (src, bytes) = r.map_err(|_| Error::Download)??;
+            if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+                return Err(Error::Download);
+            }
+            write_new(&dir.join(src), &bytes)?;
+        }
+    }
+    if let Some(url) = look.logo_url.as_ref().filter(|_| images.contains(LOGO)) {
+        let same = dir.join(LOGO).is_file() && std::fs::read_to_string(dir.join(LOGO_FROM)).is_ok_and(|u| u == *url);
+        if !same {
+            // Sin logo se ve igual todo lo demás: no se pierde el aspecto por él.
+            if let Some(png) = fetch(client, url).await.ok().and_then(|b| to_png(&b)) {
+                write_new(&dir.join(LOGO), &png)?;
+                write_new(&dir.join(LOGO_FROM), url.as_bytes())?;
+            }
+        }
+        keep.extend([LOGO, LOGO_FROM]);
+    }
+    let accent = look.accent.as_ref().map(|a| format!("accent={a}\n")).unwrap_or_default();
+    write_new(&dir.join(NAME), format!("name={}\n{accent}", plain(&look.name)).as_bytes())?;
+    write_new(&dir.join(DESIGN), &text)?;
+    for e in std::fs::read_dir(&dir)?.flatten() {
+        if e.path().is_file() && !e.file_name().to_str().is_some_and(|n| keep.contains(n)) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+    Ok(())
+}
+
+/// Borra los aspectos de series que ya no tienen instancia.
+pub fn clean(l: &Layout, codes: &[String]) {
+    for e in std::fs::read_dir(l.looks_dir()).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if folder(l, &name).is_some() && e.path().is_dir() && !codes.contains(&name) {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
+}
+
+/// Cambia si cambia el diseño o el launcher.
+fn mark(dir: &Path) -> Option<String> {
+    let mut h = DefaultHasher::new();
+    (env!("CARGO_PKG_VERSION"), std::fs::read(dir.join(DESIGN)).ok()?).hash(&mut h);
+    Some(format!("{:016x}", h.finish()))
+}
+
+/// Cómo se abre el juego de una serie.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Start {
+    /// Con el aspecto: argumentos de Java que se suman al final.
+    With(Vec<String>),
+    /// La última vez el juego se cerró al abrir: esta vez va sin el aspecto.
+    Skipped,
+    /// No hay aspecto, o no funciona con esta versión.
+    Without,
+}
+
+/// `user`: los argumentos de Java de la persona.
+pub fn start(l: &Layout, code: &str, minecraft: &str, loader: Option<&LoaderRef>, user: &[String], os: Os) -> Start {
+    args(l, code, minecraft, loader, user, os).unwrap_or(Start::Without)
+}
+
+fn args(l: &Layout, code: &str, minecraft: &str, loader: Option<&LoaderRef>, user: &[String], os: Os) -> Option<Start> {
+    let loader = loader?;
+    let jar = files::jar(minecraft, loader.kind)?;
+    if loader.kind == LoaderKind::Fabric && compare_dotted(&loader.version, FABRIC_MIN) == Ordering::Less {
+        return None;
+    }
+    let dir = folder(l, code)?;
+    let now = mark(&dir)?;
+    if std::fs::read_to_string(dir.join(FAILED)).is_ok_and(|m| m == now) {
+        return Some(Start::Skipped);
+    }
+    let path = l.looks_dir().join(format!("look-{}-{minecraft}.jar", loader.kind.as_str()));
+    write_new(&path, jar).ok()?;
+    let (dir, path) = (dir.to_str()?, path.to_str()?);
+    let sep = if os == Os::Windows { ';' } else { ':' };
+    // Fabric separa los archivos con ese signo; en Windows la unidad («C:») no lo usa.
+    if path.contains(sep) {
+        return None;
+    }
+    // Si la persona ya agrega mods así, se suman: Java se queda solo con el último valor.
+    let own = user.iter().rev().find_map(|a| a.strip_prefix("-Dfabric.addMods=")).filter(|o| !o.is_empty()).map(|o| format!("{o}{sep}")).unwrap_or_default();
+    Some(Start::With(vec![format!("-Ddecatron.look={dir}"), format!("-Dfabric.addMods={own}{path}")]))
+}
+
+/// Cómo terminó una partida que se abrió con `how`. Si no llegó a abrir con el aspecto, la próxima va sin él; si tampoco abrió
+/// así, la culpa no era suya y vuelve.
+pub fn ended(l: &Layout, code: &str, how: &Start, early_crash: bool) {
+    let Some(dir) = folder(l, code) else { return };
+    match how {
+        Start::With(_) if early_crash => {
+            if let Some(m) = mark(&dir) {
+                let _ = std::fs::write(dir.join(FAILED), m);
+            }
+        }
+        Start::Skipped if early_crash => drop(std::fs::remove_file(dir.join(FAILED))),
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn las_versiones_con_mod_son_las_que_dice_core() {
+        for mc in ["1.20.1", "1.21.1", "26.3", "26.4.1"] {
+            for k in LoaderKind::ALL {
+                assert_eq!(files::jar(mc, k).is_some(), launcher_core::series::look_works(mc, k), "{mc} {k:?}");
+            }
+        }
+        assert!(files::jar("26.4.1", LoaderKind::Fabric).unwrap().starts_with(b"PK"));
+        assert!(files::FONTS.iter().all(|(_, b)| b.starts_with(&[0, 1, 0, 0])));
+    }
+
+    #[test]
+    fn solo_nombres_seguros() {
+        let l = Layout::new("/x");
+        for bad in ["../..", "a", "ABCDEFGH", "abc/defg", "look-fabric-26.4.1.jar", ""] {
+            assert_eq!(folder(&l, bad), None, "{bad}");
+        }
+        assert!(is_upload("game-0123456789abcdef0123456789abcdef.png"));
+        for bad in ["game-../../x.png", "game-.png", "../game-0123456789abcdef0123456789abcdef.png", "logo.png"] {
+            assert!(!is_upload(bad), "{bad}");
+        }
+        assert_eq!(plain(" a\\b\nc "), "a\\\\bc");
+    }
+}

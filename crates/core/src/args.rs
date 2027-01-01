@@ -173,6 +173,12 @@ pub fn build(i: &LaunchInput) -> LaunchCommand {
     LaunchCommand { program: i.java.clone(), args, cwd: i.game_dir.clone() }
 }
 
+/// Suma argumentos de Java después de los demás: si uno se repite, vale el último.
+pub fn add_jvm(c: &mut LaunchCommand, main_class: &str, more: &[String]) {
+    let at = c.args.iter().position(|a| a == main_class).unwrap_or(0);
+    c.args.splice(at..at, more.iter().cloned());
+}
+
 /// Lo que agrega el launcher oficial a las versiones sin `arguments.jvm` (hasta 1.12).
 fn legacy_jvm(p: &Platform) -> Vec<String> {
     let mut a = Vec::new();
@@ -239,6 +245,14 @@ pub fn substitute(s: &str, vars: &HashMap<&str, String>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn los_de_mas_van_antes_de_la_clase() {
+        let s = |l: &[&str]| l.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let mut c = LaunchCommand { program: "java".into(), args: s(&["-Da=1", "Main", "--x"]), cwd: "/".into() };
+        add_jvm(&mut c, "Main", &s(&["-Da=2", "-Db=3"]));
+        assert_eq!(c.args, s(&["-Da=1", "-Da=2", "-Db=3", "Main", "--x"]));
+    }
 
     #[test]
     fn substitution() {

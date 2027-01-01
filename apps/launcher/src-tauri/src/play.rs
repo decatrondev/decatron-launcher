@@ -14,6 +14,7 @@ use launcher_core::java::{self as jrules, JavaFit};
 use launcher_core::model::VersionJson;
 use launcher_core::rules::Features;
 use launcher_instances::{self as inst, Instance};
+use launcher_look::Start;
 use launcher_meta::{install, java};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -21,7 +22,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio_util::sync::CancellationToken;
@@ -106,6 +107,8 @@ fn announce(app: &AppHandle) {
 pub struct Opened {
     /// La instancia es de una serie, pero se abrió sin entrar a su servidor: por qué.
     without_server: Option<&'static str>,
+    /// La última vez se cerró al abrir: esta vez va sin el aspecto de la serie.
+    without_look: bool,
 }
 
 /// Abre el juego. Responde cuando ya está abierto; el cierre llega con el evento «game-ended».
@@ -139,7 +142,7 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
         _ = stop.cancelled() => Err(err("cancelled")),
         r = open(&s, &i) => r,
     };
-    let (opened, without_server, renew) = match opened {
+    let (opened, without_server, renew, look) = match opened {
         Ok(o) => o,
         Err(e) => {
             // Pudo recibir el pase antes de fallar.
@@ -162,6 +165,9 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
             let _ = w.minimize();
         }
     }
+    let without_look = look == Start::Skipped;
+    let look = i.config.series.as_ref().map(|x| (x.code.clone(), look));
+    let since = Instant::now();
     tauri::async_runtime::spawn(async move {
         let s = app.state::<AppState>();
         let keep = async {
@@ -174,6 +180,9 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
             end = opened.wait(&stop) => end,
             _ = keep => unreachable!(),
         };
+        if let Some((code, look)) = &look {
+            launcher_look::ended(&s.layout(), code, look, how == "crashed" && since.elapsed() < launcher_look::EARLY);
+        }
         // Antes de darlo por cerrado: si se vuelve a abrir enseguida, no se borra el pase nuevo.
         if let Some((code, _)) = &renew {
             crate::series::give_back(&s, code).await;
@@ -189,13 +198,13 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
             }
         }
     });
-    Ok(Opened { without_server })
+    Ok(Opened { without_server, without_look })
 }
 
 /// El pase de la serie que hay que renovar mientras se juega: su código y cada cuánto.
 type Renew = Option<(String, Duration)>;
 
-async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, Renew)> {
+async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, Renew, Start)> {
     let l = s.layout();
     // Una actualización del modpack que quedó a medias y no se pudo deshacer: se intenta otra vez.
     launcher_import::update::recover_one(&l, &i.folder)?;
@@ -240,12 +249,17 @@ async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, R
     let o = &i.config.options;
     let memory = effective_memory(o.memory, s.settings.lock().unwrap().memory);
     let extra = split_args(&o.jvm_args).map_err(|e| err(e.code()))?;
+    let look = match &i.config.series {
+        // Sin Decatron no se insiste: sigue el aspecto guardado.
+        Some(link) => crate::series::look_start(s, i, &link.code, !matches!(door, Door::Closed("series_unreachable" | "series_no_decatron")), &extra).await,
+        None => Start::Without,
+    };
     let mut features = Features::none();
     if o.resolution.is_some() {
         features = features.with("has_custom_resolution");
     }
     let name = crate::brand::slug();
-    let cmd = args::build(&LaunchInput {
+    let mut cmd = args::build(&LaunchInput {
         layout: &l,
         version: &v,
         platform: &s.platform,
@@ -263,6 +277,9 @@ async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, R
         },
         user_jvm: user_jvm(memory, &extra, &suggested_jvm(&v, &s.platform)),
     });
+    if let Start::With(more) = &look {
+        args::add_jvm(&mut cmd, &v.main_class, more);
+    }
     // Lo que no se escribe en el registro que guarda y muestra el launcher.
     let mut hidden = vec![account.access_token.clone()];
     if let Door::Open { address, .. } = &door {
@@ -274,9 +291,9 @@ async fn open(s: &AppState, i: &Instance) -> R<(Running, Option<&'static str>, R
         err("launch_failed")
     })?;
     Ok(match (door, &i.config.series) {
-        (Door::Closed(why), _) => (running, Some(why), None),
-        (Door::Open { renew, .. }, Some(link)) => (running, None, Some((link.code.clone(), renew))),
-        _ => (running, None, None),
+        (Door::Closed(why), _) => (running, Some(why), None, look),
+        (Door::Open { renew, .. }, Some(link)) => (running, None, Some((link.code.clone(), renew)), look),
+        _ => (running, None, None, look),
     })
 }
 

@@ -66,6 +66,19 @@ navegador. Al elegir otra instancia, el launcher vuelve a verse como siempre.
 Si el streamer eligió un color difícil de leer, el launcher lo aclara u oscurece. Sin conexión se ven el nombre, el color y las
 redes, pero no las imágenes. No es un error.
 
+## El aspecto dentro de Minecraft
+El streamer también puede diseñar cómo se ve Minecraft en su serie: la carga, la entrada, el menú, la pausa y la pantalla
+que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar nada a mano.
+
+- Funciona con Minecraft 26.4.1, en series con Fabric o sin mods. En las demás, Minecraft se ve como siempre.
+- En una serie sin mods, el launcher agrega Fabric a la instancia. Si la preparaste antes, la serie muestra el botón
+  **Agregar**; también puedes jugar sin él.
+- Solo cambia la instancia de la serie. Los botones del juego siguen ahí: los que el streamer no puso están en **Más**.
+- El diseño se actualiza solo al jugar. Sin conexión se usa el último que bajaste.
+
+Si Minecraft se cierra con un error al poco de abrir, la próxima vez se abre sin el aspecto de la serie y el launcher te lo
+dice.
+
 ## Noticias y patrocinadores
 En la ficha de la serie, el streamer puede publicar noticias. La que fijó sale primero, con la marca **Fijada**; las demás, de
 la más nueva a la más vieja. Si hay más de tres, pulsa **Ver las noticias** para leerlas todas.

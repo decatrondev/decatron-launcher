@@ -13,7 +13,7 @@ use crate::{app_running, platform, AppDirs, Layout, SetupError, APP_IDENTIFIER, 
 
 const INSTANCES: &str = "instances";
 /// Archivos del juego: se vuelven a descargar. Los nombres son los de `launcher-core::layout`.
-const GAME_FILES: [&str; 6] = ["versions", "libraries", "assets", "runtime", "loaders", "imports"];
+const GAME_FILES: [&str; 7] = ["versions", "libraries", "assets", "runtime", "loaders", "imports", "looks"];
 const SESSION_FILES: [&str; 3] = ["accounts.json", "accounts.key", "accounts.json.tmp"];
 
 /// Lo que la pantalla necesita para explicar qué se va a hacer.

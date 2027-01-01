@@ -8,19 +8,23 @@ use launcher_auth::series::{Detail, List, Pass, Series};
 use launcher_core::instance::SeriesLink;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
-use launcher_core::series::{instance_name, server, step, Step, Wanted};
+use launcher_core::series::{instance_name, look_works, server, step, Step, Wanted};
 use launcher_import::{self as imp, Source};
 use launcher_instances::{self as inst, Instance};
 use launcher_loaders::Endpoints;
+use launcher_look as look;
 use serde::Serialize;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tokio_util::sync::CancellationToken;
 
 /// Cuánto se espera a Decatron al pulsar JUGAR.
 const DOOR_WAIT: Duration = Duration::from_secs(15);
 /// Cuánto se espera al devolver el pase: mientras tanto la instancia no se puede volver a abrir.
 const GIVE_BACK_WAIT: Duration = Duration::from_secs(5);
+
+/// Cuánto se espera el aspecto al jugar. Si no alcanza, sigue el guardado o ninguno; lo bajado sirve la próxima vez.
+const LOOK_WAIT: Duration = Duration::from_secs(20);
 
 #[tauri::command]
 pub async fn series_list(s: State<'_, AppState>) -> R<List> {
@@ -30,7 +34,10 @@ pub async fn series_list(s: State<'_, AppState>) -> R<List> {
 /// `code`: el código de la serie o un enlace que termina en él.
 #[tauri::command]
 pub async fn series_get(s: State<'_, AppState>, code: String) -> R<Detail> {
-    get(&s, &code).await
+    let mut d = get(&s, &code).await?;
+    // Para la interfaz: si aquí se puede ver. Con modpack se sabe al abrir.
+    d.series.has_game_look = d.series.has_game_look && wanted(&d.series).is_some_and(|w| w.pack.is_some() || look_works(w.minecraft, w.loader.unwrap_or(LoaderKind::Fabric)));
+    Ok(d)
 }
 
 async fn get(s: &AppState, code: &str) -> R<Detail> {
@@ -63,7 +70,7 @@ fn wanted(s: &Series) -> Option<Wanted<'_>> {
         other => Some(serde_json::from_value::<LoaderKind>(other.into()).ok()?),
     };
     let pack = s.pack_project_id.as_deref().zip(s.pack_version_id.as_deref());
-    Some(Wanted { minecraft: &s.mc_version, loader, pack })
+    Some(Wanted { minecraft: &s.mc_version, loader, pack, look: s.has_game_look })
 }
 
 /// Si al jugar se entra al servidor de la serie.
@@ -125,12 +132,52 @@ pub async fn give_back(s: &AppState, code: &str) {
     let _ = tokio::time::timeout(GIVE_BACK_WAIT, stop).await;
 }
 
+/// Pide a Decatron el aspecto de la serie y lo guarda. Si falla, sigue el de la última vez.
+async fn save_look(s: &AppState, code: &str) {
+    let Ok(new) = s.accounts.with_decatron(|d, pass| async move { d.series_game_look(&pass, code).await }).await else { return };
+    let _one = s.looks.lock().await;
+    if let Err(e) = look::save(&s.client, &s.layout(), code, &new).await {
+        eprintln!("no se pudo guardar el aspecto de la serie: {e}");
+    }
+}
+
+/// Cómo se abre el juego de la serie: con su aspecto, si lo tiene y se puede. `fresh`: pedirlo antes a Decatron.
+pub async fn look_start(s: &AppState, i: &Instance, code: &str, fresh: bool, user: &[String]) -> look::Start {
+    let (mc, loader) = (&i.config.version, i.config.loader.as_ref());
+    if !loader.is_some_and(|l| look_works(mc, l.kind)) {
+        return look::Start::Without;
+    }
+    if fresh {
+        let _ = tokio::time::timeout(LOOK_WAIT, save_look(s, code)).await;
+    }
+    look::start(&s.layout(), code, mc, loader, user, s.platform.os)
+}
+
+/// Baja el aspecto mientras se instala lo demás, y borra los de series que ya no tienen instancia.
+fn look_ahead(app: &AppHandle, d: &Detail) {
+    let (app, code) = (app.clone(), d.series.code.clone());
+    let wants = d.series.has_game_look;
+    tauri::async_runtime::spawn(async move {
+        let s = app.state::<AppState>();
+        if wants {
+            save_look(&s, &code).await;
+        }
+        let _one = s.looks.lock().await;
+        let l = s.layout();
+        let mut codes: Vec<String> = inst::list(&l).into_iter().filter_map(|i| i.config.series.map(|x| x.code)).collect();
+        // Su instancia puede estar todavía a medio armar.
+        codes.push(code);
+        look::clean(&l, &codes);
+    });
+}
+
 /// `Ok(Err(por qué))`: se juega sin entrar al servidor.
 fn decide(d: &Detail, i: &Instance) -> R<Result<(), &'static str>> {
     if !d.me.can_play {
         return Ok(Err("series_closed"));
     }
-    if wanted(&d.series).is_none_or(|w| step(&i.config, w) != Step::Ready) {
+    // Que falte Fabric para el aspecto no impide jugar.
+    if wanted(&d.series).is_none_or(|w| step(&i.config, Wanted { look: false, ..w }) != Step::Ready) {
         return Err(err("series_outdated"));
     }
     Ok(if d.me.has_address { Ok(()) } else { Err("series_no_address") })
@@ -166,6 +213,7 @@ pub async fn series_prepare(app: AppHandle, s: State<'_, AppState>, code: String
         return Err(err("series_closed"));
     }
     let w = wanted(&d.series).ok_or(err("series_unsupported"))?;
+    look_ahead(&app, &d);
     let l = s.layout();
     let have = inst::of_series(&l, &d.series.code);
     let done = |folder: String, task: Option<u64>| Prepared { folder, task, blocked: vec![] };
@@ -214,12 +262,21 @@ pub async fn series_prepare(app: AppHandle, s: State<'_, AppState>, code: String
     Ok(Prepared { folder: started.folder, task: Some(started.task), blocked })
 }
 
-/// Serie con loader y sin modpack: la versión recomendada del loader.
+/// Serie sin modpack: la versión recomendada del loader. Si Fabric era solo para el aspecto y no se puede, va sin él.
 async fn pick_loader(s: &AppState, w: Wanted<'_>) -> R<Option<LoaderRef>> {
-    let Some(kind) = w.loader else { return Ok(None) };
-    let list = launcher_loaders::versions(&s.ctx(), &Endpoints::default(), kind, w.minecraft).await?.versions;
+    if w.fabric_for_look() {
+        return Ok(recommended(s, LoaderKind::Fabric, w.minecraft).await.ok());
+    }
+    match w.loader {
+        Some(kind) => recommended(s, kind, w.minecraft).await.map(Some),
+        None => Ok(None),
+    }
+}
+
+async fn recommended(s: &AppState, kind: LoaderKind, minecraft: &str) -> R<LoaderRef> {
+    let list = launcher_loaders::versions(&s.ctx(), &Endpoints::default(), kind, minecraft).await?.versions;
     let v = list.iter().find(|v| v.recommended).or(list.first()).ok_or(err("loader_unavailable"))?;
-    Ok(Some(LoaderRef { kind, version: v.id.clone() }))
+    Ok(LoaderRef { kind, version: v.id.clone() })
 }
 
 #[cfg(test)]
@@ -257,6 +314,11 @@ mod tests {
         // En marcha y con otra versión: primero se actualiza.
         assert_eq!(why(detail(true, true, "26.4", "vanilla")), "error series_outdated");
         assert_eq!(why(detail(true, true, "26.3", "desconocido")), "error series_outdated");
+        // Le falta Fabric para el aspecto: se juega igual.
+        let mut plain = detail(true, true, "26.4.1", "vanilla");
+        plain.series.has_game_look = true;
+        let i2 = inst::set_version(&_l, &i.folder, "26.4.1", None).unwrap();
+        assert!(matches!(decide(&plain, &i2), Ok(Ok(()))));
         // Fuera o terminada: se juega sin servidor, aunque la versión sea otra.
         assert_eq!(why(detail(false, false, "26.4", "vanilla")), "series_closed");
     }
