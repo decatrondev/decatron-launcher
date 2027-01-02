@@ -257,6 +257,8 @@ pub fn register_uninstall(layout: &Layout) -> Result<(), SetupError> {
 pub fn unregister_uninstall() {
     let key = format!(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_IDENTIFIER}");
     let _ = reg(&["delete", &key, "/f"]);
+    // Con qué nombre e icono salen sus avisos: lo escribe el launcher al mostrar el primero.
+    let _ = reg(&["delete", &format!(r"HKCU\Software\Classes\AppUserModelId\{APP_IDENTIFIER}"), "/f"]);
 }
 
 #[cfg(windows)]

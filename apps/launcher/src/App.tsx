@@ -8,6 +8,7 @@ import { StoreProvider, useStore } from './store'
 import { AccountsProvider } from './accounts'
 import { GamesProvider, useGames } from './games'
 import { UpdatesProvider } from './updates'
+import { Reminders } from './reminders'
 import { loaderText } from './loaders'
 import { ImportModal } from './import'
 import { TitleBar } from './shell/TitleBar'
@@ -38,6 +39,7 @@ export function App() {
       <NavRail view={view} onGo={setView} />
       <div className="app-body">
         <TitleBar />
+        <Reminders onSeries={() => setView('series')} />
         <div className="app-content">
           <main className="main">
             {view === 'home' && <Home onGo={setView} />}

@@ -124,6 +124,8 @@ async fn los_datos_en_vivo() {
     save(&c, &l, CODE, &look(&at, Some(design(&[])))).await.unwrap();
     assert!(!f.exists() && !has_live(&l, CODE));
 
+    save(&c, &l, CODE, &look(&at, Some(json!({"v": 1, "screens": {"menu": {"parts": [{"type": "panel", "bind": "event"}]}}})))).await.unwrap();
+    assert!(has_live(&l, CODE), "con solo el próximo evento también se renuevan");
     let mut new = look(&at, Some(json!({"v": 1, "screens": {"menu": {"parts": [{"type": "panel", "bind": "news"}]}}})));
     new.live = Some(json!({"news": [{"text": {"es": "Hoy"}}]}));
     save(&c, &l, CODE, &new).await.unwrap();

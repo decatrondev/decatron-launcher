@@ -1,0 +1,16 @@
+[package]
+name = "launcher-notify"
+description = "Avisos del sistema: el de Windows y el de Linux, dentro y fuera de Flatpak."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.7"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"

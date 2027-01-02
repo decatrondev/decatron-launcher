@@ -83,8 +83,8 @@ shown when you disconnect. You see it when you press **Play**; there is nothing 
   you press **Play**. Your worlds and settings stay. If it can't, Minecraft opens without the look and it tries again next time.
 - Only the series' instance changes. The game's buttons are still there: the ones the streamer left out are under **More**.
 - The design updates itself when you play. Without a connection, the last one you downloaded is used.
-- It can show live data: whether the server is online and how many are playing, the latest news post, the rules and the
-  networks. The launcher refreshes them every minute while Minecraft is open. Without a connection you see the last ones you
+- It can show live data: whether the server is online and how many are playing, the latest news post, the rules, the
+  networks and the next event, in your time. The launcher refreshes them every minute while Minecraft is open. Without a connection you see the last ones you
   downloaded, without the server status.
 - It can have a song, instead of Minecraft's menu music. It starts when the game finishes loading and fades out when you join
   the world. To turn it off, press **Music** in the menu: the launcher remembers it for that series. You set the volume with
@@ -112,6 +112,18 @@ ones below. The next one is also shown on **Home** when the series' instance is 
 - It updates every five minutes while the launcher is open. Without a connection you see the last ones you downloaded.
 
 If you don't see this part, the streamer hasn't added events or they have ended. This isn't an error.
+
+### Notices before an event
+If the streamer turned them on and accepted you in the series, the launcher lets you know 10, 30 or 60 minutes before,
+depending on what they chose.
+
+- The notice appears at the top, on any screen of the launcher, and goes away by itself when the event starts. If the launcher
+  is minimized or behind another window, it also appears as a Windows or Linux notification.
+- The launcher has to be open. If you close it, there are no notices.
+- To stop getting them for one series, uncheck **Let me know 30 minutes before each event** (or whichever applies) in its calendar. To stop getting any, turn
+  them off in **Settings** → **Series notices**.
+- If you only see it inside the launcher, your system has notifications turned off or is in “Do not disturb”. This isn't an
+  error.
 
 ## News and sponsors
 The streamer can publish news on the series page. The one they pinned comes first, marked **Pinned**; the rest go from newest

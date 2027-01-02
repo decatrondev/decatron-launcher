@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card } from '@launcher/ui/react'
-import type { SeriesEvent } from '../../api'
+import { Badge, Button, Card, Checkbox } from '@launcher/ui/react'
+import { api, type SeriesEvent, type SettingsView } from '../../api'
 
 /** Cuántas de las siguientes se ven antes de pedir el resto. */
 const FIRST = 4
@@ -37,7 +37,7 @@ function useEventTexts() {
 }
 
 /** El calendario en la ficha: el próximo en grande y los que siguen, en la hora de este equipo. */
-export function SeriesCalendar({ events }: { events: SeriesEvent[] }) {
+export function SeriesCalendar({ events, notice }: { events: SeriesEvent[]; notice: ReactNode }) {
   const { t } = useTranslation()
   const { now, left, next } = useUpcoming(events)
   const text = useEventTexts()
@@ -75,7 +75,26 @@ export function SeriesCalendar({ events }: { events: SeriesEvent[] }) {
         <span className="muted small">{t('series.calendar.yourTime')}</span>
         {rest.length > FIRST && <Button size="sm" variant="ghost" aria-expanded={all} onClick={() => setAll(!all)}>{t(all ? 'series.lessNews' : 'series.calendar.more')}</Button>}
       </div>
+      {notice}
     </Card>
+  )
+}
+
+/** Que el launcher avise, o no, antes de los eventos de esta serie. */
+export function EventNotice({ code, minutes }: { code: string; minutes: number }) {
+  const { t } = useTranslation()
+  const [s, setS] = useState<SettingsView | null>(null)
+  useEffect(() => { api.settings().then(setS).catch(() => {}) }, [])
+  if (!s) return null
+  return (
+    <div className="series-notice">
+      {s.seriesNotices ? (
+        <>
+          <Checkbox label={t('series.calendar.notify', { count: minutes })} checked={!s.mutedSeries.includes(code)} onChange={on => api.muteSeries(code, !on).then(setS).catch(() => {})} />
+          <span className="muted small">{t('series.calendar.notifyHint')}</span>
+        </>
+      ) : <span className="muted small">{t('series.calendar.notifyOff')}</span>}
+    </div>
   )
 }
 

@@ -6,10 +6,12 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use launcher_auth::decatron::Decatron;
-use launcher_auth::series::read_code;
+use launcher_auth::series::{due, read_code};
 use launcher_auth::{Auth, Endpoints};
 use serde_json::{json, Value};
 
+/// La hora a la que se mira el reloj en las pruebas.
+const NOON: &str = "2027-01-10T12:00:00Z";
 const NUMBER: &str = "0123456789abcdef0123456789abcdef01234567";
 type R = (StatusCode, Json<Value>);
 
@@ -43,11 +45,17 @@ fn detail(status: Value, can_play: bool) -> Value {
                 {"eventId": 8, "date": "2027-01-16", "title": "Otro", "startsAt": "2027-01-17T01:00:00Z", "canceled": true}],
             "news": [{"id": 4, "title": "Hoy", "body": "", "imageUrl": "/api/public/series/assets/1/n.webp", "pinned": true, "createdAt": "2026-12-31T20:00:00Z"},
                 {"id": 3, "title": "Ayer", "body": "Texto", "imageUrl": "https://otro.example/n.webp", "pinned": false, "createdAt": "2026-12-30T20:00:00Z"}],
-            "sponsors": [{"name": "Uno", "url": "https://uno.net/", "logo": "/api/public/series/assets/1/s.webp"}, {"name": "Dos", "url": "file:///etc/passwd", "logo": "https://otro.example/s.webp"}], "status": "open", "maxPlayers": 20,
+            "noticeMinutes": 30, "sponsors": [{"name": "Uno", "url": "https://uno.net/", "logo": "/api/public/series/assets/1/s.webp"}, {"name": "Dos", "url": "file:///etc/passwd", "logo": "https://otro.example/s.webp"}], "status": "open", "maxPlayers": 20,
             "accepted": 3, "mcVersion": "26.1.2", "loader": "vanilla", "packProjectId": null, "packVersionId": null, "packTitle": null, "packVersionName": null,
             "startsAt": null, "endsAt": null, "rules": "No romper", "question": "", "host": host(),
             "requirement": {"mode": "everyone", "minSubTier": 1, "minFollowDays": 0, "approval": "manual"}},
         "me": {"isOwner": false, "blocked": false, "status": status, "mcName": null, "mcUuid": null, "requestedAt": null, "canPlay": can_play, "hasAddress": true}})
+}
+
+/// `events`: la clave y en cuántos minutos empieza.
+fn noticed(code: &str, minutes: u32, events: &[(&str, i64)]) -> Value {
+    let at = |m: i64| (chrono::DateTime::parse_from_rfc3339(NOON).unwrap() + chrono::Duration::minutes(m)).to_rfc3339();
+    json!({"code": code, "name": "Islas", "minutes": minutes, "events": events.iter().map(|(k, m)| json!({"key": k, "title": "Episodio", "startsAt": at(*m), "text": {"es": "Empieza en {minutes} min", "en": "Starts"}})).collect::<Vec<_>>()})
 }
 
 async fn list(h: HeaderMap) -> R {
@@ -106,6 +114,8 @@ async fn start() -> String {
     let app = Router::new()
         .route("/api/launcher/series", get(list))
         .route("/api/launcher/series/minecraft-proof", post(|| async { Json(json!({"success": true, "serverId": NUMBER})) }))
+        .route("/api/launcher/series/event-notices", get(|h: HeaderMap| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(json!({"success": true, "series": [
+            noticed("abcdefghij", 30, &[("a", 25), ("b", 31), ("c", -1)]), noticed("klmnopqrst", 60, &[("d", 10)]), noticed("../../mala", 60, &[("e", 10)])]})))) }))
         .route("/api/launcher/series/{code}", get(one))
         .route("/api/launcher/series/{code}/game-look", get(|h: HeaderMap, Path(code): Path<String>| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(match code.as_str() {
             "abcdefghij" => json!({"success": true, "name": "Islas", "accent": "rojo", "logoUrl": "/api/public/series/assets/1/l.webp", "images": "/api/public/series/assets/1/", "design": {"v": 1}, "live": {"news": []}}),
@@ -226,4 +236,22 @@ async fn modpack_propio() {
     assert_eq!(d.series_pack("vencido", "modpack123", &pack, &to).await.unwrap_err().code(), "sign_in_again");
     d.series_tested("acc", "modpack123", 7).await.unwrap();
     assert_eq!(d.series_tested("acc", "modpack123", 8).await.unwrap_err().code(), "not_found");
+}
+
+#[tokio::test]
+async fn avisa_de_cada_evento_una_vez_y_a_su_tiempo() {
+    let d = Decatron::new("prueba", &start().await, "https://x/");
+    assert_eq!(d.series_get("acc", "abcdefghij").await.unwrap().series.notice_minutes, Some(30));
+    let all = d.series_notices("acc").await.unwrap();
+    assert_eq!(all.iter().map(|s| s.code.as_str()).collect::<Vec<_>>(), ["abcdefghij", "klmnopqrst"], "un código raro no llega a la interfaz");
+    let (now, mut told) = (chrono::DateTime::parse_from_rfc3339(NOON).unwrap().to_utc(), std::collections::HashSet::new());
+    let ids = |told: &_, later: i64, muted: &[String]| due(&all, now + chrono::Duration::minutes(later), told, muted).into_iter().map(|r| r.id).collect::<Vec<_>>();
+    // Ni el que ya empezó ni el que falta más de lo que eligió el streamer; primero el más cercano.
+    assert_eq!(ids(&told, 0, &[]), ["klmnopqrst/d", "abcdefghij/a"]);
+    assert_eq!(ids(&told, 0, &["klmnopqrst".into()]), ["abcdefghij/a"]);
+    told.insert("abcdefghij/a".to_string());
+    assert_eq!(ids(&told, 1, &[]), ["klmnopqrst/d", "abcdefghij/b"]);
+    assert_eq!(ids(&told, 10, &[]), ["abcdefghij/b"], "al empezar ya no se avisa");
+    assert_eq!(serde_json::to_value(&due(&all, now, &told, &[])[0]).unwrap(), json!({"id": "klmnopqrst/d", "code": "klmnopqrst", "series": "Islas",
+        "title": "Episodio", "startsAt": "2027-01-10T12:10:00Z", "text": {"es": "Empieza en {minutes} min", "en": "Starts"}}));
 }

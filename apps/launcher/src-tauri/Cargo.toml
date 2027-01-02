@@ -28,6 +28,7 @@ launcher-instances = { path = "../../../crates/instances" }
 launcher-loaders = { path = "../../../crates/loaders" }
 launcher-mods = { path = "../../../crates/mods" }
 launcher-look = { path = "../../../crates/look" }
+launcher-notify = { path = "../../../crates/notify" }
 launcher-auth = { path = "../../../crates/auth" }
 launcher-release = { path = "../../../crates/release" }
 launcher-updater = { path = "../../../crates/updater" }

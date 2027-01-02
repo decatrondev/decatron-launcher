@@ -13,6 +13,7 @@ mod mods;
 mod packup;
 mod settings;
 mod play;
+mod reminders;
 mod series;
 mod state;
 mod update;
@@ -145,6 +146,8 @@ pub fn run() {
             packup::pack_update_preview,
             packup::pack_update_start,
             commands::settings_set_minimize,
+            commands::settings_set_series_notices,
+            commands::series_mute,
             play::play,
             play::game_stop,
             play::games_list,
@@ -164,6 +167,8 @@ pub fn run() {
             series::series_join,
             series::series_leave,
             series::series_prepare,
+            reminders::reminders_watch,
+            reminders::reminder_show,
             update::update_status,
             update::update_check,
             update::update_apply,

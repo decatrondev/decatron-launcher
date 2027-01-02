@@ -10,7 +10,7 @@ import { isReady, useStore } from '../../store'
 import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
 import { useAccent } from '../../accent'
-import { SeriesCalendar } from './calendar'
+import { EventNotice, SeriesCalendar } from './calendar'
 import { SeriesLinks } from './links'
 import { rememberLook } from './look'
 import { SeriesNews, SeriesSponsors } from './news'
@@ -99,7 +99,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
 
       {me.isOwner && s.ownDraft && <Draft detail={detail} draft={s.ownDraft} onAccounts={onAccounts} />}
 
-      <SeriesCalendar events={s.events} />
+      <SeriesCalendar events={s.events} notice={situation === 'accepted' && s.noticeMinutes ? <EventNotice code={s.code} minutes={s.noticeMinutes} /> : null} />
       <SeriesNews news={s.news} />
 
       {s.description && <p className="series-text">{s.description}</p>}

@@ -27,6 +27,10 @@ pub struct Settings {
     pub memory: Memory,
     /// Minimizar el launcher al abrir el juego (vuelve al cerrarlo).
     pub minimize_on_play: bool,
+    /// Avisar antes de los eventos de las series donde juega la persona.
+    pub series_notices: bool,
+    /// Series de las que no quiere avisos, por su código.
+    pub muted_series: Vec<String>,
     /// Canal de actualizaciones elegido (`None`: el de siempre).
     pub update_channel: Option<String>,
     /// Carpeta de la instancia elegida (la que se muestra en Inicio y se abre con JUGAR).
@@ -35,7 +39,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, minimize_on_play: true, update_channel: None, selected_instance: None }
+        Settings { data_dir: None, java_mode: JavaMode::Auto, java_path: None, discord: true, memory: Memory::Auto, minimize_on_play: true, series_notices: true, muted_series: vec![], update_channel: None, selected_instance: None }
     }
 }
 
@@ -71,6 +75,8 @@ mod tests {
             discord: false,
             memory: Memory::Fixed { mb: 4096 },
             minimize_on_play: false,
+            series_notices: false,
+            muted_series: vec!["abcdefghij".into()],
             update_channel: Some("estable".into()),
             selected_instance: Some("mi-serie".into()),
         };
@@ -80,6 +86,6 @@ mod tests {
         assert_eq!(Settings::load(&p), Settings::default());
         // Campos que faltan toman su valor por defecto (archivos de versiones anteriores).
         std::fs::write(&p, br#"{"javaMode":"manual"}"#).unwrap();
-        assert!(Settings::load(&p).discord);
+        assert!(Settings::load(&p).discord && Settings::load(&p).series_notices);
     }
 }

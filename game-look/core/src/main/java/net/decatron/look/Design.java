@@ -154,7 +154,7 @@ public final class Design {
     private static JsonObject live(JsonObject o, JsonObject live) {
         String bind = string(o, "bind", "", 20);
         Type type = pick(o, "type", Type.class);
-        boolean panel = type == Type.PANEL && (bind.equals("news") || bind.equals("rules"));
+        boolean panel = type == Type.PANEL && (bind.equals("news") || bind.equals("rules") || bind.equals("event"));
         if (!panel && !(type == Type.TEXT && bind.equals("server")) && !(type == Type.SOCIAL && bind.equals("links"))) return o;
         List<JsonObject> lines = new ArrayList<>();
         for (JsonElement e : array(live, bind, MAX_LINES)) if (e.isJsonObject()) lines.add(e.getAsJsonObject());

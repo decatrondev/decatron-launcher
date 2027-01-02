@@ -106,6 +106,16 @@ export function Settings() {
           </div>
 
           <div className="setting setting--stack">
+            <span><b>{t('settings.seriesNotices')}</b><small>{t('settings.seriesNoticesDesc')}</small></span>
+            <Segmented<'on' | 'off'> label={t('settings.seriesNotices')} value={s.seriesNotices ? 'on' : 'off'} onChange={v => run(api.setSeriesNotices(v === 'on'))}
+              options={[
+                { value: 'on', label: t('settings.noticesOn') },
+                { value: 'off', label: t('settings.noticesOff') },
+              ]} />
+            <small className="muted">{t('settings.seriesNoticesNote')}</small>
+          </div>
+
+          <div className="setting setting--stack">
             <span><b>{t('settings.discord')}</b><small>{t('settings.discordDesc')}</small></span>
             <Segmented<'on' | 'off'> label={t('settings.discord')} value={s.discord ? 'on' : 'off'} onChange={v => run(api.setDiscord(v === 'on'))}
               options={[

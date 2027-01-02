@@ -92,6 +92,57 @@ class DesignTest {
         l.refresh(now + 900_001);
         assertEquals("3 jugando", page(l).text().get("es", ""));
     }
+
+    private static final java.time.ZoneId LIMA = java.time.ZoneId.of("America/Lima");
+    private static long at(String utc) { return java.time.Instant.parse(utc).toEpochMilli(); }
+
+    @Test void elProximoEventoSeEscribeEnLaHoraDeCadaEquipo() {
+        long start = at("2027-01-10T01:00:00Z");
+        String[][] all = {
+            {"2027-01-10T01:00:00Z", "En curso", "Happening now"},
+            {"2027-01-10T00:59:50Z", "Hoy, 20:00 · en 1 min", "Today, 8:00 PM · in 1 min"},
+            {"2027-01-10T00:35:00Z", "Hoy, 20:00 · en 25 min", "Today, 8:00 PM · in 25 min"},
+            {"2027-01-09T22:00:00Z", "Hoy, 20:00 · en 3 h", "Today, 8:00 PM · in 3 h"},
+            {"2027-01-09T06:00:00Z", "Hoy, 20:00", "Today, 8:00 PM"},
+            {"2027-01-09T04:00:00Z", "Mañana, 20:00", "Tomorrow, 8:00 PM"},
+            {"2027-01-05T04:00:00Z", "Sábado 9 de enero, 20:00", "Saturday, January 9, 8:00 PM"},
+        };
+        for (String[] x : all) {
+            assertEquals(x[1], Soon.when(start, at(x[0]), LIMA, true).replace('\u202f', ' '));
+            assertEquals(x[2], Soon.when(start, at(x[0]), LIMA, false).replace('\u202f', ' '));
+        }
+        assertEquals("Hoy, 2:00 · en 25 min", Soon.when(start, at("2027-01-10T00:35:00Z"), java.time.ZoneId.of("Europe/Madrid"), true));
+    }
+
+    private static final String EVENTS = "{\"rules\":[{\"text\":{\"es\":\"Uno\"}}],\"event\":[{\"text\":{\"es\":\"Roto\"}},7,{\"text\":{\"es\":\"Episodio 3\"},\"at\":\"2027-01-10T01:00:00Z\",\"end\":\"2027-01-10T03:00:00Z\"},"
+        + "{\"text\":{\"es\":\"Episodio 4\"},\"at\":\"2027-01-17T01:00:00Z\",\"end\":\"2027-01-17T03:00:00Z\"}]}";
+
+    @Test void alTerminarUnEventoSigueElOtroYSinNingunoNoHayRecuadro() {
+        String box = "{\"v\":1,\"screens\":{\"pause\":{\"parts\":[{\"type\":\"panel\",\"bind\":\"event\",\"items\":[{\"text\":{\"es\":\"Próximo evento\"}},{\"size\":34},{\"size\":20}]}]}}}";
+        java.util.function.Function<String, List<Design.Part>> see = now -> Design.parseSafe(box, Soon.write(EVENTS, at(now), LIMA), true).page(Design.Scene.PAUSE).parts();
+        assertEquals(List.of("Próximo evento", "Episodio 3", "Hoy, 20:00 · en 25 min"), texts(see.apply("2027-01-10T00:35:00Z").get(0)));
+        assertEquals(List.of(34f, 20f), see.apply("2027-01-10T00:35:00Z").get(0).items().stream().skip(1).map(Design.Item::size).toList());
+        assertEquals("En curso", texts(see.apply("2027-01-10T02:59:00Z").get(0)).get(2));
+        assertEquals("Episodio 4", texts(see.apply("2027-01-10T03:00:00Z").get(0)).get(1));
+        assertEquals(List.of(), see.apply("2027-01-17T03:00:00Z"));
+        // Lo demás queda igual, y lo roto también
+        assertTrue(Soon.write(EVENTS, at("2027-02-01T00:00:00Z"), LIMA).contains("Uno"));
+        for (String bad : new String[] {null, "", "{\"event\"", "{\"event\":5}", "{\"news\":[]}"}) assertEquals(List.of(), Design.parseSafe(box, Soon.write(bad, 0, LIMA), false).page(Design.Scene.PAUSE).parts());
+    }
+
+    @Test void loQueFaltaBajaSoloSinQueElLauncherEscriba(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("look.properties"), "name=Deca");
+        Files.writeString(dir.resolve("design.json"), BOUND.replace("\"rules\"", "\"event\""));
+        Files.writeString(dir.resolve("live.json"), EVENTS);
+        Look l = Look.open(dir.toString());
+        l.refresh(at("2027-01-10T00:35:00Z"));
+        Design before = l.current();
+        l.refresh(at("2027-01-10T00:35:05Z"));
+        assertSame(before, l.current());
+        l.refresh(at("2027-01-10T00:36:00Z"));
+        assertNotSame(before, l.current());
+    }
+
     private static Design.Part page(Look l) { return l.current().page(Design.Scene.PAUSE).parts().get(0); }
 
     @Test void losDatosRarosNoRompen(@TempDir Path dir) throws Exception {

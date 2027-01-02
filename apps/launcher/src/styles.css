@@ -531,6 +531,8 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .series-events li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; padding: .625rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .is-canceled { color: var(--muted); text-decoration: line-through; font-weight: normal; }
+.reminders { flex: none; max-height: 40vh; overflow: auto; padding: .75rem 1.25rem 0; display: flex; flex-direction: column; gap: .5rem; overflow-wrap: anywhere; }
+.series-notice { border-top: 1px solid var(--line); padding-top: .75rem; display: flex; flex-direction: column; gap: .25rem; }
 .home-event { display: flex; flex-direction: column; gap: .625rem; overflow-wrap: anywhere; }
 .home-event > span { display: flex; flex-direction: column; gap: .125rem; }
 .series-sponsors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: .625rem; }

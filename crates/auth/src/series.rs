@@ -3,9 +3,11 @@
 
 use crate::decatron::Decatron;
 use crate::{parse, send, service, Error};
+use chrono::{DateTime, Duration as Span, Utc};
 use reqwest::{RequestBuilder, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 use std::path::Path;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -102,6 +104,60 @@ pub struct Event {
     pub moved: bool,
 }
 
+/// Una serie donde la persona juega y que avisa antes de sus eventos. Decatron manda solo los de las próximas horas, sin los cancelados.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct Noticed {
+    pub code: String,
+    pub name: String,
+    pub minutes: u32,
+    pub events: Vec<NoticedEvent>,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoticedEvent {
+    /// Cambia si el evento se mueve: entonces se vuelve a avisar.
+    pub key: String,
+    pub title: String,
+    pub starts_at: DateTime<Utc>,
+    pub text: Texts,
+}
+
+/// El texto del aviso en cada idioma, con `{minutes}` y `{time}` por poner.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Texts {
+    pub es: String,
+    pub en: String,
+}
+
+/// Un aviso que toca mostrar ahora.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reminder {
+    /// Uno por serie, evento y hora.
+    pub id: String,
+    pub code: String,
+    pub series: String,
+    pub title: String,
+    pub starts_at: DateTime<Utc>,
+    pub text: Texts,
+}
+
+/// Los avisos que tocan: eventos que empiezan dentro del tiempo que eligió el streamer, sin los ya avisados (`told`) ni los de
+/// series que la persona silenció.
+pub fn due(all: &[Noticed], now: DateTime<Utc>, told: &HashSet<String>, muted: &[String]) -> Vec<Reminder> {
+    let mut out: Vec<Reminder> = all
+        .iter()
+        .filter(|s| !muted.contains(&s.code))
+        .flat_map(|s| s.events.iter().map(move |e| (s, e)))
+        .filter(|(s, e)| e.starts_at > now && e.starts_at - now <= Span::minutes(s.minutes.min(24 * 60).into()))
+        .map(|(s, e)| Reminder { id: format!("{}/{}", s.code, e.key), code: s.code.clone(), series: s.name.clone(), title: e.title.clone(), starts_at: e.starts_at, text: e.text.clone() })
+        .filter(|r| !told.contains(&r.id))
+        .collect();
+    out.sort_by_key(|r| r.starts_at);
+    out
+}
+
 /// Quien apoya la serie. Sin página, `url` va vacía. Solo se muestra en el launcher, nunca en Minecraft.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Sponsor {
@@ -137,6 +193,9 @@ pub struct Series {
     pub news: Vec<News>,
     #[serde(default)]
     pub events: Vec<Event>,
+    /// Cuántos minutos antes de cada evento avisa el launcher. Falta si el streamer no encendió el aviso.
+    #[serde(default)]
+    pub notice_minutes: Option<u32>,
     #[serde(default)]
     pub sponsors: Vec<Sponsor>,
     pub status: String,
@@ -232,7 +291,7 @@ pub struct GameLook {
     /// `None`: la serie no tiene aspecto propio, o lo apagó.
     #[serde(default)]
     pub design: Option<Value>,
-    /// Lo que muestran las partes «en vivo»: servidor, noticia, reglas y redes, ya escrito.
+    /// Lo que muestran las partes «en vivo»: servidor, noticia, reglas y redes, ya escrito, y los próximos eventos.
     #[serde(default)]
     pub live: Option<Value>,
 }
@@ -261,9 +320,20 @@ impl Decatron {
         self.detail(self.client.get(self.at(&format!("/{code}"))), pass).await
     }
 
+    /// Los eventos cercanos de las series donde la persona juega y que avisan en el launcher.
+    pub async fn series_notices(&self, pass: &str) -> Result<Vec<Noticed>, Error> {
+        #[derive(Deserialize)]
+        struct All {
+            series: Vec<Noticed>,
+        }
+        let mut all: All = self.ask(self.client.get(self.at("/event-notices")), pass).await?;
+        all.series.retain(|s| checked(&s.code).is_ok());
+        Ok(all.series)
+    }
+
     pub async fn series_game_look(&self, pass: &str, code: &str) -> Result<GameLook, Error> {
         let code = checked(code)?;
-        let mut g: GameLook = self.ask(self.client.get(self.at(&format!("/{code}/game-look?live=true"))), pass).await?;
+        let mut g: GameLook = self.ask(self.client.get(self.at(&format!("/{code}/game-look?live=true&events=true"))), pass).await?;
         g.logo_url = self.image(g.logo_url.take());
         g.accent = g.accent.take().filter(|c| is_color(c));
         g.images = self.image(Some(g.images)).filter(|i| i.ends_with('/')).ok_or(Error::BadData("series"))?;

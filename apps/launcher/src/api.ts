@@ -20,6 +20,9 @@ export type SettingsView = {
   discordStatus: DiscordStatus
   memory: Memory
   minimizeOnPlay: boolean
+  seriesNotices: boolean
+  /** Series de las que no quiere avisos. */
+  mutedSeries: string[]
   tasksRunning: boolean
 }
 
@@ -191,6 +194,8 @@ export type SeriesCard = {
   mcVersion: string; loader: 'vanilla' | LoaderKind; packTitle: string | null; startsAt: string | null; endsAt: string | null
   host: SeriesHost; me: SeriesMine | null
 }
+/** Un evento que está por empezar. En `text` faltan los minutos y la hora. */
+export type Reminder = { id: string; code: string; series: string; title: string; startsAt: string; text: { es: string; en: string } }
 export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
 export type SeriesLinkKind = 'twitch' | 'kick' | 'youtube' | 'discord' | 'tiktok' | 'instagram' | 'x' | 'web'
 export type SeriesLink = { kind: SeriesLinkKind; url: string }
@@ -203,7 +208,7 @@ export type OwnPack = { id: number; number: number; name: string; note: string; 
 export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; events: SeriesEvent[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null; ownPack: OwnPack | null; ownDraft: OwnPack | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; events: SeriesEvent[]; /** Cuánto antes avisa el launcher; sin valor, el streamer no lo encendió. */ noticeMinutes: number | null; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null; ownPack: OwnPack | null; ownDraft: OwnPack | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }
@@ -290,6 +295,11 @@ export const api = {
   duplicateInstance: (id: string, name: string) => call<Instance>('instance_duplicate', { id, name }),
   deleteInstance: (id: string) => call<void>('instance_delete', { id }),
   setMinimize: (on: boolean) => call<SettingsView>('settings_set_minimize', { on }),
+  setSeriesNotices: (on: boolean) => call<SettingsView>('settings_set_series_notices', { on }),
+  muteSeries: (code: string, muted: boolean) => call<SettingsView>('series_mute', { code, muted }),
+  watchReminders: () => call<void>('reminders_watch'),
+  /** El aviso del sistema; con el launcher delante no sale. */
+  showReminder: (id: string, code: string, title: string, body: string) => call<void>('reminder_show', { id, code, title, body }),
   /** Responde cuando el juego ya está abierto (o falla). */
   /** `withoutServer`: la instancia es de una serie, pero se abrió sin entrar a su servidor (por qué). `withoutLook`: la última vez se cerró al abrir y esta va sin el aspecto de la serie. */
   play: (id: string) => call<{ withoutServer: string | null; withoutLook: boolean }>('play', { id }),
@@ -353,6 +363,9 @@ function onEvent<T>(name: string, cb: (v: T) => void): () => void {
   return () => { alive = false; stop?.() }
 }
 
+export const onReminder = (cb: (r: Reminder) => void) => onEvent<Reminder>('series-reminder', cb)
+/** Se pulsó un aviso del sistema. */
+export const onSeriesOpen = (cb: (code: string) => void) => onEvent<string>('series-open', cb)
 export const onGames = (cb: (g: Game[]) => void) => onEvent<Game[]>('games', cb)
 export const onGameEnded = (cb: (e: GameEnded) => void) => onEvent<GameEnded>('game-ended', cb)
 

@@ -6,6 +6,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.ZoneId;
 import java.util.Properties;
 
 /**
@@ -29,7 +30,8 @@ public final class Look {
     private final Path folder;
     private final String source;
     private Design design;
-    private String live;
+    /** Lo leído de {@code live.json}, y lo mismo con la hora del próximo evento ya escrita. */
+    private String read, live;
     private boolean old;
     private long looked, written;
     private final Path muted;
@@ -73,7 +75,7 @@ public final class Look {
 
     Design current() { return design; }
 
-    /** El launcher reescribe {@code live.json} mientras el juego está abierto. El diseño solo se rehace si cambió algo que se ve. */
+    /** El launcher reescribe {@code live.json} mientras el juego está abierto, y lo que falta para el próximo evento baja solo. El diseño solo se rehace si cambió algo que se ve. */
     void refresh(long now) {
         boolean first = looked == 0;
         looked = now;
@@ -81,8 +83,9 @@ public final class Look {
         Path file = folder.resolve("live.json");
         long at;
         try { at = Files.getLastModifiedTime(file).toMillis(); } catch (IOException e) { at = 0; }
-        String text = at == written ? live : Design.read(file);
+        if (at != written) read = Design.read(file);
         written = at;
+        String text = Soon.write(read, now, ZoneId.systemDefault());
         boolean late = now - at > OLD_AFTER;
         if (!first && late == old && java.util.Objects.equals(text, live)) return;
         live = text; old = late;

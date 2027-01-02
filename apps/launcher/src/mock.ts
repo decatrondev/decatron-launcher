@@ -8,7 +8,7 @@
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=series (con series), series-none (sin ninguna), series-<código> (falla la lista), series-join-<código> (falla al pedir entrar);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, OwnPack, SeriesCard, SeriesDetail, SeriesEvent, SettingsView, UpdateView, VersionList } from './api'
+import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, OwnPack, Reminder, SeriesCard, SeriesDetail, SeriesEvent, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -42,6 +42,8 @@ let settings: SettingsView = {
   discordStatus: 'unconfigured',
   memory: { mode: 'auto' },
   minimizeOnPlay: true,
+  seriesNotices: !location.search.includes('notices=off'),
+  mutedSeries: [],
   tasksRunning: false,
 }
 
@@ -138,6 +140,11 @@ const events = (): SeriesEvent[] => {
     one(3, 100, 'Construcción en grupo', { canceled: true }), one(4, 172, 'Episodio 4'), one(5, 340, 'Episodio 5'), one(6, 508, 'Episodio 6'), one(7, 676, 'Episodio 7'),
   ]
 }
+/** Con &reminder=1, un aviso a la vista; con &reminder=2, dos. */
+export const demoReminders = (): Reminder[] => ['Episodio 3: la isla nueva', 'Un evento con un título bastante largo para revisar cómo se acomoda en cualquier ventana'].slice(0, Number(new URLSearchParams(location.search).get('reminder'))).map((title, i) => ({
+  id: `${i}`, code: 'abcdefghij', series: 'Aventura en las islas', title, startsAt: new Date(Date.now() + (25 + i * 20) * 60_000).toISOString(),
+  text: { es: 'Empieza en {minutes} min, a las {time}.', en: 'Starts in {minutes} min, at {time}.' },
+}))
 /** ?demo=series-own (trae archivos del streamer), series-own-old (cambió, con nota), series-draft (borrador del dueño), series-draft-ready (ya instalado y probado). */
 const ownDemo = () => (demo()?.startsWith('series-own') || demo()?.startsWith('series-draft')) ?? false
 const ownPack = (id: number, more: Partial<OwnPack> = {}): OwnPack => ({ id, number: id, name: 'Aventura en grupo', note: '', mcVersion: '1.21.1', loader: 'neoforge', size: 18_400_000, blocking: 0, testedAt: null, ...more })
@@ -153,6 +160,7 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
       { id: 2, title: 'Primeros días', body: 'Gracias a todos por venir.', imageUrl: null, pinned: false, createdAt: '2026-12-27T20:00:00Z' },
     ] : [],
     events: styled() ? events() : [],
+    noticeMinutes: styled() ? 30 : null,
     sponsors: styled() ? [
       { name: 'Patrocinador uno', url: 'https://ejemplo.net/uno', logo: '/logo.webp' }, { name: 'Sin página', url: '', logo: '/logo.webp' },
       { name: 'Un patrocinador con un nombre bastante largo', url: 'https://ejemplo.net/tres', logo: null },
@@ -398,6 +406,9 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       instances = instances.map(i => i.id === args?.id ? { ...i, name: String(args?.name) } : i)
       return r(instances.find(i => i.id === args?.id))
     }
+    case 'settings_set_series_notices': settings = { ...settings, seriesNotices: Boolean(args?.on) }; return r(settings)
+    case 'series_mute': settings = { ...settings, mutedSeries: args?.muted ? [String(args.code)] : [] }; return r(settings)
+    case 'reminders_watch': case 'reminder_show': return r(null)
     case 'settings_set_minimize': settings = { ...settings, minimizeOnPlay: Boolean(args?.on) }; return r(settings)
     case 'games_list': if (demo() === 'series-look' && new URLSearchParams(location.search).has('adding')) return r([{ id: 'aventura-en-las-islas', state: 'look', startedAt: 0 }])
       return r(demo() === 'playing' ? [{ id: 'serie-de-invierno', state: 'running', startedAt: 0 }] : [])

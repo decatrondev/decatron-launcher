@@ -83,8 +83,8 @@ que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar na
   mundos y ajustes se quedan. Si no se puede, Minecraft se abre sin el aspecto y se intenta la próxima vez.
 - Solo cambia la instancia de la serie. Los botones del juego siguen ahí: los que el streamer no puso están en **Más**.
 - El diseño se actualiza solo al jugar. Sin conexión se usa el último que bajaste.
-- Puede mostrar datos en vivo: si el servidor está encendido y cuántos juegan, la última noticia, las reglas y las redes. El
-  launcher los renueva cada minuto con Minecraft abierto. Sin conexión se ve lo último que bajaste, sin el estado del servidor.
+- Puede mostrar datos en vivo: si el servidor está encendido y cuántos juegan, la última noticia, las reglas, las redes y el
+  próximo evento, en tu hora. El launcher los renueva cada minuto con Minecraft abierto. Sin conexión se ve lo último que bajaste, sin el estado del servidor.
 - Puede tener una canción, en lugar de la música del menú de Minecraft. Empieza cuando el juego termina de cargar y baja sola
   al entrar al mundo. Para apagarla, pulsa **Música** en el menú: el launcher lo recuerda en esa serie. El volumen se ajusta
   con **Música** en las opciones de sonido de Minecraft. Si haces directos, pregunta al streamer si la canción tiene derechos.
@@ -111,6 +111,16 @@ El próximo también sale en **Inicio** cuando la instancia de la serie es la el
 - Se pone al día cada cinco minutos con el launcher abierto. Sin conexión se ve lo último que bajaste.
 
 Si no ves esta parte, el streamer no agregó eventos o ya terminaron. No es un error.
+
+### Avisos antes de un evento
+Si el streamer los encendió y te aceptó en la serie, el launcher te avisa 10, 30 o 60 minutos antes, según lo que haya elegido.
+
+- El aviso sale arriba, en cualquier pantalla del launcher, y se va solo cuando empieza el evento. Si el launcher está
+  minimizado o detrás de otra ventana, también sale como aviso de Windows o de Linux.
+- El launcher tiene que estar abierto. Si lo cierras, no avisa.
+- Para no recibir los de una serie, desmarca **Avisarme 30 minutos antes de cada evento** (o los que toquen) en su calendario. Para no recibir ninguno,
+  apágalos en **Ajustes** → **Avisos de las series**.
+- Si solo lo ves dentro del launcher, tu sistema tiene apagados los avisos o está en modo «No molestar». No es un error.
 
 ## Noticias y patrocinadores
 En la ficha de la serie, el streamer puede publicar noticias. La que fijó sale primero, con la marca **Fijada**; las demás, de

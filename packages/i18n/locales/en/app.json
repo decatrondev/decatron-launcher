@@ -223,7 +223,12 @@
     "memoryDesc": "Used by instances with «Automatic» memory.",
     "memoryAutoNote": "The amount Mojang suggests for each version (2 GB for versions that don't suggest any).",
     "minimize": "Minimize when playing",
-    "minimizeDesc": "The launcher minimizes when the game opens and comes back when you close it."
+    "minimizeDesc": "The launcher minimizes when the game opens and comes back when you close it.",
+    "seriesNotices": "Series notices",
+    "seriesNoticesDesc": "Lets you know before the events of the series you were accepted in, if the streamer turned it on.",
+    "seriesNoticesNote": "Only while the launcher is open, even if minimized. To stop getting them for a single series, open it and uncheck the notice in its calendar.",
+    "noticesOn": "On",
+    "noticesOff": "Off"
   },
   "panel": {
     "label": "Selected instance",
@@ -1258,7 +1263,7 @@
       "modsTitle": "The series' instance",
       "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing. The modpack may include files the streamer uploaded: before they're installed, you see the list and decide.",
       "eventsTitle": "Events",
-      "eventsBody": "If the streamer added events, the next one is shown on the series page and on Home, in your computer's time. If you don't see any, it isn't an error: they haven't been added yet."
+      "eventsBody": "If the streamer added events, the next one is shown on the series page and on Home, in your computer's time. If you don't see any, it isn't an error: they haven't been added yet. If the streamer turned it on, the launcher lets you know before each one while it is open."
     },
     "see": "See the series",
     "prepare": "Get ready to play",
@@ -1287,7 +1292,10 @@
       "moved": "Rescheduled",
       "canceled": "Canceled",
       "yourTime": "In your computer's time.",
-      "more": "See more dates"
+      "more": "See more dates",
+      "notify": "Let me know {{count}} minutes before each event",
+      "notifyHint": "Only while the launcher is open, even if minimized.",
+      "notifyOff": "This series sends notices before its events, but you turned notices off in Settings."
     },
     "news": "News",
     "pinned": "Pinned",

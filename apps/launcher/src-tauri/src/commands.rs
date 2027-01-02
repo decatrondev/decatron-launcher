@@ -60,6 +60,8 @@ pub struct SettingsView {
     discord_status: Status,
     memory: Memory,
     minimize_on_play: bool,
+    series_notices: bool,
+    muted_series: Vec<String>,
     tasks_running: bool,
 }
 
@@ -76,6 +78,8 @@ fn view(s: &AppState) -> SettingsView {
         discord_status: s.presence.status(),
         memory: set.memory,
         minimize_on_play: set.minimize_on_play,
+        series_notices: set.series_notices,
+        muted_series: set.muted_series,
         tasks_running: s.any_task(),
     }
 }
@@ -143,6 +147,28 @@ pub fn settings_set_discord(s: State<AppState>, on: bool) -> R<SettingsView> {
 #[tauri::command]
 pub fn settings_set_minimize(s: State<AppState>, on: bool) -> R<SettingsView> {
     s.settings.lock().unwrap().minimize_on_play = on;
+    save(&s)?;
+    Ok(view(&s))
+}
+
+#[tauri::command]
+pub fn settings_set_series_notices(s: State<AppState>, on: bool) -> R<SettingsView> {
+    s.settings.lock().unwrap().series_notices = on;
+    save(&s)?;
+    Ok(view(&s))
+}
+
+/// Deja de avisar de los eventos de una serie, o vuelve a hacerlo.
+#[tauri::command]
+pub fn series_mute(s: State<AppState>, code: String, muted: bool) -> R<SettingsView> {
+    let code = launcher_auth::series::read_code(&code).ok_or(err("bad_code"))?;
+    {
+        let mut set = s.settings.lock().unwrap();
+        set.muted_series.retain(|c| *c != code);
+        if muted {
+            set.muted_series.push(code);
+        }
+    }
     save(&s)?;
     Ok(view(&s))
 }

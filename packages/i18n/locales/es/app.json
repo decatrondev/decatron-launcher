@@ -223,7 +223,12 @@
     "memoryDesc": "La que usan las instancias con memoria «Automática».",
     "memoryAutoNote": "La que sugiere Mojang para cada versión (2 GB en las que no sugieren nada).",
     "minimize": "Minimizar al jugar",
-    "minimizeDesc": "El launcher se minimiza al abrir el juego y vuelve cuando lo cierras."
+    "minimizeDesc": "El launcher se minimiza al abrir el juego y vuelve cuando lo cierras.",
+    "seriesNotices": "Avisos de las series",
+    "seriesNoticesDesc": "Te avisa antes de los eventos de las series donde te aceptaron, si el streamer lo encendió.",
+    "seriesNoticesNote": "Solo con el launcher abierto, aunque esté minimizado. Para dejar de recibir los de una sola serie, ábrela y desmarca el aviso en su calendario.",
+    "noticesOn": "Encendidos",
+    "noticesOff": "Apagados"
   },
   "panel": {
     "label": "Instancia elegida",
@@ -1258,7 +1263,7 @@
       "modsTitle": "La instancia de la serie",
       "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar. El modpack puede traer archivos que subió el streamer: antes de instalarlos ves la lista y decides.",
       "eventsTitle": "Los eventos",
-      "eventsBody": "Si el streamer puso eventos, en la ficha y en Inicio sale el próximo, en la hora de tu equipo. Si no ves ninguno, no es un error: todavía no los agregó."
+      "eventsBody": "Si el streamer puso eventos, en la ficha y en Inicio sale el próximo, en la hora de tu equipo. Si no ves ninguno, no es un error: todavía no los agregó. Si el streamer lo encendió, el launcher te avisa antes de cada uno mientras está abierto."
     },
     "see": "Ver la serie",
     "prepare": "Preparar para jugar",
@@ -1287,7 +1292,10 @@
       "moved": "Cambió de hora",
       "canceled": "Cancelado",
       "yourTime": "En la hora de tu equipo.",
-      "more": "Ver más fechas"
+      "more": "Ver más fechas",
+      "notify": "Avisarme {{count}} minutos antes de cada evento",
+      "notifyHint": "Solo con el launcher abierto, aunque esté minimizado.",
+      "notifyOff": "Esta serie avisa antes de sus eventos, pero tienes los avisos apagados en Ajustes."
     },
     "news": "Noticias",
     "pinned": "Fijada",

@@ -236,7 +236,7 @@ pub fn has_live(l: &Layout, code: &str) -> bool {
 
 fn binds(v: &Value) -> bool {
     match v {
-        Value::Object(o) => o.get("bind").and_then(Value::as_str).is_some_and(|b| matches!(b, "server" | "news" | "rules" | "links")) || o.values().any(binds),
+        Value::Object(o) => o.get("bind").and_then(Value::as_str).is_some_and(|b| matches!(b, "server" | "news" | "rules" | "links" | "event")) || o.values().any(binds),
         Value::Array(a) => a.iter().any(binds),
         _ => false,
     }
