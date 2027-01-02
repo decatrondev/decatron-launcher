@@ -48,6 +48,13 @@ conectarte; deja también abierto el launcher. Al cerrar el juego, para volver a
 serie. Tus ajustes, shaders y paquetes de recursos se quedan. Si pasa a usar otro modpack, se crea una instancia nueva y
 la anterior queda como una instancia más.
 
+### Si el modpack trae archivos del streamer
+Casi todos los mods se bajan de Modrinth. Un streamer también puede subir los suyos: antes de instalarlos, el launcher te
+enseña la lista y te pregunta. Un mod es un programa que se ejecuta en tu equipo y nadie revisó esos, así que acepta solo si
+confías en el streamer. Si cancelas, no se instala nada. Si más adelante cambia alguno, te pregunta otra vez.
+
+Cuando el streamer publica un cambio, verás qué cambió junto al botón **Actualizar**.
+
 ## La instancia de la serie
 - La versión, el loader y los mods los decide el streamer: el launcher no deja cambiarlos ahí.
 - Puedes agregar [paquetes de recursos y shaders](paquetes.md). Los shaders necesitan que el modpack traiga Iris u Oculus.
@@ -84,6 +91,16 @@ que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar na
 
 Si Minecraft se cierra con un error al poco de abrir, la próxima vez se abre sin el aspecto de la serie y el launcher te lo
 dice.
+
+## Probar un borrador (para el streamer)
+Si subiste tu propio modpack en el panel de Decatron, puedes abrirlo antes de publicarlo:
+
+1. Abre tu serie con la misma cuenta de Decatron. Arriba sale **Tu borrador**, que solo ves tú.
+2. Pulsa **Probar borrador**. Se instala en una instancia aparte; la de la serie no se toca.
+3. Pulsa **Jugar** y deja Minecraft unos 30 segundos en el menú. El panel lo marca como probado.
+
+El borrador no entra al servidor de la serie. Que llegue al menú indica que los mods cargan juntos, pero no garantiza que todo
+funcione dentro del mundo ni en todos los equipos. Cuando ya no la necesites, borra esa instancia desde **Instancias**.
 
 ## Noticias y patrocinadores
 En la ficha de la serie, el streamer puede publicar noticias. La que fijó sale primero, con la marca **Fijada**; las demás, de

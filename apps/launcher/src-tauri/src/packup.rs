@@ -2,14 +2,15 @@
 //! actualización como una tarea con avance en «Descargas». El trabajo está en `launcher_import::update`.
 
 use crate::commands::{err, start_task, R};
-use crate::import::{BlockedFile, LoaderPreview, OptionalFile, PackVersionRow};
+use crate::import::{OWN, BlockedFile, LoaderPreview, OptionalFile, PackVersionRow};
 use crate::state::AppState;
 use launcher_core::packup::{newer, suggested, Line};
-use launcher_import::update::{apply, prepare, Apply, Prepared};
+use launcher_import::update::{apply, compare, prepare, Apply, Prepared};
 use launcher_import as imp;
 use launcher_instances::{self as inst, Instance};
 use launcher_loaders::Endpoints;
 use serde::Serialize;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, State};
@@ -30,7 +31,7 @@ pub struct PackUpdates {
 #[tauri::command]
 pub async fn pack_updates(s: State<'_, AppState>, id: String) -> R<PackUpdates> {
     let i = inst::load(&s.layout(), &id)?;
-    let Some((project, version)) = i.config.pack.as_ref().and_then(|p| Some((p.project_id.clone()?, p.version_id.clone()?))) else {
+    let Some((project, version)) = i.config.pack.as_ref().filter(|p| p.source != OWN).and_then(|p| Some((p.project_id.clone()?, p.version_id.clone()?))) else {
         return Ok(PackUpdates { gone: false, versions: vec![], suggested: None });
     };
     let all = s.modrinth.all_versions(&project, &CancellationToken::new()).await?;
@@ -134,19 +135,41 @@ pub async fn pack_update_start(app: AppHandle, s: State<'_, AppState>, id: Strin
 
 /// La tarea que actualiza (también la usa la instancia de una serie).
 pub fn start(app: AppHandle, s: &AppState, id: String, version_id: String, optional: Vec<String>, backup: Option<String>) -> R<u64> {
+    run(app, s, id, version_id, optional, backup, None)
+}
+
+/// Actualiza el modpack propio de una serie con el archivo ya bajado. El instalado está guardado con la instancia.
+pub fn start_own(app: AppHandle, s: &AppState, id: String, version_id: String, file: PathBuf) -> R<u64> {
+    run(app, s, id, version_id, vec![], None, Some(file))
+}
+
+fn run(app: AppHandle, s: &AppState, id: String, version_id: String, optional: Vec<String>, backup: Option<String>, own: Option<PathBuf>) -> R<u64> {
     let i = idle(s, &id)?;
     let (m, l) = (s.modrinth.clone(), s.layout());
     // Con la clave de «importar»: mientras dura no se puede jugar, copiar, borrar ni cambiar los mods.
     start_task(app, s, "import", id, move |ctx, emit, cancel| async move {
-        let p = prepare(&m, &l, &i, &version_id, &optional, &cancel).await?;
+        let dir = l.instance_dir(&i.folder);
+        let old = i.config.pack.as_ref().and_then(|p| p.version_id.as_deref()).map(|v| imp::kept_pack(&dir, v)).unwrap_or_default();
+        let p = match &own {
+            Some(file) => compare(&m, &l, &i, (old.clone(), file.clone()), &version_id, &optional, &cancel).await?,
+            None => prepare(&m, &l, &i, &version_id, &optional, &cancel).await?,
+        };
+        let kept = imp::kept_pack(&dir, &version_id);
+        if let Some(file) = &own {
+            // Antes de cambiar nada: si se corta a mitad, no puede faltar el de la versión que quede.
+            std::fs::copy(file, &kept)?;
+        }
         let loader = match &p.plan().loader {
             None => None,
             Some(raw) => Some(imp::resolve_loader(&ctx, &Endpoints::default(), &p.plan().minecraft, raw).await?),
         };
         let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let result = apply(&m, &l, &p, Apply { loader, backup: backup.as_deref(), now }, emit as Arc<dyn launcher_meta::Reporter>, &cancel).await;
-        if result.is_ok() {
-            p.clean();
+        match (&result, own.is_some()) {
+            // Borra los dos bajados; en el propio, el viejo que ya no hace falta.
+            (Ok(()), _) => p.clean(),
+            (Err(_), true) => drop(std::fs::remove_file(&kept)),
+            _ => {}
         }
         result
     })

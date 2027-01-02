@@ -539,6 +539,8 @@ h2 { font-size: .9375rem; margin-top: .5rem; }
 .series-facts dd { margin: 0; overflow-wrap: anywhere; }
 .series-player { display: flex; align-items: center; gap: .75rem; }
 .series-player > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.series-files { max-height: 11rem; overflow-y: auto; margin: 0; padding: .625rem .75rem; list-style: none; background: var(--chip); border-radius: .625rem; line-height: 1.6; overflow-wrap: anywhere; }
+.series-note { display: block; margin: .375rem 0; white-space: pre-line; overflow-wrap: anywhere; }
 .series-rules { max-height: 11rem; overflow-y: auto; padding: .625rem .75rem; background: var(--chip); border-radius: .625rem; }
 .series-answer { width: 100%; padding: .625rem .75rem; font: inherit; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: .625rem; resize: vertical; }
 .series-answer:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

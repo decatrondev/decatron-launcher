@@ -121,3 +121,27 @@ async fn updates_a_real_modpack() {
     assert!(again.put.is_empty() && again.take.is_empty(), "{:?}", again.put);
     println!("después: {} mods", std::fs::read_dir(mods).unwrap().count());
 }
+
+/// Los modpacks que arma el panel a partir de lo que sube un streamer: se instalan con lo que baja de Modrinth de verdad.
+#[tokio::test]
+#[ignore]
+async fn installs_what_the_panel_builds() {
+    let dir = tempfile::tempdir().unwrap();
+    let m = Modrinth::new(&user_agent("https://github.com/decatrondev/decatron-launcher", "0.0.0-prueba", "support@decatron.net"), API);
+    for path in std::env::var("LAUNCHER_OWN_PACKS").expect("LAUNCHER_OWN_PACKS").split(':') {
+        let path = std::path::Path::new(path);
+        let src = inspect(path).unwrap();
+        let Source::Mrpack { plan, .. } = &src.source else { panic!("no es mrpack") };
+        assert!(plan.blocked.is_empty(), "{:?}", plan.blocked);
+        let own: Vec<String> = launcher_import::update::own_files(path).unwrap().into_iter().map(|o| o.path).collect();
+        let l = Layout::new(dir.path());
+        let staged = inst::stage(&l, "Panel").unwrap();
+        let game = staged.game_dir(&l);
+        run(&src, &game, Run { client: &m.client, optional: &[], file_base: None }, Arc::new(Silent), &CancellationToken::new()).await.unwrap();
+        let mods = std::fs::read_dir(game.join("mods")).unwrap().count();
+        println!("{} {:?}: {mods} mods, del streamer {own:?}", plan.name, plan.loader);
+        for f in plan.files.iter().map(|f| &f.path).chain(&own) {
+            assert!(game.join(f).is_file(), "falta {f}");
+        }
+    }
+}

@@ -496,7 +496,8 @@
     "importedFrom": "Importada de",
     "importedFromSource": {
       "modrinth": "Un modpack de Modrinth.",
-      "mmc": "Una instancia de MultiMC o Prism."
+      "mmc": "Una instancia de MultiMC o Prism.",
+      "decatron": "Un modpack que subió un streamer."
     }
   },
   "loaders": {
@@ -1255,7 +1256,7 @@
       "dataBody": "Al pedir entrar, Decatron recibe tu nombre e identificador de Minecraft y tu respuesta. Tu sesión de Microsoft no se envía a Decatron.",
       "docs": "Más sobre las series",
       "modsTitle": "La instancia de la serie",
-      "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar."
+      "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar. El modpack puede traer archivos que subió el streamer: antes de instalarlos ves la lista y decides."
     },
     "see": "Ver la serie",
     "prepare": "Preparar para jugar",
@@ -1281,7 +1282,26 @@
     "pinned": "Fijada",
     "moreNews": "Ver las {{count}} noticias",
     "lessNews": "Ver menos",
-    "sponsors": "Patrocinadores de la serie"
+    "sponsors": "Patrocinadores de la serie",
+    "changes": "Qué cambió:",
+    "ask": {
+      "title": "Esta serie trae archivos del streamer",
+      "body_one": "El modpack incluye {{count}} archivo que no viene de Modrinth: lo subió el streamer.",
+      "body_other": "El modpack incluye {{count}} archivos que no vienen de Modrinth: los subió el streamer.",
+      "hint": "Un mod es un programa que se ejecuta en tu equipo, y nadie revisó estos. Acepta solo si confías en el streamer. Si los cambia, te preguntamos otra vez.",
+      "accept": "Confío, instalar"
+    },
+    "draft": {
+      "title": "Tu borrador",
+      "instance": "Borrador",
+      "body": "Ábrelo antes de publicarlo. Se instala en una instancia aparte, y solo lo ves tú.",
+      "play": "Pulsa Jugar y deja Minecraft unos 30 segundos en el menú: el panel lo marca como probado. No entra al servidor.",
+      "test": "Probar borrador",
+      "testedTitle": "Este borrador ya abrió bien",
+      "testedBody": "Probado el {{date}}. Publícalo desde el panel.",
+      "problemTitle": "Quizás Minecraft no abra",
+      "problemBody": "La revisión del panel encontró problemas en este modpack. Míralos ahí."
+    }
   },
   "seriesErrors": {
     "other": {
@@ -1391,6 +1411,14 @@
     "series_unsupported": {
       "title": "Esta serie necesita un launcher más nuevo",
       "body": "Busca actualizaciones en Ajustes."
+    },
+    "draft_gone": {
+      "title": "Ese borrador ya no está",
+      "body": "Lo publicaste o lo borraste. Vuelve a abrir la serie."
+    },
+    "pack_damaged": {
+      "title": "El modpack llegó dañado",
+      "body": "No se instaló nada. Inténtalo de nuevo."
     }
   }
 }

@@ -345,6 +345,11 @@ pub fn imports_dir(l: &Layout) -> PathBuf {
     l.root().join("imports")
 }
 
+/// El `.mrpack` con que se armó una instancia, cuando no se puede volver a bajar de Modrinth: con él se compara al actualizar.
+pub fn kept_pack(instance_dir: &Path, version_id: &str) -> PathBuf {
+    instance_dir.join(format!("pack-{version_id}.mrpack"))
+}
+
 /// Borra los `.mrpack` bajados (al abrir la app o después de importar uno).
 pub fn clean_imports(l: &Layout) {
     let _ = std::fs::remove_dir_all(imports_dir(l));

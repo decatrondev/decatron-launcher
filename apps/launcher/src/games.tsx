@@ -17,7 +17,11 @@ type Problem = { id: string; kind: 'error'; code: string } | { id: string; kind:
   | { id: string; kind: 'note'; code: string }
 
 /** Lo que se está preparando para una serie. */
-export type Preparing = { code: string; task: number | null; busy: boolean; error: string | null; blocked: string[] }
+export type Preparing = {
+  code: string; draft: boolean; task: number | null; busy: boolean; error: string | null; blocked: string[]
+  /** Archivos que subió el streamer: no se instala nada hasta que la persona los acepte. */
+  ask: { sha1: string; files: string[] } | null
+}
 
 type State = {
   games: Game[]
@@ -28,7 +32,7 @@ type State = {
   showLog: (id: string | null) => void
   installer: ReturnType<typeof useVersionInstall>
   preparing: Preparing | null
-  prepare: (code: string) => void
+  prepare: (code: string, draft?: boolean) => void
 }
 
 const Ctx = createContext<State | null>(null)
@@ -86,17 +90,19 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       if (i && !isReady(i)) installer.install(i.version, refFromView(i.loader))
     }).catch(() => {})
   }
-  const prepare = (code: string) => {
+  const prepare = (code: string, draft = false, accept: string | null = null) => {
     if (preparing?.busy) return
     setProblem(null)
     installer.setNotice(null)
-    setPreparing({ code, task: null, busy: true, error: null, blocked: [] })
-    api.prepareSeries(code).then(r => {
+    const base = { code, draft, task: null, busy: true, error: null, blocked: [], ask: null }
+    setPreparing(base)
+    api.prepareSeries(code, draft ? t('series.draft.instance') : null, accept).then(r => {
+      if (r.ask) { setPreparing({ ...base, busy: false, ask: r.ask }); return }
       folder.current = r.folder
       if (r.task !== null) rememberTaskName(r.task, t('tasks.series'))
-      setPreparing({ code, task: r.task, busy: true, error: null, blocked: r.blocked.map(b => b.path) })
+      setPreparing({ ...base, task: r.task, blocked: r.blocked.map(b => b.path) })
       if (r.task === null) finish()
-    }).catch(e => setPreparing({ code, task: null, busy: false, error: errorCode(e), blocked: [] }))
+    }).catch(e => setPreparing({ ...base, busy: false, error: errorCode(e) }))
   }
   const step = tasks.list.find(x => x.id === preparing?.task)
   useEffect(() => {
@@ -107,11 +113,28 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   }, [step?.state, preparing?.task])
 
   return (
-    <Ctx.Provider value={{ games, play, problem, dismiss: () => setProblem(null), logOf, showLog, installer, preparing, prepare }}>
+    <Ctx.Provider value={{ games, play, problem, dismiss: () => setProblem(null), logOf, showLog, installer, preparing, prepare: (code, draft) => prepare(code, draft) }}>
       {children}
       {installer.modal}
+      {preparing?.ask && <AcceptFiles files={preparing.ask.files} onClose={() => setPreparing(null)} onAccept={() => prepare(preparing.code, preparing.draft, preparing.ask!.sha1)} />}
       {logOf && <LogModal id={logOf} onClose={() => showLog(null)} />}
     </Ctx.Provider>
+  )
+}
+
+/** Lo que trae el modpack sin venir de Modrinth: se enseña antes de instalar nada. */
+function AcceptFiles({ files, onClose, onAccept }: { files: string[]; onClose: () => void; onAccept: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Modal title={t('series.ask.title')} onClose={onClose}
+      actions={<>
+        <Button data-autofocus onClick={onClose}>{t('accounts.cancel')}</Button>
+        <Button variant="primary" onClick={onAccept}>{t('series.ask.accept')}</Button>
+      </>}>
+      <p>{t('series.ask.body', { count: files.length })}</p>
+      <ul className="series-files" tabIndex={0}>{files.map((f, i) => <li key={i}>{f}</li>)}</ul>
+      <p className="muted small">{t('series.ask.hint')}</p>
+    </Modal>
   )
 }
 

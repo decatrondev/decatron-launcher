@@ -6,10 +6,16 @@ use crate::{parse, send, service, Error};
 use reqwest::{RequestBuilder, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::path::Path;
+use std::time::Duration;
+use tokio::io::AsyncWriteExt;
 
 /// Las imágenes de las series salen solo de aquí.
 const IMAGES: &str = "/api/public/series/assets/";
 const MAX_CODE: usize = 16;
+/// Cuánto puede tardar en bajar un modpack propio, y cuánto puede pesar.
+const PACK_WAIT: Duration = Duration::from_secs(40 * 60);
+const PACK_MAX: u64 = 512 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -119,12 +125,44 @@ pub struct Series {
     pub pack_version_id: Option<String>,
     pub pack_title: Option<String>,
     pub pack_version_name: Option<String>,
+    /// Modpack propio publicado. `pack_project_id` y `pack_version_id` ya dicen el suyo.
+    #[serde(default)]
+    pub own_pack: Option<OwnPack>,
+    /// El que todavía no se publicó: solo le llega al dueño de la serie, para probarlo.
+    #[serde(default)]
+    pub own_draft: Option<OwnPack>,
     pub starts_at: Option<String>,
     pub ends_at: Option<String>,
     pub rules: String,
     pub question: String,
     pub host: Host,
     pub requirement: Requirement,
+}
+
+/// Una versión del modpack que subió el streamer.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnPack {
+    pub id: u64,
+    pub number: u32,
+    pub name: String,
+    /// Qué cambió.
+    #[serde(default)]
+    pub note: String,
+    pub mc_version: String,
+    pub loader: String,
+    pub size: u64,
+    pub sha1: String,
+    /// Problemas que encontró la revisión del panel y que impiden abrir el juego.
+    #[serde(default)]
+    pub blocking: u32,
+    #[serde(default)]
+    pub tested_at: Option<String>,
+}
+
+/// Con qué se reconoce en una instancia el modpack propio de una serie. No son ids de Modrinth.
+pub fn own_project(code: &str, draft: bool) -> String {
+    format!("{}-{code}", if draft { "draft" } else { "series" })
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -222,6 +260,37 @@ impl Decatron {
         self.ask(self.client.post(self.at(&format!("/{code}/play"))), pass).await
     }
 
+    /// Baja el modpack propio a `to` (sin comprobar su huella). Nunca escribe más de lo anunciado.
+    pub async fn series_pack(&self, pass: &str, code: &str, pack: &OwnPack, to: &Path) -> Result<(), Error> {
+        let code = checked(code)?;
+        let req = self.client.get(self.at(&format!("/{code}/pack/{}/file", pack.id))).bearer_auth(pass).timeout(PACK_WAIT);
+        let mut res = req.send().await?;
+        let status = res.status();
+        if !status.is_success() {
+            let v: Value = serde_json::from_slice(&res.bytes().await?).unwrap_or_default();
+            return Err(failed(status, &v));
+        }
+        if pack.size > PACK_MAX {
+            return Err(Error::BadData("series"));
+        }
+        let mut out = tokio::fs::File::create(to).await?;
+        let mut done = 0;
+        while let Some(part) = res.chunk().await? {
+            done += part.len() as u64;
+            if done > pack.size {
+                return Err(Error::BadData("series"));
+            }
+            out.write_all(&part).await?;
+        }
+        Ok(out.flush().await?)
+    }
+
+    /// El dueño abrió su borrador y el juego cargó.
+    pub async fn series_tested(&self, pass: &str, code: &str, pack: u64) -> Result<(), Error> {
+        let code = checked(code)?;
+        self.ask::<Value>(self.client.post(self.at(&format!("/{code}/pack/{pack}/tested"))), pass).await.map(|_| ())
+    }
+
     /// Devuelve el pase al cerrar el juego.
     pub async fn series_stop(&self, pass: &str, code: &str) -> Result<(), Error> {
         let code = checked(code)?;
@@ -257,6 +326,11 @@ impl Decatron {
         d.series.logo_url = self.image(d.series.logo_url.take());
         d.series.background_url = self.image(d.series.background_url.take());
         d.series.accent = d.series.accent.take().filter(|c| is_color(c));
+        // Así lo demás no distingue de dónde sale el modpack.
+        if let Some(p) = &d.series.own_pack {
+            d.series.pack_project_id = Some(own_project(&d.series.code, false));
+            d.series.pack_version_id = Some(p.id.to_string());
+        }
         d.series.links.retain(|l| is_web(&l.url));
         for n in &mut d.series.news {
             n.image_url = self.image(n.image_url.take());
@@ -275,15 +349,19 @@ impl Decatron {
         if status.is_success() {
             return parse(v, "series");
         }
-        Err(match (status, v["error"].as_str()) {
-            (StatusCode::UNAUTHORIZED, _) => Error::SignInAgain,
-            (_, Some(e)) => refused(e).map(Error::Refused).unwrap_or_else(|| service("series", status)),
-            _ => service("series", status),
-        })
+        Err(failed(status, &v))
     }
 
     fn image(&self, path: Option<String>) -> Option<String> {
         path.filter(|p| p.starts_with(IMAGES) && !p.contains("..")).map(|p| format!("{}{p}", self.site))
+    }
+}
+
+fn failed(status: StatusCode, v: &Value) -> Error {
+    match (status, v["error"].as_str()) {
+        (StatusCode::UNAUTHORIZED, _) => Error::SignInAgain,
+        (_, Some(e)) => refused(e).map(Error::Refused).unwrap_or_else(|| service("series", status)),
+        _ => service("series", status),
     }
 }
 

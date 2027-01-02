@@ -48,6 +48,13 @@ launcher open too. Once you close the game, press **Play** again to get back in.
 series. Your settings, shaders and resource packs stay. If it moves to a different modpack, a new instance is created and
 the previous one stays as a regular instance.
 
+### If the modpack includes files from the streamer
+Almost every mod is downloaded from Modrinth. A streamer can also upload their own: before installing them, the launcher shows
+you the list and asks. A mod is a program that runs on your computer and nobody reviewed those, so accept only if you trust the
+streamer. If you cancel, nothing is installed. If one of them changes later, it asks again.
+
+When the streamer publishes a change, you'll see what changed next to the **Update** button.
+
 ## The series' instance
 - The streamer decides the version, loader and mods: the launcher doesn't let you change them there.
 - You can add [resource packs and shaders](packs.md). Shaders need the modpack to include Iris or Oculus.
@@ -85,6 +92,16 @@ shown when you disconnect. You see it when you press **Play**; there is nothing 
 
 If Minecraft closes with an error shortly after opening, the next time it opens without the series look and the launcher
 tells you.
+
+## Testing a draft (for the streamer)
+If you uploaded your own modpack in the Decatron panel, you can open it before publishing:
+
+1. Open your series with the same Decatron account. **Your draft** appears at the top, and only you can see it.
+2. Press **Test draft**. It's installed in a separate instance; the series one isn't touched.
+3. Press **Play** and leave Minecraft on the menu for about 30 seconds. The panel marks it as tested.
+
+The draft doesn't join the series server. Reaching the menu means the mods load together, but it doesn't guarantee that
+everything works inside the world or on every computer. When you no longer need it, delete that instance from **Instances**.
 
 ## News and sponsors
 The streamer can publish news on the series page. The one they pinned comes first, marked **Pinned**; the rest go from newest

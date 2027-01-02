@@ -98,6 +98,12 @@ fn inspect_pack(path: &Path) -> Result<(Inspected, Vec<Override>), Error> {
     Ok((src, out))
 }
 
+/// Lo que el archivo trae dentro y no viene de Modrinth, sino de quien hizo el modpack: los `.jar` (son programas), estén donde
+/// estén, y los paquetes y shaders. Los ajustes no cuentan.
+pub fn own_files(path: &Path) -> Result<Vec<Override>, Error> {
+    Ok(inspect_pack(path)?.1.into_iter().filter(|o| content_of(&o.path).is_some() || o.path.to_ascii_lowercase().ends_with(".jar")).collect())
+}
+
 fn plan_of(src: &Inspected) -> &PackPlan {
     match &src.source {
         Source::Mrpack { plan, .. } => plan,
@@ -143,11 +149,19 @@ async fn read_disk(m: &Modrinth, t: Target<'_>, packs: [&Items; 2], cancel: &Can
 
 /// Baja las dos versiones del pack, compara y arma el resumen. No cambia nada en la instancia.
 pub async fn prepare(m: &Modrinth, l: &Layout, i: &Instance, to: &str, chosen: &[String], cancel: &CancellationToken) -> Result<Prepared, Error> {
-    let (origin, project, from) = origin_ids(i).ok_or(Error::Import("pack_not_updatable"))?;
+    let (_, project, from) = origin_ids(i).ok_or(Error::Import("pack_not_updatable"))?;
     recover_one(l, &i.folder)?;
+    let project = project.to_string();
     let gone = |e| if matches!(e, Error::ModUnavailable) { Error::Import("pack_version_gone") } else { e };
-    let (old_path, _) = fetch_pack(m, l, project, Some(from), cancel).await.map_err(gone)?;
-    let (pack, version) = fetch_pack(m, l, project, Some(to), cancel).await.map_err(gone)?;
+    let (old_path, _) = fetch_pack(m, l, &project, Some(from), cancel).await.map_err(gone)?;
+    let (pack, version) = fetch_pack(m, l, &project, Some(to), cancel).await.map_err(gone)?;
+    compare(m, l, i, (old_path, pack), &version.id, chosen, cancel).await
+}
+
+/// Lo mismo con los dos `.mrpack` ya en disco: (el instalado, el nuevo). `to`: el id de la versión nueva.
+pub async fn compare(m: &Modrinth, l: &Layout, i: &Instance, (old_path, pack): (PathBuf, PathBuf), to: &str, chosen: &[String], cancel: &CancellationToken) -> Result<Prepared, Error> {
+    let (origin, project, _) = origin_ids(i).ok_or(Error::Import("pack_not_updatable"))?;
+    recover_one(l, &i.folder)?;
     let (new_path, old_pack) = (pack.clone(), old_path.clone());
     let ((old_src, old_over), (source, new_over)) = tokio::task::spawn_blocking(move || Ok::<_, Error>((inspect_pack(&old_path)?, inspect_pack(&new_path)?)))
         .await
@@ -191,7 +205,7 @@ pub async fn prepare(m: &Modrinth, l: &Layout, i: &Instance, to: &str, chosen: &
     let titles = m.projects(&ids.into_iter().collect::<Vec<_>>(), cancel).await.unwrap_or_default().into_iter().map(|p| (p.id, p.title)).collect();
     let dir = l.instance_dir(&i.folder);
     let instance_bytes = tokio::task::spawn_blocking(move || count_dir(&dir).1).await.unwrap_or(0);
-    let origin = PackOrigin { source: origin.source.clone(), name: plan.name.clone(), version: Some(plan.version_id.clone()), project_id: Some(project.to_string()), version_id: Some(version.id) };
+    let origin = PackOrigin { source: origin.source.clone(), name: plan.name.clone(), version: Some(plan.version_id.clone()), project_id: Some(project.to_string()), version_id: Some(to.to_string()) };
     Ok(Prepared { folder: i.folder.clone(), origin, pack, old_pack, changes, titles, unfit, instance_bytes, source })
 }
 

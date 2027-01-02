@@ -8,7 +8,7 @@
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=series (con series), series-none (sin ninguna), series-<código> (falla la lista), series-join-<código> (falla al pedir entrar);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, SeriesCard, SeriesDetail, SettingsView, UpdateView, VersionList } from './api'
+import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, OwnPack, SeriesCard, SeriesDetail, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -66,6 +66,10 @@ const homeOfSeries = () => new URLSearchParams(location.search).has('home')
 let instances: Instance[] = demo() === 'empty' ? [] : [
   // ?demo=series-look: serie sin mods con aspecto propio; &adding deja a la vista que se está agregando Fabric.
   ...(demo() === 'series-look' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.4.1', { selected: homeOfSeries(), series: { code: 'islas00001', name: 'Aventura en las islas' } })] : []),
+  ...(demo() === 'series-own-old' || demo() === 'series-draft-ready' ? [make('aventura-en-las-islas', demo() === 'series-own-old' ? 'Aventura en las islas' : 'Borrador · Aventura en las islas', '26.3', {
+    ...(demo() === 'series-own-old' ? { series: { code: 'islas00001', name: 'Aventura en las islas' } } : {}),
+    pack: { source: 'decatron' as const, name: 'Aventura en grupo', version: 'v1', projectId: demo() === 'series-own-old' ? 'series-islas00001' : 'draft-islas00001', versionId: demo() === 'series-own-old' ? '1' : '3' },
+  })] : []),
   ...(demo() === 'series-ready' || demo() === 'series-old' ? [make('aventura-en-las-islas', 'Aventura en las islas', '26.3', {
     loader: { kind: 'fabric' as const, version: '0.20.1', name: '0.20.1' }, profileId: 'fabric-loader-0.20.1-26.3', series: { code: 'islas00001', name: 'Aventura en las islas' },
     pack: { source: 'modrinth' as const, name: 'Aventura en grupo', version: '3.4.0', projectId: 'aventura', versionId: demo() === 'series-old' ? 'p1' : 'p2' },
@@ -124,6 +128,9 @@ let cards: SeriesCard[] = [
   card('abiert0005', 'Construcción libre', { maxPlayers: 40, accepted: 12, host: host('CarlaCrea', 'twitch') }),
   card('llena00006', 'Carrera por el Nether', { accepted: 20, loader: 'neoforge', packTitle: 'Retos extremos', host: host('DaniStream', 'kick') }),
 ]
+/** ?demo=series-own (trae archivos del streamer), series-own-old (cambió, con nota), series-draft (borrador del dueño), series-draft-ready (ya instalado y probado). */
+const ownDemo = () => (demo()?.startsWith('series-own') || demo()?.startsWith('series-draft')) ?? false
+const ownPack = (id: number, more: Partial<OwnPack> = {}): OwnPack => ({ id, number: id, name: 'Aventura en grupo', note: '', mcVersion: '1.21.1', loader: 'neoforge', size: 18_400_000, blocking: 0, testedAt: null, ...more })
 const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
   series: {
     ...c, bannerUrl: styled() ? '/banner.webp' : null, backgroundUrl: styled() ? '/fondo.webp' : null,
@@ -140,11 +147,14 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
       { name: 'Un patrocinador con un nombre bastante largo', url: 'https://ejemplo.net/tres', logo: null },
     ] : [],
     description: 'Una serie tranquila para construir y explorar juntos. Jugamos viernes y sábados.',
-    packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null,
+    ...(ownDemo() ? { packProjectId: `series-${c.code}`, packVersionId: '2', packVersionName: 'v2' }
+      : { packProjectId: c.packTitle ? 'aventura' : null, packVersionId: c.packTitle ? 'p2' : null, packVersionName: c.packTitle ? '3.4.0' : null }),
+    ownPack: ownDemo() ? ownPack(2, { note: 'Cambiamos el mapa por uno más liviano y quitamos dos mods que hacían lento el juego en equipos modestos.' }) : null,
+    ownDraft: demo() === 'series-draft' ? ownPack(3, { blocking: 1 }) : demo() === 'series-draft-ready' ? ownPack(3, { testedAt: '2026-12-31T20:00:00Z' }) : null,
     rules: '1. No romper lo que hicieron otros.\n2. Respetar a todos en el chat.\n3. Sin trampas.', question: '¿Qué te gustaría construir?',
     requirement: { mode: c.code === 'abiert0005' ? 'followers' : 'subscribers', minSubTier: 1, minFollowDays: 30, approval: 'manual' },
   },
-  me: { isOwner: false, blocked: false, status: me, mcName: me && 'Ana_Builds', mcUuid: me && 'a', canPlay: me === 'accepted' && c.status !== 'ended', hasAddress: true },
+  me: { isOwner: demo()?.startsWith('series-draft') ?? false, blocked: false, status: me, mcName: me && 'Ana_Builds', mcUuid: me && 'a', canPlay: me === 'accepted' && c.status !== 'ended', hasAddress: true },
 })
 
 const installedLoaders: LoaderRow[] = [
@@ -395,7 +405,7 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
     }
     case 'series_list': {
       const d = demo()
-      if (d?.startsWith('series-') && !['series-none', 'series-ready', 'series-old', 'series-look', 'series-prepare', 'series-other'].includes(d) && !d.startsWith('series-join-')) throw { code: d.slice(7) }
+      if (d?.startsWith('series-') && !['series-none', 'series-ready', 'series-old', 'series-look', 'series-prepare', 'series-other'].includes(d) && !ownDemo() && !d.startsWith('series-join-')) throw { code: d.slice(7) }
       return r(d === 'series-none' ? { mine: [], open: [] } : { mine: cards.filter(c => c.me), open: cards.filter(c => !c.me) })
     }
     case 'series_get': {
@@ -409,9 +419,10 @@ export async function mock<T>(cmd: string, args?: Record<string, unknown>): Prom
       return r(seriesDetail(cards.find(c => c.code === args?.code)!))
     }
     case 'series_prepare':
+      if (ownDemo() && !args?.accept) return r({ folder: '', task: null, blocked: [], ask: { sha1: 'ab', files: ['mod-del-streamer-1.4.0.jar', 'otro-mod-con-un-nombre-bastante-largo-para-revisar-neoforge-1.21.1-2.0.3.jar', 'shader-propio.zip'] } })
       // La muestra la deja a medias para ver el avance.
       window.dispatchEvent(new CustomEvent('mock-task', { detail: { id: 9, kind: 'import', target: 'aventura-en-las-islas', state: 'running', phase: 'files', doneFiles: 41, totalFiles: 112, doneBytes: 98_000_000, totalBytes: 286_000_000, error: null } }))
-      return r({ folder: 'aventura-en-las-islas', task: 9, blocked: [] })
+      return r({ folder: 'aventura-en-las-islas', task: 9, blocked: [], ask: null })
     case 'series_leave': cards = cards.map(c => c.code === args?.code ? { ...c, me: null } : c); return r(undefined)
     case 'decatron_renew': return r(accounts)
     case 'decatron_logout': accounts = { ...accounts, decatron: null }; return r(accounts)

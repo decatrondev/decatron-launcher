@@ -2,6 +2,7 @@
 
 use axum::extract::Path;
 use axum::http::{HeaderMap, StatusCode};
+use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use launcher_auth::decatron::Decatron;
@@ -57,6 +58,14 @@ async fn list(h: HeaderMap) -> R {
 async fn one(h: HeaderMap, Path(code): Path<String>) -> R {
     gate(&h).unwrap_or_else(|| match code.as_str() {
         "abcdefghij" => (StatusCode::OK, Json(detail(json!("accepted"), true))),
+        "modpack123" => {
+            let mut v = detail(json!("accepted"), true);
+            let pack = |id: u64, number: u32| json!({"id": id, "number": number, "name": "El mío", "mcVersion": "1.21.1", "loader": "neoforge", "loaderVersion": "21.1.1", "size": 7, "sha1": "ab", "blocking": 0});
+            v["series"]["code"] = json!("modpack123");
+            (v["series"]["packProjectId"], v["series"]["packVersionId"]) = (json!("own:7"), json!("own:7"));
+            (v["series"]["ownPack"], v["series"]["ownDraft"]) = (pack(7, 2), pack(9, 3));
+            (StatusCode::OK, Json(v))
+        }
         "raro123456" => no(400, "algo_que_no_se_conoce"),
         _ => no(404, "not_found"),
     })
@@ -105,6 +114,14 @@ async fn start() -> String {
             "abcdefghij" => json!({"success": true, "live": {"rules": [{"text": {"es": "Uno"}}]}}),
             _ => json!({"success": true}),
         }))) }))
+        .route("/api/launcher/series/{code}/pack/{id}/file", get(|h: HeaderMap, Path((_, id)): Path<(String, u64)>| async move { match gate(&h) {
+            Some(no) => no.into_response(),
+            None if id == 7 => "modpack".into_response(),
+            None => no(404, "not_found").into_response(),
+        } }))
+        .route("/api/launcher/series/{code}/pack/{id}/tested", post(|h: HeaderMap, Path((_, id)): Path<(String, u64)>| async move {
+            gate(&h).unwrap_or_else(|| if id == 7 { (StatusCode::OK, Json(json!({"success": true}))) } else { no(404, "not_found") })
+        }))
         .route("/api/launcher/series/{code}/join", post(join))
         .route("/api/launcher/series/{code}/play", post(play))
         .route("/api/launcher/series/{code}/stop", post(|h: HeaderMap| async move { gate(&h).unwrap_or_else(|| (StatusCode::OK, Json(json!({"success": true})))) }))
@@ -182,4 +199,27 @@ async fn cada_rechazo_con_su_motivo() {
     for (token, code) in [("menor", "mc_no_multiplayer"), ("vetado", "mc_banned"), ("otro", "proof_failed"), ("roto", "service")] {
         assert_eq!(a.prove(token, "abc", NUMBER).await.unwrap_err().code(), code);
     }
+}
+
+#[tokio::test]
+async fn modpack_propio() {
+    let site = start().await;
+    let d = Decatron::new("prueba", &site, "https://x/");
+    assert_eq!(d.series_get("acc", "abcdefghij").await.unwrap().series.own_pack, None);
+    let s = d.series_get("acc", "modpack123").await.unwrap().series;
+    assert_eq!((s.pack_project_id.as_deref(), s.pack_version_id.as_deref()), (Some("series-modpack123"), Some("7")));
+    let (mut pack, draft) = (s.own_pack.unwrap(), s.own_draft.unwrap());
+    assert_eq!((draft.id, draft.number, draft.note.as_str(), draft.tested_at), (9, 3, "", None));
+
+    let dir = tempfile::tempdir().unwrap();
+    let to = dir.path().join("x.mrpack");
+    d.series_pack("acc", "modpack123", &pack, &to).await.unwrap();
+    assert_eq!(std::fs::read(&to).unwrap(), b"modpack");
+    pack.size = 3;
+    assert_eq!(d.series_pack("acc", "modpack123", &pack, &to).await.unwrap_err().code(), "bad_data", "pesa más de lo anunciado");
+    pack.id = 8;
+    assert_eq!(d.series_pack("acc", "modpack123", &pack, &to).await.unwrap_err().code(), "not_found");
+    assert_eq!(d.series_pack("vencido", "modpack123", &pack, &to).await.unwrap_err().code(), "sign_in_again");
+    d.series_tested("acc", "modpack123", 7).await.unwrap();
+    assert_eq!(d.series_tested("acc", "modpack123", 8).await.unwrap_err().code(), "not_found");
 }

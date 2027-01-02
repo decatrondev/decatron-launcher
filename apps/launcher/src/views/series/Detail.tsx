@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Checkbox, Modal, Notice, Progress } from '@launcher/ui/react'
-import { api, errorCode, type Instance, type SeriesDetail } from '../../api'
+import { api, errorCode, type Instance, type OwnPack, type SeriesDetail } from '../../api'
 import { Face, useAccounts } from '../../accounts'
 import { PlayButton, useGames } from '../../games'
 import { LOADER_NAMES } from '../../loaders'
@@ -95,6 +95,8 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
         </div>
       </Card>
 
+      {me.isOwner && s.ownDraft && <Draft detail={detail} draft={s.ownDraft} onAccounts={onAccounts} />}
+
       <SeriesNews news={s.news} />
 
       {s.description && <p className="series-text">{s.description}</p>}
@@ -135,18 +137,61 @@ function upToDate(i: Instance, s: SeriesDetail['series']): boolean {
   return !i.pack && i.version === s.mcVersion && (has === s.loader || (s.loader === 'vanilla' && has === 'fabric'))
 }
 
-/** Preparar o actualizar la instancia de la serie y jugar. */
-function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail; onAccounts: () => void }) {
+/** Cómo va lo que se está preparando: la serie que se juega o su borrador. */
+function usePreparing(code: string, draft: boolean) {
   const { t, i18n } = useTranslation()
-  const { instances } = useStore()
-  const { active } = useAccounts()
-  const { preparing, prepare, installer } = useGames()
+  const { preparing, installer } = useGames()
   const tasks = useTasks()
   const explain = useSeriesError()
-  const i = instances?.find(x => x.series?.code === s.code)
-  const p = preparing?.code === s.code ? preparing : null
+  const p = preparing?.code === code && preparing.draft === draft ? preparing : null
   const task = tasks.list.find(x => x.id === p?.task)
   const known = task?.phase === 'files' && task.totalBytes > 0
+  const notices = <>
+    {p?.error && <Notice tone="warn" title={explain(p.error).title}>{explain(p.error).body}</Notice>}
+    {p && installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
+    {p && p.blocked.length > 0 && <Notice tone="warn" title={t('import.blockedTitle', { count: p.blocked.length })}>{t('series.blocked')} {p.blocked.join(', ')}</Notice>}
+  </>
+  const progress = p?.busy ? <>
+    <Progress label={t('series.preparing')} value={known ? task.doneBytes / task.totalBytes : undefined} />
+    <span className="muted small">
+      {known ? t('tasks.bytes', { done: formatBytes(task.doneBytes, i18n.language), total: formatBytes(task.totalBytes, i18n.language) }) : t('series.preparing')} · {t('series.preparingHint')}
+    </span>
+  </> : null
+  return { notices, progress }
+}
+
+/** El modpack sin publicar, que solo ve el dueño: se instala aparte y se abre sin entrar al servidor. */
+function Draft({ detail: { series: s }, draft: d, onAccounts }: { detail: SeriesDetail; draft: OwnPack; onAccounts: () => void }) {
+  const { t, i18n } = useTranslation()
+  const date = useDate()
+  const { instances } = useStore()
+  const { preparing, prepare } = useGames()
+  const { notices, progress } = usePreparing(s.code, true)
+  const i = instances?.find(x => x.pack?.projectId === `draft-${s.code}`)
+  const ready = i?.pack?.versionId === String(d.id)
+  return (
+    <Card className="series-me">
+      <h2>{t('series.draft.title')}</h2>
+      <p className="muted small">{d.name} · v{d.number} · Minecraft {d.mcVersion} · {formatBytes(d.size, i18n.language)}</p>
+      <p>{t(ready ? 'series.draft.play' : 'series.draft.body')}</p>
+      {d.blocking > 0 && <Notice tone="warn" title={t('series.draft.problemTitle')}>{t('series.draft.problemBody')}</Notice>}
+      {d.testedAt && <Notice title={t('series.draft.testedTitle')}>{t('series.draft.testedBody', { date: date(d.testedAt) })}</Notice>}
+      {notices}
+      {progress ?? (i && ready
+        ? <span><PlayButton instance={i} onNeedAccount={onAccounts} /></span>
+        : <span><Button variant="soft" disabled={!instances || preparing?.busy} onClick={() => prepare(s.code, true)}>{t('series.draft.test')}</Button></span>)}
+    </Card>
+  )
+}
+
+/** Preparar o actualizar la instancia de la serie y jugar. */
+function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail; onAccounts: () => void }) {
+  const { t } = useTranslation()
+  const { instances } = useStore()
+  const { active } = useAccounts()
+  const { preparing, prepare } = useGames()
+  const { notices, progress } = usePreparing(s.code, false)
+  const i = instances?.find(x => x.series?.code === s.code)
   const old = i && !upToDate(i, s)
   const game = s.packTitle ? `${s.packTitle}${s.packVersionName ? ` (${s.packVersionName})` : ''}` : `Minecraft ${s.mcVersion}`
   const other = active && me.mcUuid && active.id.replaceAll('-', '').toLowerCase() !== me.mcUuid.replaceAll('-', '').toLowerCase()
@@ -155,24 +200,17 @@ function Ready({ detail: { series: s, me }, onAccounts }: { detail: SeriesDetail
       {other && <Notice tone="warn" title={t('playErrors.series_account.title')}>
         {t('series.otherAccount', { name: me.mcName, current: active.name })} <Button size="sm" variant="soft" onClick={onAccounts}>{t('panel.changeAccount')}</Button>
       </Notice>}
-      {p?.error && <Notice tone="warn" title={explain(p.error).title}>{explain(p.error).body}</Notice>}
-      {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
-      {p && p.blocked.length > 0 && <Notice tone="warn" title={t('import.blockedTitle', { count: p.blocked.length })}>{t('series.blocked')} {p.blocked.join(', ')}</Notice>}
-      {p?.busy ? (
-        <>
-          <Progress label={t('series.preparing')} value={known ? task.doneBytes / task.totalBytes : undefined} />
-          <span className="muted small">
-            {known ? t('tasks.bytes', { done: formatBytes(task.doneBytes, i18n.language), total: formatBytes(task.totalBytes, i18n.language) }) : t('series.preparing')} · {t('series.preparingHint')}
-          </span>
-        </>
-      ) : !i ? (
+      {notices}
+      {progress ? progress : !i ? (
         <>
           <p className="muted small">{t('series.prepareBody', { game })}</p>
-          <span><Button variant="primary" disabled={!instances} onClick={() => prepare(s.code)}>{t('series.prepare')}</Button></span>
+          <span><Button variant="primary" disabled={!instances || preparing?.busy} onClick={() => prepare(s.code)}>{t('series.prepare')}</Button></span>
         </>
       ) : old ? (
         <Notice title={t('series.oldTitle')}>
-          {t('series.oldBody', { game })} <Button size="sm" variant="primary" onClick={() => prepare(s.code)}>{t('mods.update')}</Button>
+          {t('series.oldBody', { game })}
+          {s.ownPack?.note && <span className="series-note"><b>{t('series.changes')}</b> {s.ownPack.note}</span>}
+          {' '}<Button size="sm" variant="primary" disabled={preparing?.busy} onClick={() => prepare(s.code)}>{t('mods.update')}</Button>
         </Notice>
       ) : (me.hasAddress || !isReady(i)) && (
         <>

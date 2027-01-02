@@ -4,7 +4,7 @@
 use crate::commands::{err, R};
 use crate::import::{BlockedFile, New};
 use crate::state::AppState;
-use launcher_auth::series::{Detail, List, Pass, Series};
+use launcher_auth::series::{own_project, Detail, List, OwnPack, Pass, Series};
 use launcher_core::instance::SeriesLink;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
@@ -13,7 +13,10 @@ use launcher_import::{self as imp, Source};
 use launcher_instances::{self as inst, Instance};
 use launcher_loaders::Endpoints;
 use launcher_look as look;
+use launcher_meta::download::file_sha1;
+use launcher_meta::install::ensure_space;
 use serde::Serialize;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, State};
@@ -256,21 +259,38 @@ pub struct Prepared {
     task: Option<u64>,
     /// Archivos del modpack que no se pueden bajar.
     blocked: Vec<BlockedFile>,
+    /// Archivos que subió el streamer y que la persona todavía no aceptó. Sin su permiso no se instala nada.
+    ask: Option<Ask>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Ask {
+    /// La huella del archivo: aceptar vale solo para este.
+    sha1: String,
+    files: Vec<String>,
 }
 
 /// Deja lista la instancia de la serie: la crea, la actualiza o no hace nada si ya está bien. Instalar
 /// Minecraft y el loader lo pide después la interfaz, como al importar.
 #[tauri::command]
-pub async fn series_prepare(app: AppHandle, s: State<'_, AppState>, code: String) -> R<Prepared> {
+pub async fn series_prepare(app: AppHandle, s: State<'_, AppState>, code: String, draft: Option<String>, accept: Option<String>) -> R<Prepared> {
     let d = get(&s, &code).await?;
+    if let Some(label) = draft {
+        let pack = d.series.own_draft.as_ref().ok_or(err("draft_gone"))?;
+        return prepare_own(app, &s, &d, pack, Some(&label), accept).await;
+    }
     if !d.me.can_play {
         return Err(err("series_closed"));
     }
     let w = wanted(&d.series).ok_or(err("series_unsupported"))?;
     look_ahead(&app, &d);
+    if let Some(pack) = &d.series.own_pack {
+        return prepare_own(app, &s, &d, pack, None, accept).await;
+    }
     let l = s.layout();
     let have = inst::of_series(&l, &d.series.code);
-    let done = |folder: String, task: Option<u64>| Prepared { folder, task, blocked: vec![] };
+    let done = |folder: String, task: Option<u64>| Prepared { folder, task, blocked: vec![], ask: None };
     if let Some(i) = have {
         let next = step(&i.config, w);
         if next == Step::Ready {
@@ -311,9 +331,91 @@ pub async fn series_prepare(app: AppHandle, s: State<'_, AppState>, code: String
         Source::Mmc { .. } => return Err(err("pack_format")),
     };
     // Los ids, como los escribe la serie: con ellos se compara después.
-    let new = New { path, src, name, optional: vec![], project_id: Some(project.into()), version_id: Some(v.id), series: Some(series) };
+    let new = New { path, src, name, optional: vec![], project_id: Some(project.into()), version_id: Some(v.id), series: Some(series), own: false };
     let started = crate::import::start(app, &s, new).await?;
-    Ok(Prepared { folder: started.folder, task: Some(started.task), blocked })
+    Ok(Prepared { folder: started.folder, task: Some(started.task), blocked, ask: None })
+}
+
+/// Baja el modpack propio, o usa el que ya se bajó. Su huella es la que dice Decatron.
+async fn own_file(s: &AppState, code: &str, pack: &OwnPack) -> R<PathBuf> {
+    let dir = imp::imports_dir(&s.layout());
+    std::fs::create_dir_all(&dir).map_err(|_| err("disk"))?;
+    let path = dir.join(format!("own-{}.mrpack", pack.id));
+    let good = async || file_sha1(&path).await.is_some_and(|h| h.eq_ignore_ascii_case(&pack.sha1));
+    if !good().await {
+        ensure_space(&dir, pack.size).await?;
+        s.accounts.with_decatron(|d, pass| { let path = path.clone(); async move { d.series_pack(&pass, code, pack, &path).await } }).await?;
+        if !good().await {
+            let _ = std::fs::remove_file(&path);
+            return Err(err("pack_damaged"));
+        }
+    }
+    Ok(path)
+}
+
+/// Lo que el archivo trae dentro, que no viene de Modrinth.
+async fn files_in(path: PathBuf) -> R<Vec<(String, String)>> {
+    let list = tauri::async_runtime::spawn_blocking(move || imp::update::own_files(&path)).await.map_err(|_| err("internal"))??;
+    Ok(list.into_iter().map(|o| (o.path, o.sha1)).collect())
+}
+
+/// La instancia con el modpack propio. `draft`: la del borrador, aparte de la que se juega, con cómo llamarla.
+async fn prepare_own(app: AppHandle, s: &AppState, d: &Detail, pack: &OwnPack, draft: Option<&str>, accept: Option<String>) -> R<Prepared> {
+    let (l, code) = (s.layout(), &d.series.code);
+    let (project, version) = (own_project(code, draft.is_some()), pack.id.to_string());
+    let have = match draft {
+        Some(_) => inst::list(&l).into_iter().find(|i| i.config.pack.as_ref().is_some_and(|p| p.project_id.as_deref() == Some(&project))),
+        None => inst::of_series(&l, code),
+    };
+    let have = have.filter(|i| i.config.pack.as_ref().is_some_and(|p| p.project_id.as_deref() == Some(&project)));
+    let current = have.as_ref().and_then(|i| i.config.pack.as_ref()?.version_id.clone());
+    if let Some(i) = have.as_ref().filter(|_| current.as_deref() == Some(&version)) {
+        return Ok(Prepared { folder: i.folder.clone(), task: None, blocked: vec![], ask: None });
+    }
+    if let Some(i) = &have {
+        crate::packup::idle(s, &i.folder)?;
+    }
+    let path = own_file(s, code, pack).await?;
+    let old = have.as_ref().zip(current).map(|(i, v)| (i, imp::kept_pack(&l.instance_dir(&i.folder), &v))).filter(|(_, p)| p.is_file());
+    let known: Vec<(String, String)> = match &old {
+        Some((_, p)) => files_in(p.clone()).await?,
+        None => vec![],
+    };
+    let files = unknown_files(files_in(path.clone()).await?, &known);
+    if !files.is_empty() && accept.as_deref() != Some(&pack.sha1) {
+        return Ok(Prepared { folder: String::new(), task: None, blocked: vec![], ask: Some(Ask { sha1: pack.sha1.clone(), files }) });
+    }
+    if let Some((i, _)) = old {
+        let task = crate::packup::start_own(app, s, i.folder.clone(), version, path)?;
+        return Ok(Prepared { folder: i.folder.clone(), task: Some(task), blocked: vec![], ask: None });
+    }
+    let src = crate::import::inspect_path(path.clone()).await?;
+    let base = match draft {
+        Some(label) => format!("{} · {}", label.trim(), d.series.name),
+        None => d.series.name.clone(),
+    };
+    let name = Some(instance_name(&base)).filter(|n| !n.is_empty()).unwrap_or_else(|| code.clone());
+    let series = draft.is_none().then(|| SeriesLink { code: code.clone(), name: d.series.name.clone() });
+    let started = crate::import::start(app, s, New { path, src, name, optional: vec![], project_id: Some(project), version_id: Some(version), series, own: true }).await?;
+    Ok(Prepared { folder: started.folder, task: Some(started.task), blocked: vec![], ask: None })
+}
+
+/// Lo que la persona todavía no aceptó: lo nuevo y lo que cambió por dentro.
+fn unknown_files(new: Vec<(String, String)>, known: &[(String, String)]) -> Vec<String> {
+    new.into_iter().filter(|(_, sha1)| !known.iter().any(|(_, k)| k == sha1)).map(|(p, _)| p.rsplit('/').next().unwrap_or(&p).to_string()).collect()
+}
+
+/// Si la instancia es un borrador: el código de su serie y qué versión es.
+pub fn draft_of(i: &Instance) -> Option<(String, u64)> {
+    let p = i.config.pack.as_ref().filter(|p| p.source == crate::import::OWN)?;
+    Some((p.project_id.as_deref()?.strip_prefix("draft-")?.to_string(), p.version_id.as_deref()?.parse().ok()?))
+}
+
+/// El juego cargó con el borrador: el panel lo muestra como probado.
+pub async fn tested(s: &AppState, code: &str, pack: u64) {
+    if let Err(e) = s.accounts.with_decatron(|d, pass| async move { d.series_tested(&pass, code, pack).await }).await {
+        eprintln!("no se pudo avisar que el borrador funciona: {}", e.code);
+    }
 }
 
 /// Serie sin modpack: la versión recomendada del loader. Si Fabric era solo para el aspecto y no se puede, va sin él.
@@ -378,6 +480,27 @@ mod tests {
         assert!(!needs_fabric(&plain, &i2), "a quien ya no está no se le toca la instancia");
         // Fuera o terminada: se juega sin servidor, aunque la versión sea otra.
         assert_eq!(why(detail(false, false, "26.4", "vanilla")), "series_closed");
+    }
+
+    #[test]
+    fn que_archivos_hay_que_aceptar() {
+        let m = |v: &[(&str, &str)]| v.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>();
+        let new = m(&[("mods/igual.jar", "1"), ("mods/renombrado-2.jar", "2"), ("mods/cambió.jar", "9"), ("mods/nuevo.jar", "4")]);
+        assert_eq!(unknown_files(new.clone(), &m(&[("mods/igual.jar", "1"), ("mods/renombrado-1.jar", "2"), ("mods/cambió.jar", "3")])), ["cambió.jar", "nuevo.jar"]);
+        assert_eq!(unknown_files(new, &[]).len(), 4);
+    }
+
+    #[test]
+    fn cual_es_un_borrador() {
+        let (_d, _l, mut i) = setup();
+        let pack = |source: &str, project: &str| Some(launcher_core::instance::PackOrigin { source: source.into(), name: "x".into(), version: None, project_id: Some(project.into()), version_id: Some("12".into()) });
+        assert_eq!(draft_of(&i), None);
+        i.config.pack = pack("decatron", &own_project("abcdefghij", true));
+        assert_eq!(draft_of(&i), Some(("abcdefghij".into(), 12)));
+        i.config.pack = pack("decatron", &own_project("abcdefghij", false));
+        assert_eq!(draft_of(&i), None);
+        i.config.pack = pack("modrinth", "draft-abcdefghij");
+        assert_eq!(draft_of(&i), None);
     }
 
     #[test]

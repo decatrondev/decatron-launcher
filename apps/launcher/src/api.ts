@@ -64,7 +64,7 @@ export type ModRow = {
 }
 export type ModUpdate = { file: string; versionId: string; versionNumber: string }
 // Importar (L6)
-export type PackOrigin = { source: 'modrinth' | 'mmc'; name: string; version?: string; projectId?: string; versionId?: string }
+export type PackOrigin = { source: 'modrinth' | 'mmc' | 'decatron'; name: string; version?: string; projectId?: string; versionId?: string }
 export type BlockReason = 'bad_path' | 'host' | 'no_hash'
 export type ImportPreview = {
   path: string
@@ -195,11 +195,13 @@ export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
 export type SeriesLinkKind = 'twitch' | 'kick' | 'youtube' | 'discord' | 'tiktok' | 'instagram' | 'x' | 'web'
 export type SeriesLink = { kind: SeriesLinkKind; url: string }
 export type SeriesNews = { id: number; title: string; body: string; imageUrl: string | null; pinned: boolean; createdAt: string }
+/** Una versión del modpack que subió el streamer. */
+export type OwnPack = { id: number; number: number; name: string; note: string; mcVersion: string; loader: string; size: number; blocking: number; testedAt: string | null }
 /** Sin página, `url` va vacía. */
 export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null; ownPack: OwnPack | null; ownDraft: OwnPack | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }
@@ -307,7 +309,9 @@ export const api = {
   getSeries: (code: string) => call<SeriesDetail>('series_get', { code }),
   joinSeries: (code: string, answer: string, acceptRules: boolean) => call<SeriesDetail>('series_join', { code, answer, acceptRules }),
   /** Crea o actualiza la instancia de la serie. Sin `task`, ya está hecha. */
-  prepareSeries: (code: string) => call<{ folder: string; task: number | null; blocked: { path: string; reason: BlockReason }[] }>('series_prepare', { code }),
+  /** `draft`: el borrador del dueño, y cómo se llama su instancia. `accept`: la huella del archivo cuyos mods se aceptaron. */
+  prepareSeries: (code: string, draft: string | null, accept: string | null) =>
+    call<{ folder: string; task: number | null; blocked: { path: string; reason: BlockReason }[]; ask: { sha1: string; files: string[] } | null }>('series_prepare', { code, draft, accept }),
   leaveSeries: (code: string) => call<void>('series_leave', { code }),
   cancelLogin: () => call<void>('account_login_cancel'),
   update: () => call<UpdateView>('update_status'),

@@ -34,7 +34,8 @@ export function PackUpdateNotice({ instance: i, installer }: { instance: Instanc
   // Lo encontrado al abrir la ventana: al terminar, la instancia ya no tiene versiones nuevas.
   const [open, setOpen] = useState<PackUpdates | null>(null)
   const pack = i.pack
-  const known = Boolean(pack?.projectId && pack.versionId)
+  // El de una serie se actualiza desde la serie.
+  const known = Boolean(pack?.source === 'modrinth' && pack.projectId && pack.versionId)
 
   const check = (again: boolean) => {
     setChecking(true)

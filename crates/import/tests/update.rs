@@ -10,7 +10,7 @@ use axum::{Json, Router};
 use launcher_core::instance::PackOrigin;
 use launcher_core::layout::Layout;
 use launcher_core::loader::{LoaderKind, LoaderRef};
-use launcher_import::update::{apply, prepare, recover, Apply};
+use launcher_import::update::{apply, compare, own_files, prepare, recover, Apply};
 use launcher_import::{inspect, recognize, run, Run};
 use launcher_instances as inst;
 use launcher_meta::download::hex;
@@ -339,4 +339,41 @@ fn a_forced_close_is_undone_when_opening() {
         assert!(!work.exists());
         assert!(!g.join("launcher-backup").exists());
     }
+}
+
+/// Un modpack que no está en Modrinth: se compara con el archivo guardado, y también se puede volver a la versión anterior.
+#[tokio::test]
+async fn a_pack_from_outside_modrinth_goes_forward_and_back() {
+    let w = world().await;
+    let c = CancellationToken::new();
+    let extra = [("mods/propio.jar", "del streamer"), ("mods/1.21/otro.jar", "x"), ("shaderpacks/s.zip", "s"), ("config/a.zip", "ajuste"), ("config/autor.txt", "2")];
+    let path = |id: &str| w._dir.path().join(format!("{id}.mrpack"));
+    let write = |id: &str, b: Vec<u8>| std::fs::write(path(id), b).unwrap();
+    let fill = || {
+        write("1", mrpack("v1", MC, OLD, &[("config/autor.txt", "1")]));
+        write("2", mrpack("v2", MC, NEW, &extra));
+    };
+    fill();
+    let mut names: Vec<String> = own_files(&path("2")).unwrap().into_iter().map(|o| o.path).collect();
+    names.sort();
+    assert_eq!(names, ["mods/1.21/otro.jar", "mods/propio.jar", "shaderpacks/s.zip"]);
+
+    let origin = PackOrigin { source: "decatron".into(), name: "Serie".into(), version: Some("v1".into()), project_id: Some("series-abcdefghij".into()), version_id: Some("1".into()) };
+    inst::set_pack(&w.l, &w.folder, MC, Some(LoaderRef { kind: LoaderKind::Fabric, version: "0.16.9".into() }), origin).unwrap();
+    let g = w.l.instance_game_dir(&w.folder);
+    let step = async |from: &str, to: &str| {
+        let i = inst::load(&w.l, &w.folder).unwrap();
+        let p = compare(&w.m, &w.l, &i, (path(from), path(to)), to, &[], &c).await.unwrap();
+        apply(&w.m, &w.l, &p, opts(None), Arc::new(Silent), &c).await.unwrap();
+        p.clean();
+        fill();
+        let o = inst::load(&w.l, &w.folder).unwrap().config.pack.unwrap();
+        assert_eq!((o.source.as_str(), o.project_id.as_deref(), o.version_id.as_deref()), ("decatron", Some("series-abcdefghij"), Some(to)));
+    };
+    step("1", "2").await;
+    assert!(g.join("mods/propio.jar").is_file() && g.join("mods/a-2.jar").is_file() && !g.join("mods/a-1.jar").exists());
+    step("2", "1").await;
+    assert!(!g.join("mods/propio.jar").exists() && g.join("mods/a-1.jar").is_file() && !g.join("mods/a-2.jar").exists());
+    assert_eq!(std::fs::read_to_string(g.join("saves/Mundo/level.dat")).unwrap(), "mundo");
+    assert!(g.join("mods/casero.jar").is_file(), "lo de la persona se queda");
 }

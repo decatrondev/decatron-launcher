@@ -238,8 +238,11 @@ pub async fn import_start(
     }
     let path = PathBuf::from(path);
     let src = inspect_path(path.clone()).await?;
-    start(app, &s, New { path, src, name, optional, project_id, version_id, series: None }).await
+    start(app, &s, New { path, src, name, optional, project_id, version_id, series: None, own: false }).await
 }
+
+/// `PackOrigin::source` de un modpack que subió un streamer.
+pub const OWN: &str = "decatron";
 
 /// Una instancia que se va a armar desde un archivo.
 pub struct New {
@@ -251,10 +254,12 @@ pub struct New {
     pub version_id: Option<String>,
     /// La serie a la que queda unida.
     pub series: Option<SeriesLink>,
+    /// Modpack propio de una serie: su archivo se guarda con la instancia, porque Modrinth no lo tiene.
+    pub own: bool,
 }
 
 pub async fn start(app: AppHandle, s: &AppState, new: New) -> R<Started> {
-    let New { path, src, name, optional, project_id, version_id, series } = new;
+    let New { path, src, name, optional, project_id, version_id, series, own } = new;
     let loader = resolve(s, &src).await?;
     let l = s.layout();
     let staged = inst::stage(&l, &name)?;
@@ -263,17 +268,22 @@ pub async fn start(app: AppHandle, s: &AppState, new: New) -> R<Started> {
         Source::Mrpack { plan, .. } => (
             plan.minecraft.clone(),
             InstanceOptions::default(),
-            PackOrigin { source: "modrinth".into(), name: plan.name.clone(), version: Some(plan.version_id.clone()), project_id: modrinth_id(project_id), version_id: modrinth_id(version_id) },
+            PackOrigin { source: if own { OWN } else { "modrinth" }.into(), name: plan.name.clone(), version: Some(plan.version_id.clone()), project_id: modrinth_id(project_id), version_id: modrinth_id(version_id) },
         ),
         Source::Mmc { plan, .. } => (plan.minecraft.clone(), plan.options.clone(), PackOrigin { source: "mmc".into(), name: plan.name.clone(), version: None, project_id: None, version_id: None }),
     };
+    let keep = origin.version_id.clone().filter(|_| own);
     let client = s.modrinth.client.clone();
     let downloaded = path.starts_with(imp::imports_dir(&l));
     let lt = l.clone();
     let started = start_task(app, s, "import", folder.clone(), move |_ctx, emit, cancel| async move {
         let game = staged.game_dir(&lt);
         let opts = imp::Run { client: &client, optional: &optional, file_base: None };
-        let result = match imp::run(&src, &game, opts, emit.clone() as Arc<dyn launcher_meta::Reporter>, &cancel).await {
+        let done = imp::run(&src, &game, opts, emit.clone() as Arc<dyn launcher_meta::Reporter>, &cancel).await.and_then(|()| match &keep {
+            Some(id) => std::fs::copy(&path, imp::kept_pack(&staged.dir(&lt), id)).map(|_| ()).map_err(Into::into),
+            None => Ok(()),
+        });
+        let result = match done {
             Ok(()) => inst::commit(&lt, &staged, &mc, loader, options, Some(origin), now()).and_then(|i| crate::series::link(&lt, &i.folder, series)).map_err(|e| match e {
                 inst::Error::Io(io) => launcher_meta::Error::Io(io),
                 e => launcher_meta::Error::BadData(e.to_string()),

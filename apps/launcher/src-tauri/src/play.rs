@@ -25,6 +25,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
 
 /// Tope del registro guardado, para que un juego que escribe sin parar no llene el disco.
@@ -178,6 +179,8 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
     let without_look = look == Start::Skipped;
     let look = i.config.series.as_ref().map(|x| (x.code.clone(), look));
     let since = Instant::now();
+    let draft = crate::series::draft_of(&i);
+    let loaded = opened.loaded.clone();
     tauri::async_runtime::spawn(async move {
         let s = app.state::<AppState>();
         let keep = async {
@@ -191,7 +194,15 @@ pub async fn play(app: AppHandle, s: State<'_, AppState>, id: String) -> R<Opene
                     crate::series::keep_look(&s, code).await;
                 }
             };
-            tokio::join!(pass, live);
+            let test = async {
+                if let Some((code, pack)) = &draft {
+                    loaded.notified().await;
+                    // Un modpack pesado sigue preparándose un rato, y algunos choques aparecen recién al dibujar el menú.
+                    tokio::time::sleep(AFTER_LOADING).await;
+                    crate::series::tested(&s, code, *pack).await;
+                }
+            };
+            tokio::join!(pass, live, test);
             std::future::pending::<()>().await
         };
         let (how, code) = tokio::select! {
@@ -351,6 +362,8 @@ async fn find_java(s: &AppState, i: &Instance, v: &VersionJson) -> R<PathBuf> {
 struct Running {
     child: tokio::process::Child,
     readers: Vec<tokio::task::JoinHandle<()>>,
+    /// Avisa cuando el juego terminó de cargar.
+    loaded: Arc<Notify>,
 }
 
 struct Log {
@@ -386,13 +399,14 @@ impl Running {
         }
         let mut child = c.spawn()?;
         let mut readers = Vec::new();
+        let loaded = Arc::new(Notify::new());
         if let Some(o) = child.stdout.take() {
-            readers.push(tokio::spawn(copy(o, log.clone())));
+            readers.push(tokio::spawn(copy(o, log.clone(), loaded.clone())));
         }
         if let Some(e) = child.stderr.take() {
-            readers.push(tokio::spawn(copy(e, log)));
+            readers.push(tokio::spawn(copy(e, log, loaded.clone())));
         }
-        Ok(Running { child, readers })
+        Ok(Running { child, readers, loaded })
     }
 
     async fn wait(mut self, stop: &CancellationToken) -> (&'static str, Option<i32>) {
@@ -415,7 +429,12 @@ impl Running {
     }
 }
 
-async fn copy(from: impl AsyncRead + Unpin, log: Arc<Mutex<Log>>) {
+/// Lo que Minecraft escribe al terminar de cargar, justo antes del menú (lo segundo, en un equipo sin audio).
+const LOADED: [&str; 2] = ["Sound engine started", "Error starting SoundSystem"];
+/// Cuánto tiene que seguir abierto después para dar por bueno un borrador.
+const AFTER_LOADING: Duration = Duration::from_secs(30);
+
+async fn copy(from: impl AsyncRead + Unpin, log: Arc<Mutex<Log>>, loaded: Arc<Notify>) {
     let clock = |ms: i64| chrono::DateTime::from_timestamp_millis(ms).map(|t| t.with_timezone(&chrono::Local).format("%H:%M:%S").to_string()).unwrap_or_default();
     let mut from = BufReader::new(from);
     let mut reader = gamelog::Reader::default();
@@ -428,6 +447,9 @@ async fn copy(from: impl AsyncRead + Unpin, log: Arc<Mutex<Log>>) {
         }
         let line = String::from_utf8_lossy(&buf);
         if let Some(text) = reader.push(line.trim_end_matches(['\r', '\n']), clock) {
+            if LOADED.iter().any(|m| text.contains(m)) {
+                loaded.notify_one();
+            }
             log.lock().unwrap().line(&text);
         }
     }

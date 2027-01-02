@@ -496,7 +496,8 @@
     "importedFrom": "Imported from",
     "importedFromSource": {
       "modrinth": "A Modrinth modpack.",
-      "mmc": "A MultiMC or Prism instance."
+      "mmc": "A MultiMC or Prism instance.",
+      "decatron": "A modpack a streamer uploaded."
     }
   },
   "loaders": {
@@ -1255,7 +1256,7 @@
       "dataBody": "When you ask to join, Decatron receives your Minecraft name and ID and your answer. Your Microsoft session isn't sent to Decatron.",
       "docs": "More about series",
       "modsTitle": "The series' instance",
-      "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing."
+      "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing. The modpack may include files the streamer uploaded: before they're installed, you see the list and decide."
     },
     "see": "See the series",
     "prepare": "Get ready to play",
@@ -1281,7 +1282,26 @@
     "pinned": "Pinned",
     "moreNews": "See all {{count}} posts",
     "lessNews": "See fewer",
-    "sponsors": "Series sponsors"
+    "sponsors": "Series sponsors",
+    "changes": "What changed:",
+    "ask": {
+      "title": "This series includes files from the streamer",
+      "body_one": "The modpack includes {{count}} file that doesn't come from Modrinth: the streamer uploaded it.",
+      "body_other": "The modpack includes {{count}} files that don't come from Modrinth: the streamer uploaded them.",
+      "hint": "A mod is a program that runs on your computer, and nobody reviewed these. Accept only if you trust the streamer. If they change, we'll ask you again.",
+      "accept": "I trust them, install"
+    },
+    "draft": {
+      "title": "Your draft",
+      "instance": "Draft",
+      "body": "Open it before publishing. It's installed in a separate instance, and only you can see it.",
+      "play": "Press Play and leave Minecraft on the menu for about 30 seconds: the panel marks it as tested. It doesn't join the server.",
+      "test": "Test draft",
+      "testedTitle": "This draft already opened fine",
+      "testedBody": "Tested on {{date}}. Publish it from the panel.",
+      "problemTitle": "Minecraft may not open",
+      "problemBody": "The panel's check found problems in this modpack. See them there."
+    }
   },
   "seriesErrors": {
     "other": {
@@ -1391,6 +1411,14 @@
     "series_unsupported": {
       "title": "This series needs a newer launcher",
       "body": "Check for updates in Settings."
+    },
+    "draft_gone": {
+      "title": "That draft is gone",
+      "body": "You published or deleted it. Open the series again."
+    },
+    "pack_damaged": {
+      "title": "The modpack arrived damaged",
+      "body": "Nothing was installed. Try again."
     }
   }
 }
