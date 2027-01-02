@@ -39,6 +39,8 @@ fn detail(status: Value, can_play: bool) -> Value {
         "series": {"code": "abcdefghij", "name": "Islas", "description": "", "imageUrl": "https://otro.example/x.webp", "bannerUrl": "/api/public/series/assets/1/b.webp",
             "logoUrl": "/api/public/series/assets/1/l.webp", "backgroundUrl": "https://otro.example/f.webp", "accent": "#22c55e",
             "links": [{"kind": "twitch", "url": "https://www.twitch.tv/canal"}, {"kind": "web", "url": "file:///etc/passwd"}, {"kind": "web", "url": "http://sitio.net/"}],
+            "events": [{"eventId": 7, "date": "2027-01-09", "title": "Episodio", "note": "", "startsAt": "2027-01-10T01:00:00Z", "endsAt": "2027-01-10T02:30:00Z", "weekly": true, "canceled": false, "moved": true},
+                {"eventId": 8, "date": "2027-01-16", "title": "Otro", "startsAt": "2027-01-17T01:00:00Z", "canceled": true}],
             "news": [{"id": 4, "title": "Hoy", "body": "", "imageUrl": "/api/public/series/assets/1/n.webp", "pinned": true, "createdAt": "2026-12-31T20:00:00Z"},
                 {"id": 3, "title": "Ayer", "body": "Texto", "imageUrl": "https://otro.example/n.webp", "pinned": false, "createdAt": "2026-12-30T20:00:00Z"}],
             "sponsors": [{"name": "Uno", "url": "https://uno.net/", "logo": "/api/public/series/assets/1/s.webp"}, {"name": "Dos", "url": "file:///etc/passwd", "logo": "https://otro.example/s.webp"}], "status": "open", "maxPlayers": 20,
@@ -159,6 +161,8 @@ async fn lista_detalle_pedir_y_salir() {
     assert_eq!(one.series.accent.as_deref(), Some("#22c55e"));
     let links: Vec<_> = one.series.links.iter().map(|l| l.url.as_str()).collect();
     assert_eq!(links, ["https://www.twitch.tv/canal"], "solo páginas https");
+    let events: Vec<_> = one.series.events.iter().map(|e| (e.event_id, e.ends_at.is_some(), e.weekly, e.moved, e.canceled)).collect();
+    assert_eq!(events, [(7, true, true, true, false), (8, false, false, false, true)]);
     let news: Vec<_> = one.series.news.iter().map(|n| (n.id, n.image_url.clone())).collect();
     assert_eq!(news, [(4, Some(format!("{site}/api/public/series/assets/1/n.webp"))), (3, None)]);
     let sponsors: Vec<_> = one.series.sponsors.iter().map(|s| (s.name.as_str(), s.url.as_str(), s.logo.is_some())).collect();

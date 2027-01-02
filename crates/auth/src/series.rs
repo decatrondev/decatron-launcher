@@ -81,6 +81,27 @@ pub struct News {
     pub created_at: String,
 }
 
+/// Una fecha del calendario, ya calculada por Decatron. `date` es el día que tocaba, aunque se haya movido.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Event {
+    pub event_id: u64,
+    pub date: String,
+    pub title: String,
+    #[serde(default)]
+    pub note: String,
+    pub starts_at: String,
+    /// Falta si el streamer no dijo cuánto dura.
+    #[serde(default)]
+    pub ends_at: Option<String>,
+    #[serde(default)]
+    pub weekly: bool,
+    #[serde(default)]
+    pub canceled: bool,
+    #[serde(default)]
+    pub moved: bool,
+}
+
 /// Quien apoya la serie. Sin página, `url` va vacía. Solo se muestra en el launcher, nunca en Minecraft.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Sponsor {
@@ -114,6 +135,8 @@ pub struct Series {
     pub links: Vec<Link>,
     #[serde(default)]
     pub news: Vec<News>,
+    #[serde(default)]
+    pub events: Vec<Event>,
     #[serde(default)]
     pub sponsors: Vec<Sponsor>,
     pub status: String,

@@ -1256,7 +1256,9 @@
       "dataBody": "Al pedir entrar, Decatron recibe tu nombre e identificador de Minecraft y tu respuesta. Tu sesión de Microsoft no se envía a Decatron.",
       "docs": "Más sobre las series",
       "modsTitle": "La instancia de la serie",
-      "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar. El modpack puede traer archivos que subió el streamer: antes de instalarlos ves la lista y decides."
+      "modsBody": "Los mods, la versión y el loader los decide el streamer. Puedes agregar tus paquetes de recursos y shaders. Si la serie cambia, se actualiza antes de jugar. El modpack puede traer archivos que subió el streamer: antes de instalarlos ves la lista y decides.",
+      "eventsTitle": "Los eventos",
+      "eventsBody": "Si el streamer puso eventos, en la ficha y en Inicio sale el próximo, en la hora de tu equipo. Si no ves ninguno, no es un error: todavía no los agregó."
     },
     "see": "Ver la serie",
     "prepare": "Preparar para jugar",
@@ -1278,6 +1280,15 @@
     "shadersBody": "Para usarlos hace falta un mod (Iris u Oculus) y los mods los pone el streamer. Puedes pedirle que lo agregue.",
     "links": "Redes de la serie",
     "web": "Página web",
+    "calendar": {
+      "title": "Calendario",
+      "next": "Próximo evento",
+      "now": "En curso",
+      "moved": "Cambió de hora",
+      "canceled": "Cancelado",
+      "yourTime": "En la hora de tu equipo.",
+      "more": "Ver más fechas"
+    },
     "news": "Noticias",
     "pinned": "Fijada",
     "moreNews": "Ver las {{count}} noticias",

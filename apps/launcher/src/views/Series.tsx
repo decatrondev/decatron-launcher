@@ -57,6 +57,7 @@ function Guide({ onGo }: { onGo: () => void }) {
         <Button variant="soft" onClick={onGo}>{t('series.guide.go')}</Button>
       </Card>
       <Notice title={t('series.guide.waitTitle')}>{t('series.guide.waitBody')}</Notice>
+      <Notice title={t('series.guide.eventsTitle')}>{t('series.guide.eventsBody')}</Notice>
       <Notice title={t('series.guide.modsTitle')}>{t('series.guide.modsBody')}</Notice>
       <Notice title={t('series.guide.roleTitle')}>{t('series.guide.roleBody')}</Notice>
       <Notice title={t('series.guide.dataTitle')}>{t('series.guide.dataBody')}</Notice>

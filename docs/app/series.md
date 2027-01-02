@@ -103,6 +103,16 @@ If you uploaded your own modpack in the Decatron panel, you can open it before p
 The draft doesn't join the series server. Reaching the menu means the mods load together, but it doesn't guarantee that
 everything works inside the world or on every computer. When you no longer need it, delete that instance from **Instances**.
 
+## Calendar
+If the streamer added events, the series page shows **Next event** with its day, time and how long is left, and the following
+ones below. The next one is also shown on **Home** when the series' instance is the selected one.
+
+- The time is your computer's. If it doesn't match what the streamer said, it's because you are in different countries.
+- **Rescheduled**: that date was moved. **Canceled**: there's no event that day; the others stay the same.
+- It updates every five minutes while the launcher is open. Without a connection you see the last ones you downloaded.
+
+If you don't see this part, the streamer hasn't added events or they have ended. This isn't an error.
+
 ## News and sponsors
 The streamer can publish news on the series page. The one they pinned comes first, marked **Pinned**; the rest go from newest
 to oldest. If there are more than three, press **See all posts** to read them.

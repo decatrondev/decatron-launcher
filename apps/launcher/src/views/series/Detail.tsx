@@ -10,6 +10,7 @@ import { isReady, useStore } from '../../store'
 import { formatBytes, useTasks } from '../../tasks'
 import { SeriesProblem } from '../Series'
 import { useAccent } from '../../accent'
+import { SeriesCalendar } from './calendar'
 import { SeriesLinks } from './links'
 import { rememberLook } from './look'
 import { SeriesNews, SeriesSponsors } from './news'
@@ -17,6 +18,8 @@ import { SeriesBanner, SeriesLogo, StatusBadges, useDate, useSeriesError } from 
 
 /** Mientras se espera una respuesta, cada cuánto se vuelve a mirar. */
 const WAIT_MS = 60_000
+/** Con la ficha abierta, cada cuánto se ponen al día el calendario y las noticias. */
+const REFRESH_MS = 5 * 60_000
 
 /** Una serie: sus datos, la situación de la persona y pedir entrar o salir. */
 export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; onBack: () => void; onAccounts: () => void }) {
@@ -41,8 +44,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
   useEffect(() => { top.current?.closest('.view')?.scrollIntoView() }, [])
   const waiting = detail?.me.status === 'pending'
   useEffect(() => {
-    if (!waiting) return
-    const h = setInterval(load, WAIT_MS)
+    const h = setInterval(load, waiting ? WAIT_MS : REFRESH_MS)
     return () => clearInterval(h)
   }, [waiting, load])
   // Al volver a la ventana, por si el streamer ya respondió.
@@ -97,6 +99,7 @@ export function SeriesDetailView({ code, onBack, onAccounts }: { code: string; o
 
       {me.isOwner && s.ownDraft && <Draft detail={detail} draft={s.ownDraft} onAccounts={onAccounts} />}
 
+      <SeriesCalendar events={s.events} />
       <SeriesNews news={s.news} />
 
       {s.description && <p className="series-text">{s.description}</p>}

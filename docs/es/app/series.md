@@ -102,6 +102,16 @@ Si subiste tu propio modpack en el panel de Decatron, puedes abrirlo antes de pu
 El borrador no entra al servidor de la serie. Que llegue al menú indica que los mods cargan juntos, pero no garantiza que todo
 funcione dentro del mundo ni en todos los equipos. Cuando ya no la necesites, borra esa instancia desde **Instancias**.
 
+## Calendario
+Si el streamer puso eventos, en la ficha sale **Próximo evento** con su día, su hora y cuánto falta, y debajo los siguientes.
+El próximo también sale en **Inicio** cuando la instancia de la serie es la elegida.
+
+- La hora es la de tu equipo. Si no coincide con la que dijo el streamer, es porque están en países distintos.
+- **Cambió de hora**: esa fecha se movió. **Cancelado**: ese día no hay evento; los demás siguen igual.
+- Se pone al día cada cinco minutos con el launcher abierto. Sin conexión se ve lo último que bajaste.
+
+Si no ves esta parte, el streamer no agregó eventos o ya terminaron. No es un error.
+
 ## Noticias y patrocinadores
 En la ficha de la serie, el streamer puede publicar noticias. La que fijó sale primero, con la marca **Fijada**; las demás, de
 la más nueva a la más vieja. Si hay más de tres, pulsa **Ver las noticias** para leerlas todas.

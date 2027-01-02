@@ -8,7 +8,7 @@
 // ?demo=decatron, con cuenta de Decatron (decatron-expired, sesión vencida; decatron-wait, esperando el navegador; decatron-<código>, falla);
 // ?demo=series (con series), series-none (sin ninguna), series-<código> (falla la lista), series-join-<código> (falla al pedir entrar);
 // ?demo=vault, almacén bloqueado; ?demo=login-…, el inicio de sesión falla con ese código.
-import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, OwnPack, SeriesCard, SeriesDetail, SettingsView, UpdateView, VersionList } from './api'
+import type { AccountsView, ContentKind, ImportPreview, Instance, InstallPlan, LoaderKind, LoaderRow, LoaderVersions, ModHit, ModRow, OwnPack, SeriesCard, SeriesDetail, SeriesEvent, SettingsView, UpdateView, VersionList } from './api'
 
 const demo = () => new URLSearchParams(location.search).get('demo')
 
@@ -128,6 +128,16 @@ let cards: SeriesCard[] = [
   card('abiert0005', 'Construcción libre', { maxPlayers: 40, accepted: 12, host: host('CarlaCrea', 'twitch') }),
   card('llena00006', 'Carrera por el Nether', { accepted: 20, loader: 'neoforge', packTitle: 'Retos extremos', host: host('DaniStream', 'kick') }),
 ]
+/** Con &events=now el primero está en curso; con &events=canceled, cancelado. */
+const events = (): SeriesEvent[] => {
+  const q = new URLSearchParams(location.search).get('events'), at = (h: number) => new Date(Date.now() + h * 3600_000).toISOString()
+  const one = (i: number, hours: number, title: string, more: Partial<SeriesEvent> = {}): SeriesEvent => ({ eventId: i, date: `d${i}`, title, note: '', startsAt: at(hours), endsAt: null, weekly: false, canceled: false, moved: false, ...more })
+  return [
+    one(1, q === 'now' ? -0.5 : 5, 'Episodio 3: la isla nueva', { note: 'Traigan comida y una cama. Entramos todos juntos.', canceled: q === 'canceled' }),
+    one(2, 53, 'Un evento con un título bastante largo para revisar cómo se acomoda en cualquier ventana', { moved: true }),
+    one(3, 100, 'Construcción en grupo', { canceled: true }), one(4, 172, 'Episodio 4'), one(5, 340, 'Episodio 5'), one(6, 508, 'Episodio 6'), one(7, 676, 'Episodio 7'),
+  ]
+}
 /** ?demo=series-own (trae archivos del streamer), series-own-old (cambió, con nota), series-draft (borrador del dueño), series-draft-ready (ya instalado y probado). */
 const ownDemo = () => (demo()?.startsWith('series-own') || demo()?.startsWith('series-draft')) ?? false
 const ownPack = (id: number, more: Partial<OwnPack> = {}): OwnPack => ({ id, number: id, name: 'Aventura en grupo', note: '', mcVersion: '1.21.1', loader: 'neoforge', size: 18_400_000, blocking: 0, testedAt: null, ...more })
@@ -142,6 +152,7 @@ const seriesDetail = ({ me, ...c }: SeriesCard): SeriesDetail => ({
       { id: 3, title: 'Un título bastante largo para revisar cómo se acomoda en ventanas de cualquier tamaño', body: '', imageUrl: null, pinned: false, createdAt: '2026-12-28T20:00:00Z' },
       { id: 2, title: 'Primeros días', body: 'Gracias a todos por venir.', imageUrl: null, pinned: false, createdAt: '2026-12-27T20:00:00Z' },
     ] : [],
+    events: styled() ? events() : [],
     sponsors: styled() ? [
       { name: 'Patrocinador uno', url: 'https://ejemplo.net/uno', logo: '/logo.webp' }, { name: 'Sin página', url: '', logo: '/logo.webp' },
       { name: 'Un patrocinador con un nombre bastante largo', url: 'https://ejemplo.net/tres', logo: null },

@@ -195,13 +195,15 @@ export type SeriesList = { mine: SeriesCard[]; open: SeriesCard[] }
 export type SeriesLinkKind = 'twitch' | 'kick' | 'youtube' | 'discord' | 'tiktok' | 'instagram' | 'x' | 'web'
 export type SeriesLink = { kind: SeriesLinkKind; url: string }
 export type SeriesNews = { id: number; title: string; body: string; imageUrl: string | null; pinned: boolean; createdAt: string }
+/** Una fecha del calendario. «date» es el día que tocaba, aunque se haya movido. */
+export type SeriesEvent = { eventId: number; date: string; title: string; note: string; startsAt: string; endsAt: string | null; weekly: boolean; canceled: boolean; moved: boolean }
 /** Una versión del modpack que subió el streamer. */
 export type OwnPack = { id: number; number: number; name: string; note: string; mcVersion: string; loader: string; size: number; blocking: number; testedAt: string | null }
 /** Sin página, `url` va vacía. */
 export type SeriesSponsor = { name: string; url: string; logo: string | null }
 export type SeriesDetail = {
   series: Omit<SeriesCard, 'me'> & {
-    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null; ownPack: OwnPack | null; ownDraft: OwnPack | null
+    description: string; bannerUrl: string | null; backgroundUrl: string | null; accent: string | null; links: SeriesLink[]; news: SeriesNews[]; events: SeriesEvent[]; sponsors: SeriesSponsor[]; packProjectId: string | null; packVersionId: string | null; packVersionName: string | null; ownPack: OwnPack | null; ownDraft: OwnPack | null
     rules: string; question: string
     requirement: { mode: 'everyone' | 'followers' | 'subscribers' | 'vip' | 'mods' | 'list'; minSubTier: number; minFollowDays: number; approval: 'manual' | 'auto' }
   }

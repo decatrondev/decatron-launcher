@@ -10,6 +10,7 @@ import { MissingNotice } from './instances/Missing'
 import { CubeIcon, FolderIcon } from '../shell/icons'
 import { useAccent } from '../accent'
 import { showInstanceList } from './Instances'
+import { NextEvent } from './series/calendar'
 import { SeriesLinks } from './series/links'
 import { useSeriesLook } from './series/look'
 import { openSeries } from './series/open'
@@ -62,6 +63,7 @@ export function Home({ onGo }: { onGo: (v: View) => void }) {
             {memory && <Badge>{t('home.memory', { size: formatMb(memory, i18n.language) })}</Badge>}
             {installing && <Badge>{t('instances.installing')}</Badge>}
           </span>
+          <NextEvent events={look?.events} />
           {!isReady(s) && !installing && <MissingNotice instance={s} installer={installer} />}
           {installer.notice && <Notice tone="warn" title={installer.notice.title}>{installer.notice.body}</Notice>}
           <div className="setting-actions">

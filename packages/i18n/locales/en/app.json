@@ -1256,7 +1256,9 @@
       "dataBody": "When you ask to join, Decatron receives your Minecraft name and ID and your answer. Your Microsoft session isn't sent to Decatron.",
       "docs": "More about series",
       "modsTitle": "The series' instance",
-      "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing. The modpack may include files the streamer uploaded: before they're installed, you see the list and decide."
+      "modsBody": "The streamer decides the mods, version and loader. You can add your own resource packs and shaders. If the series changes, it is updated before playing. The modpack may include files the streamer uploaded: before they're installed, you see the list and decide.",
+      "eventsTitle": "Events",
+      "eventsBody": "If the streamer added events, the next one is shown on the series page and on Home, in your computer's time. If you don't see any, it isn't an error: they haven't been added yet."
     },
     "see": "See the series",
     "prepare": "Get ready to play",
@@ -1278,6 +1280,15 @@
     "shadersBody": "They need a mod (Iris or Oculus) and the streamer provides the mods. You can ask them to add it.",
     "links": "Series links",
     "web": "Website",
+    "calendar": {
+      "title": "Calendar",
+      "next": "Next event",
+      "now": "Happening now",
+      "moved": "Rescheduled",
+      "canceled": "Canceled",
+      "yourTime": "In your computer's time.",
+      "more": "See more dates"
+    },
     "news": "News",
     "pinned": "Pinned",
     "moreNews": "See all {{count}} posts",
