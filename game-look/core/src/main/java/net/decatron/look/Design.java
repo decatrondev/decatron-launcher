@@ -11,9 +11,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -61,9 +63,16 @@ public final class Design {
 
     public record Page(Back back, List<Part> parts) {}
 
-    private final Map<Scene, Page> pages;
+    /** La canción de la serie, su volumen (0 a 1) y en qué pantallas suena. La carga no está: el juego enciende el sonido al terminarla. */
+    public record Song(String src, float volume, Set<Scene> scenes) {}
 
-    private Design(Map<Scene, Page> pages) { this.pages = pages; }
+    private final Map<Scene, Page> pages;
+    private final Song song;
+
+    private Design(Map<Scene, Page> pages, Song song) { this.pages = pages; this.song = song; }
+
+    /** {@code null} si la serie no tiene música. */
+    public Song song() { return song; }
 
     /** {@code null} si el diseño no trae esa pantalla: se ve la de Minecraft. */
     public Page page(Scene s) { return pages.get(s); }
@@ -98,6 +107,7 @@ public final class Design {
         if (num(root, "v", 0, 0, 99) != 1) return null;
         JsonObject common = object(root, "background"), screens = object(root, "screens");
         Map<Scene, Page> pages = new EnumMap<>(Scene.class);
+        Song song = song(object(root, "music"));
         for (Scene s : Scene.values()) {
             JsonElement e = screens.get(s.name().toLowerCase(Locale.ROOT));
             if (e == null || !e.isJsonObject()) continue;
@@ -105,12 +115,23 @@ public final class Design {
             List<Part> parts = new ArrayList<>();
             for (JsonElement p : array(o, "parts", MAX_PARTS)) {
                 Part part = p.isJsonObject() ? part(live(p.getAsJsonObject(), live)) : null;
-                if (part != null) parts.add(part);
+                // El botón de la música, solo si hay música
+                if (part != null && (song != null || !part.act.equals("music"))) parts.add(part);
             }
-            required(s, parts);
+            required(s, parts, song);
             pages.put(s, new Page(back(common, object(o, "background")), List.copyOf(parts)));
         }
-        return pages.isEmpty() ? null : new Design(pages);
+        return pages.isEmpty() ? null : new Design(pages, song);
+    }
+
+    private static Song song(JsonObject o) {
+        String src = string(o, "src", "", 100);
+        if (!src.matches("[a-z0-9][a-z0-9_-]{0,80}\\.ogg")) return null;
+        Set<Scene> scenes = EnumSet.noneOf(Scene.class);
+        for (JsonElement e : array(o, "screens", 10)) {
+            for (Scene s : Scene.values()) if (s != Scene.LOADING && e.isJsonPrimitive() && s.name().equalsIgnoreCase(e.getAsString())) scenes.add(s);
+        }
+        return new Song(src, num(o, "volume", 60, 0, 100) / 100, Collections.unmodifiableSet(scenes));
     }
 
     private static Back back(JsonObject common, JsonObject own) {
@@ -185,14 +206,19 @@ public final class Design {
     }
 
     /** Lo que el juego no puede dejar de mostrar. Lo demás que falte queda en «Más». */
-    private static void required(Scene s, List<Part> parts) {
+    private static void required(Scene s, List<Part> parts, Song song) {
         switch (s) {
             case LOADING -> {
                 if (parts.stream().noneMatch(p -> p.type == Type.MOJANG)) parts.add(text(Type.MOJANG, "", 700, 900, 520, 130));
                 if (parts.stream().noneMatch(p -> p.type == Type.BAR)) parts.add(text(Type.BAR, "", 460, 860, 1000, 20));
             }
             case CONNECTING -> bound(parts, "status", 460, 760, 1000, 60);
-            case MENU -> bound(parts, "version", 24, 1020, 900, 44);
+            case MENU -> {
+                bound(parts, "version", 24, 1020, 900, 44);
+                if (song != null && parts.stream().noneMatch(p -> p.act.equals("music"))) {
+                    parts.add(new Part(Type.BUTTON, 1640, 24, 256, 52, Anim.NONE, Words.NONE, "", "Inter", false, 26, 0xFFFFFF, Align.CENTER, false, 0x0D1224, 0xFFFFFF, 6, Style.FILL, "music", null, 1, 1, 100, List.of()));
+                }
+            }
             case DISCONNECTED -> bound(parts, "reason", 360, 480, 1200, 160);
             case PAUSE -> { }
         }

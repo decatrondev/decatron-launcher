@@ -61,4 +61,20 @@ class LookTest {
             assertTrue(Colors.contrast(Colors.backdrop(c), Colors.bar(c)) >= 4.5, Integer.toHexString(c));
         }
     }
+
+    @Test void elSilencioSeRecuerda(@TempDir Path d) throws Exception {
+        Files.writeString(d.resolve("look.properties"), "name=Islas");
+        Files.writeString(d.resolve("design.json"), "{\"v\":1,\"music\":{\"src\":\"game-a.ogg\"},\"screens\":{\"menu\":{}}}");
+        assertNull(Look.open(d.toString()).song());
+        Files.writeString(d.resolve("game-a.ogg"), "no es música");
+        assertNull(Look.open(d.toString()).song());
+        Files.writeString(d.resolve("game-a.ogg"), "OggS...");
+        Look l = Look.open(d.toString());
+        assertNotNull(l.song());
+        assertFalse(l.silent());
+        l.silence(true);
+        assertTrue(Look.open(d.toString()).silent());
+        l.silence(false);
+        assertFalse(Look.open(d.toString()).silent());
+    }
 }

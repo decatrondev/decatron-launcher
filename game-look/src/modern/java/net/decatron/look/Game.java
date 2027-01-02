@@ -34,6 +34,11 @@ public final class Game {
             : s.getClass() == DisconnectedScreen.class ? Design.Scene.DISCONNECTED : null;
     }
 
+    static Screen screen() { return Minecraft.getInstance().gui.screen(); }
+
+    /** Algunos biomas bajan la música del juego y así se queda al salir del mundo. */
+    static void fullMusic() { Minecraft.getInstance().getSoundManager().updateCategoryVolume(net.minecraft.sounds.SoundSource.MUSIC, 1); }
+
     static void show(Screen s) { Minecraft.getInstance().gui.setScreen(s); }
 
     static Screen more(Screen parent, Component title, List<AbstractWidget> widgets) { return new MoreScreen(parent, title, widgets); }

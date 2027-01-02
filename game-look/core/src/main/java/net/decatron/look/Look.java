@@ -32,6 +32,9 @@ public final class Look {
     private String live;
     private boolean old;
     private long looked, written;
+    private final Path muted;
+    private final Path song;
+    private boolean silent;
     private final java.util.Map<String, java.util.Optional<Image>> images = new java.util.HashMap<>();
 
     private Look(Path folder, String name, int accent) {
@@ -39,6 +42,26 @@ public final class Look {
         logo = image("logo.png"); background = image("background.png");
         source = Design.read(folder.resolve("design.json"));
         refresh(System.currentTimeMillis());
+        muted = folder.resolve("muted");
+        silent = Files.exists(muted);
+        Path file = design == null || design.song() == null ? null : folder.resolve(design.song().src());
+        song = file != null && ogg(file) ? file : null;
+    }
+
+    /** El archivo de la música, o {@code null} si la serie no tiene o no se pudo bajar. */
+    public Path song() { return song; }
+
+    /** La persona la silenció con el botón del menú. */
+    public boolean silent() { return silent; }
+
+    /** Se recuerda en la carpeta del aspecto; si no se puede escribir, vale hasta cerrar el juego. */
+    public void silence(boolean yes) {
+        silent = yes;
+        try { if (yes) Files.write(muted, new byte[0]); else Files.deleteIfExists(muted); } catch (IOException | RuntimeException e) { /* solo por esta vez */ }
+    }
+
+    private static boolean ogg(Path file) {
+        try (DataInputStream in = new DataInputStream(Files.newInputStream(file))) { return in.readInt() == 0x4F676753; } catch (IOException e) { return false; }
     }
 
     /** El diseño completo de las pantallas, con lo último de la serie; {@code null} si no tiene y se usa el aspecto sencillo. */

@@ -31,6 +31,10 @@ public final class Game {
             : s.getClass() == DisconnectedScreen.class ? Design.Scene.DISCONNECTED : null;
     }
 
+    static Screen screen() { return Minecraft.getInstance().screen; }
+
+    static void fullMusic() {}
+
     static void show(Screen s) { Minecraft.getInstance().setScreen(s); }
 
     static Screen more(Screen parent, Component title, List<AbstractWidget> widgets) { return Old.more(parent, title, widgets); }

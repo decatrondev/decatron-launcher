@@ -13,6 +13,8 @@ use std::sync::Arc;
 const CODE: &str = "abcdefghij";
 const A: &str = "game-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png";
 const B: &str = "game-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png";
+const SONG: &str = "game-cccccccccccccccccccccccccccccccc.ogg";
+const FAKE: &str = "game-dddddddddddddddddddddddddddddddd.ogg";
 const GONE: &str = "game-00000000000000000000000000000000.png";
 
 fn picture(format: image::ImageFormat, side: u32) -> Vec<u8> {
@@ -29,6 +31,7 @@ async fn site() -> (String, Arc<AtomicUsize>) {
         async move {
             match f.as_str() {
                 "logo.webp" => (StatusCode::OK, picture(image::ImageFormat::WebP, 800)),
+                SONG => (StatusCode::OK, b"OggS musica".to_vec()),
                 GONE => (StatusCode::NOT_FOUND, vec![]),
                 _ => (StatusCode::OK, picture(image::ImageFormat::Png, 8)),
             }
@@ -47,6 +50,31 @@ fn look(at: &str, design: Option<Value>) -> GameLook {
 fn design(srcs: &[&str]) -> Value {
     let parts: Vec<_> = srcs.iter().map(|s| json!({"type": "image", "src": s})).collect();
     json!({"v": 1, "background": {"layers": [{"src": "cine-bg0.png"}]}, "screens": {"menu": {"parts": parts, "x": {"font": "Press Start 2P"}}}})
+}
+
+#[tokio::test]
+async fn la_cancion_se_guarda_y_si_falla_no_estorba() {
+    let (at, hits) = site().await;
+    let dir = tempfile::tempdir().unwrap();
+    let (l, c) = (Layout::new(dir.path()), reqwest::Client::new());
+    let f = l.looks_dir().join(CODE);
+    let with = |song: &str| {
+        let mut d = design(&[A]);
+        d["music"] = json!({"src": song, "volume": 60, "screens": ["menu"]});
+        look(&at, Some(d))
+    };
+    save(&c, &l, CODE, &with(SONG)).await.unwrap();
+    assert!(f.join(SONG).is_file());
+    let n = hits.load(Ordering::SeqCst);
+    // El silencio que eligió la persona sobrevive, y la canción no se vuelve a bajar.
+    std::fs::write(f.join("muted"), "").unwrap();
+    save(&c, &l, CODE, &with(SONG)).await.unwrap();
+    assert!(f.join("muted").is_file());
+    assert_eq!(hits.load(Ordering::SeqCst), n);
+    // Lo que llega no es una canción: el diseño queda y la canción anterior se borra.
+    save(&c, &l, CODE, &with(FAKE)).await.unwrap();
+    assert!(!f.join(FAKE).exists() && !f.join(SONG).exists() && f.join(A).is_file());
+    assert!(std::fs::read_to_string(f.join("design.json")).unwrap().contains(FAKE));
 }
 
 #[tokio::test]

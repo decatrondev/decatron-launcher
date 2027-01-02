@@ -25,6 +25,8 @@ const LOGO: &str = "logo.png";
 const LOGO_FROM: &str = "logo.from";
 /// El juego se cerró con error con este diseño.
 const FAILED: &str = "failed";
+/// La persona silenció la música desde el menú del juego: lo escribe el mod.
+const MUTED: &str = "muted";
 const MAX_DESIGN: usize = 256 * 1024;
 /// El bot no guarda imágenes más pesadas que esto.
 const MAX_IMAGE: usize = 32 * 1024 * 1024;
@@ -54,7 +56,16 @@ fn folder(l: &Layout, code: &str) -> Option<PathBuf> {
 
 /// Una imagen que subió el streamer: `game-<32 hex>.png`. El nombre cambia con el contenido.
 fn is_upload(src: &str) -> bool {
-    src.strip_prefix("game-").and_then(|s| s.strip_suffix(".png")).is_some_and(|h| h.len() == 32 && h.bytes().all(|b| b.is_ascii_hexdigit()))
+    is_file(src, ".png")
+}
+
+/// La canción de la serie, ya convertida por el bot.
+fn is_song(src: &str) -> bool {
+    is_file(src, ".ogg")
+}
+
+fn is_file(src: &str, end: &str) -> bool {
+    src.strip_prefix("game-").and_then(|s| s.strip_suffix(end)).is_some_and(|h| h.len() == 32 && h.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// Lo que usa el diseño: imágenes y letras.
@@ -137,7 +148,7 @@ pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameL
     for (name, bytes) in files::FONTS.iter().filter(|(n, _)| n.split('-').next().is_some_and(|f| fonts.contains(f))) {
         write_new(&fonts_dir.join(name), bytes)?;
     }
-    let mut keep: BTreeSet<&str> = BTreeSet::from([DESIGN, LIVE, NAME, FAILED]);
+    let mut keep: BTreeSet<&str> = BTreeSet::from([DESIGN, LIVE, NAME, FAILED, MUTED]);
     let mut wanted = Vec::new();
     for src in &images {
         if let Some((name, bytes)) = files::SCENES.iter().find(|(n, _)| n == src) {
@@ -145,6 +156,13 @@ pub async fn save(client: &reqwest::Client, l: &Layout, code: &str, look: &GameL
         } else if is_upload(src) {
             if !dir.join(src).is_file() {
                 wanted.push(src.clone());
+            }
+        } else if is_song(src) {
+            // Sin la canción se juega igual: se vuelve a intentar la próxima vez.
+            if !dir.join(src).is_file() {
+                if let Some(ogg) = fetch(client, &format!("{}{src}", look.images)).await.ok().filter(|b| b.starts_with(b"OggS")) {
+                    write_new(&dir.join(src), &ogg)?;
+                }
             }
         } else {
             // El logo va aparte; lo demás el mod lo ignora.
@@ -345,6 +363,7 @@ mod tests {
             assert_eq!(folder(&l, bad), None, "{bad}");
         }
         assert!(is_upload("game-0123456789abcdef0123456789abcdef.png"));
+        assert!(is_song("game-0123456789abcdef0123456789abcdef.ogg") && !is_song("game-../../x.ogg"));
         for bad in ["game-../../x.png", "game-.png", "../game-0123456789abcdef0123456789abcdef.png", "logo.png"] {
             assert!(!is_upload(bad), "{bad}");
         }

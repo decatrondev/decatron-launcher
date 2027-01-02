@@ -115,6 +115,22 @@ class DesignTest {
         assertNull(d.page(Design.Scene.LOADING));
     }
 
+    @Test void laMusicaTraeSuBotonYSinEllaNoHay() {
+        String menu = "\"screens\":{\"menu\":{\"parts\":[%s]}}}", own = "{\"type\":\"button\",\"act\":\"music\",\"x\":10,\"y\":10}";
+        Design d = Design.parse("{\"v\":1,\"music\":{\"src\":\"game-a.ogg\",\"volume\":50,\"screens\":[\"menu\",\"loading\",\"otra\",3]}," + menu.formatted(""));
+        assertEquals(.5f, d.song().volume(), .001);
+        assertEquals(java.util.Set.of(Design.Scene.MENU), d.song().scenes());
+        assertEquals(1, d.page(Design.Scene.MENU).parts().stream().filter(p -> p.act().equals("music")).count());
+        d = Design.parse("{\"v\":1,\"music\":{\"src\":\"game-a.ogg\",\"volume\":900}," + menu.formatted(own));
+        assertEquals(1f, d.song().volume());
+        assertEquals(List.of(10), d.page(Design.Scene.MENU).parts().stream().filter(p -> p.act().equals("music")).map(Design.Part::x).toList());
+        for (String bad : new String[] {"../a.ogg", "a.png", "", "a/b.ogg"}) {
+            d = Design.parse("{\"v\":1,\"music\":{\"src\":\"" + bad + "\"}," + menu.formatted(own));
+            assertNull(d.song(), bad);
+            assertTrue(d.page(Design.Scene.MENU).parts().stream().noneMatch(p -> p.act().equals("music")), bad);
+        }
+    }
+
     @Test void elMovimientoNoSaleDeRango() {
         float[] p = new float[4];
         for (long ms : new long[] {0, 1, 999, 86_400_000L, 40L * 86_400_000}) {

@@ -10,7 +10,12 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.resources.sounds.Sound;
+import com.mojang.blaze3d.audio.OggAudioStream;
+import net.minecraft.client.sounds.LoopingAudioStream;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.valueproviders.ConstantFloat;
 import org.joml.Matrix4f;
 
 /** Lo que cambia entre la 1.20.1 y la 1.21.1. */
@@ -50,4 +55,10 @@ public final class Old {
     static void connect(Screen parent, String name, String address) {
         ConnectScreen.startConnecting(parent, Minecraft.getInstance(), ServerAddress.parseString(address), new ServerData(name, address, false), false);
     }
+
+    static final ResourceLocation MUSIC = new ResourceLocation(Music.SPACE, "music");
+
+    static Sound sound() { return new Sound(Music.SPACE + ":music", ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE, true, false, 16); }
+
+    public static LoopingAudioStream loop(java.io.InputStream in) throws java.io.IOException { return new LoopingAudioStream(OggAudioStream::new, in); }
 }

@@ -191,6 +191,13 @@ public final class Stage {
                     b.active = Server.address != null && Minecraft.getInstance().allowsMultiplayer();
                     if (!b.active) b.setTooltip(Tooltip.create(Component.literal(es ? "Abre el juego con «Jugar» desde el launcher para entrar a la serie." : "Open the game with “Play” from the launcher to join the series.")));
                 }
+                else if (p.act().equals("music") && Look.get().song() != null) {
+                    DesignButton[] own = new DesignButton[1];
+                    b = own[0] = new DesignButton(i, 0, Component.literal(musicLabel(p)), null, () -> {
+                        Look.get().silence(!Look.get().silent());
+                        own[0].setMessage(Component.literal(musicLabel(p)));
+                    });
+                }
                 if (b != null) add(o, b);
             }
         }
@@ -376,7 +383,7 @@ public final class Stage {
                 case BUTTON -> {
                     DesignButton t = b < buttons.size() && buttons.get(b).order == i ? buttons.get(b++) : null;
                     if (t == null && !touchOnly) { shown--; continue; }
-                    String s = words(p.text());
+                    String s = p.act().equals("music") ? musicLabel(p) : words(p.text());
                     button(p, t, s.isEmpty() && t != null ? t.getMessage().getString() : s, x, y, w, h, p.font(), p.bold(), p.size(), 1, p.style(), p.align(), a);
                 }
             }
@@ -398,6 +405,13 @@ public final class Stage {
     private void bounds(DesignButton t, float x, float y, float w, float h) {
         int x0 = Math.round(x / scale), y0 = Math.round(y / scale);
         t.place(Math.max(1, Math.round((x + w) / scale) - x0), Math.max(1, Math.round((y + h) / scale) - y0), x0, y0);
+    }
+
+    /** «Música: sí» o «Música: no», con el nombre que eligió el streamer. */
+    private String musicLabel(Design.Part p) {
+        boolean es = Minecraft.getInstance().options.languageCode.startsWith("es"), on = !Look.get().silent();
+        String s = words(p.text());
+        return (s.isBlank() ? es ? "Música" : "Music" : s) + ": " + (es ? on ? "sí" : "no" : on ? "on" : "off");
     }
 
     private String words(Design.Words w) { return w.get(Minecraft.getInstance().options.languageCode, Look.get().name); }

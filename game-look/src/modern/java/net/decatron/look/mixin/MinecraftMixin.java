@@ -22,4 +22,8 @@ abstract class MinecraftMixin {
     private Screen decatronLook$menu(Screen next) {
         return next instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen && Server.address != null && Stage.has(Design.Scene.MENU) ? new TitleScreen() : next;
     }
+
+    /** Al final de cada vuelta del juego, también con la pantalla de carga puesta. */
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void decatronLook$music(CallbackInfo ci) { Music.tick(); }
 }

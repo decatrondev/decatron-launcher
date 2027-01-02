@@ -79,6 +79,9 @@ shown when you disconnect. You see it when you press **Play**; there is nothing 
 - It can show live data: whether the server is online and how many are playing, the latest news post, the rules and the
   networks. The launcher refreshes them every minute while Minecraft is open. Without a connection you see the last ones you
   downloaded, without the server status.
+- It can have a song, instead of Minecraft's menu music. It starts when the game finishes loading and fades out when you join
+  the world. To turn it off, press **Music** in the menu: the launcher remembers it for that series. You set the volume with
+  **Music** in Minecraft's sound options. If you stream, ask the streamer whether the song is copyrighted.
 
 If Minecraft closes with an error shortly after opening, the next time it opens without the series look and the launcher
 tells you.

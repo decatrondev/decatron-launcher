@@ -25,4 +25,8 @@ abstract class MinecraftMixin {
     private void decatronLook$world(Screen screen, CallbackInfo ci) {
         if (screen == null && level != null) Stage.enterWorld();
     }
+
+    /** Al final de cada vuelta del juego, también con la pantalla de carga puesta. */
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void decatronLook$music(CallbackInfo ci) { Music.tick(); }
 }

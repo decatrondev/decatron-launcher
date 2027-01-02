@@ -78,6 +78,9 @@ que sale al desconectarse. Lo ves al pulsar **Jugar**; no tienes que instalar na
 - El diseño se actualiza solo al jugar. Sin conexión se usa el último que bajaste.
 - Puede mostrar datos en vivo: si el servidor está encendido y cuántos juegan, la última noticia, las reglas y las redes. El
   launcher los renueva cada minuto con Minecraft abierto. Sin conexión se ve lo último que bajaste, sin el estado del servidor.
+- Puede tener una canción, en lugar de la música del menú de Minecraft. Empieza cuando el juego termina de cargar y baja sola
+  al entrar al mundo. Para apagarla, pulsa **Música** en el menú: el launcher lo recuerda en esa serie. El volumen se ajusta
+  con **Música** en las opciones de sonido de Minecraft. Si haces directos, pregunta al streamer si la canción tiene derechos.
 
 Si Minecraft se cierra con un error al poco de abrir, la próxima vez se abre sin el aspecto de la serie y el launcher te lo
 dice.

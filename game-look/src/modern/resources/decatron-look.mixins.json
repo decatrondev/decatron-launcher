@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "net.decatron.look.mixin",
   "compatibilityLevel": "JAVA_17",
-  "client": ["ConnectScreenMixin", "GraphicsAccessor", "GuiMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "MinecraftMixin", "PauseScreenMixin", "QuickPlayMixin", "ScreenMixin", "TitleScreenMixin", "WidgetAccessor"${extraMixins}],
+  "client": ["ConnectScreenMixin", "GraphicsAccessor", "GuiMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "MinecraftMixin", "MusicManagerMixin", "PauseScreenMixin", "QuickPlayMixin", "ScreenMixin", "SoundBufferLibraryMixin", "SoundManagerMixin", "TitleScreenMixin", "WidgetAccessor"${extraMixins}],
   "injectors": { "defaultRequire": 0 }
 }
